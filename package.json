@@ -11,6 +11,7 @@
     "analyze": "cross-env ANALYZE=true next build --webpack",
     "lint": "eslint src",
     "typecheck": "tsc --noEmit",
+    "test:conventions": "node --test scripts/conventions.test.mjs",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "new-post": "node ./scripts/new-post.js"

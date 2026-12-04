@@ -547,6 +547,7 @@ export function ComponentsSection() {
             'PageHeader',
             'Mark',
             'Divider',
+            'CodeHighlight',
             'MDX',
           ].map((n) => (
             <Chip key={n} variant="muted" size="sm">

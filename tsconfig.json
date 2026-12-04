@@ -31,7 +31,8 @@
     "incremental": true
   },
   "exclude": [
-    "node_modules"
+    "node_modules",
+    "tmp"
   ],
   "include": [
     "next-env.d.ts",

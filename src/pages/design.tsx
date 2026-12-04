@@ -155,9 +155,9 @@ export default function DesignSystemPage() {
               Tokens live in{' '}
               <code className="font-mono">src/styles/globals.css</code>;
               primitives in{' '}
-              <code className="font-mono">src/components/common/</code>. The
-              conventions behind both are written up in{' '}
-              <code className="font-mono">docs/frontend-conventions.md</code>.
+              <code className="font-mono">src/components/common/</code>. This
+              page is the live spec — it reads those files, it does not copy
+              them.
             </Text>
 
             <div className="space-y-4 pb-16">

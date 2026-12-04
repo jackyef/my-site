@@ -5,6 +5,8 @@ import importX from 'eslint-plugin-import-x';
 import prettierConfig from 'eslint-config-prettier';
 import prettierPlugin from 'eslint-plugin-prettier';
 
+import site from './eslint-rules/index.mjs';
+
 const prettierRcConfig = {
   bracketSpacing: true,
   printWidth: 80,
@@ -21,6 +23,7 @@ export default defineConfig(
       'out/**',
       'node_modules/**',
       'public/**',
+      'tmp/**',
       '*.config.*',
       '.prettierrc.js',
     ],
@@ -39,6 +42,7 @@ export default defineConfig(
       'react-hooks': reactHooks,
       'import-x': importX,
       prettier: prettierPlugin,
+      site,
     },
     settings: {
       'import-x/resolver': {
@@ -100,6 +104,12 @@ export default defineConfig(
 
       // Prettier
       'prettier/prettier': ['error', prettierRcConfig],
+
+      // Conventions that used to live in AGENTS.md / docs/*.md
+      'site/icon-suffix': 'error',
+      'site/canonical-css-var-utilities': 'error',
+      'site/no-removed-typography': 'error',
+      'site/no-default-export-common': 'error',
     },
   },
 );

@@ -1,7 +1,7 @@
-Put any temporary files (like screenshots) in `./tmp`
+Put any temporary files (like screenshots) in `./tmp`.
 
-Just run typecheck and lint to test builds, no need to actually build.
+Run `pnpm typecheck` and `pnpm lint` to verify. Do not run a production build.
 
-Ask user to run dev server instead of running your own.
+Ask the user to run the dev server.
 
-Always use `*Icon` prefix when importing Icon components.
+Shared UI lives in `src/components/common`. The live spec is `/design`.

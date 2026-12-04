@@ -1,11 +1,10 @@
-Put any temporary files (like screenshots) in `./tmp`
+Put any temporary files (like screenshots) in `./tmp`.
 
-Just run typecheck and lint to test builds, no need to actually build.
+Run `pnpm typecheck` and `pnpm lint` to verify. Do not run a production build.
 
-Ask user to run dev server instead of running your own — except when working in
-a remote cloud container (Claude Code on the web, or any other sandboxed session
-that isn't the user's own machine). There, start the dev server yourself and
-verify the change in a browser; nothing you start there competes with the user's
-local processes or ports.
+Ask the user to run the dev server — except in a remote cloud container
+(Claude Code on the web, or any other sandboxed session that isn't the
+user's own machine). There, start the dev server yourself and verify in
+a browser.
 
-Always use `*Icon` prefix when importing Icon components.
+Shared UI lives in `src/components/common`. The live spec is `/design`.

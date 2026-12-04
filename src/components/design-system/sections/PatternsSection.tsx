@@ -144,7 +144,7 @@ export function PatternsSection() {
           {[
             [
               'Tailwind utilities',
-              'First choice for all layout, spacing, type and colour. Use the v4 shorthand: text-(--color-ink), not text-[var(--color-ink)].',
+              'First choice for all layout, spacing, type and colour. Use the v4 shorthand: text-(--color-ink), not the legacy bracket-var form.',
             ],
             [
               'globals.css utility class',

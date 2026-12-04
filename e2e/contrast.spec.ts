@@ -5,9 +5,8 @@ import { test, expect, type Page } from '@playwright/test';
  *
  * `--color-ink-3` had drifted to 4.17:1 on `--color-bg-hover` in the light
  * theme and 4.08:1 on `--color-bg-active` in dim — both under the 4.5:1 AA
- * floor that docs/frontend-conventions.md advertises — and the only way to
- * notice was to open /design and read the grid. This suite makes that check
- * automatic.
+ * floor — and the only way to notice was to open /design and read the grid.
+ * This suite makes that check automatic.
  *
  * It resolves tokens from the live stylesheet rather than from a table of
  * hexes, so it measures what actually ships: a token changed in globals.css is
