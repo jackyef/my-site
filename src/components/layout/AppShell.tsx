@@ -1,11 +1,28 @@
 import React from 'react';
+import dynamic from 'next/dynamic';
 
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 
-import { MobileNav } from './MobileNav';
 import { ContentArea } from './ContentArea';
-import { PwaInstallButton } from './PwaInstallButton';
-import { Sidebar } from './Sidebar';
+
+const Sidebar = dynamic(() => import('./Sidebar').then((m) => m.Sidebar), {
+  loading: () => (
+    <div
+      className="hidden md:block w-[240px] shrink-0 border-r border-(--color-border)"
+      aria-hidden="true"
+    />
+  ),
+});
+
+const MobileNav = dynamic(
+  () => import('./MobileNav').then((m) => m.MobileNav),
+  { ssr: false },
+);
+
+const PwaInstallButton = dynamic(
+  () => import('./PwaInstallButton').then((m) => m.PwaInstallButton),
+  { ssr: false },
+);
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -14,7 +31,8 @@ interface AppShellProps {
 /**
  * Mount only the chrome that matches the viewport. After hydration we drop the
  * unused tree so desktop never pays for the FAB drawer and phones never keep
- * the full sidebar + Headless font picker warm.
+ * the full sidebar + Headless font picker warm. Dynamic imports keep both
+ * chrome graphs out of each other's chunks.
  */
 export function AppShell({ children }: AppShellProps) {
   const isMobile = useMediaQuery('(max-width: 767px)');

@@ -1,6 +1,8 @@
 import dynamic from 'next/dynamic';
 import { Suspense, useEffect, useState } from 'react';
 
+import { QueryProvider } from '@/components/QueryProvider';
+
 import { useCommandPaletteContext } from './hooks/useCommandPaletteContext';
 
 const _CommandPalette = dynamic(() => import('./CommandPalette'), {
@@ -22,8 +24,10 @@ export const CommandPalette = () => {
   if (!shouldLoad) return null;
 
   return (
-    <Suspense fallback={null}>
-      <_CommandPalette />
-    </Suspense>
+    <QueryProvider>
+      <Suspense fallback={null}>
+        <_CommandPalette />
+      </Suspense>
+    </QueryProvider>
   );
 };

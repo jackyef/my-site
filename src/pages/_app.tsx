@@ -1,6 +1,5 @@
 import type { AppProps } from 'next/app';
 import { MotionConfig } from 'motion/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 import { Analytics } from '@/components/Analytics/Analytics';
 import { CommonMetaTags } from '@/components/Seo/CommonMetaTags';
@@ -18,17 +17,6 @@ import '@/styles/globals.css';
 // even though they still ship on every route.
 import '@/styles/prose.css';
 
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      // Chess stats and link previews can sit a while; avoid refetch storms on
-      // tab focus for a mostly-static personal site.
-      refetchOnWindowFocus: false,
-      staleTime: 1000 * 60 * 5,
-    },
-  },
-});
-
 const MyApp = ({ Component, pageProps }: AppProps) => {
   return (
     // Font variable classes here ensure Next.js injects the @font-face CSS.
@@ -45,15 +33,13 @@ const MyApp = ({ Component, pageProps }: AppProps) => {
       <MotionConfig reducedMotion="user">
         <LazyToaster />
         <CommandPaletteProvider>
-          <QueryClientProvider client={queryClient}>
-            <CommonMetaTags />
-            <ThemeColorMeta />
-            <AppShell>
-              <Component {...pageProps} />
-            </AppShell>
-            <CommandPalette />
-            {isProd ? <Analytics /> : null}
-          </QueryClientProvider>
+          <CommonMetaTags />
+          <ThemeColorMeta />
+          <AppShell>
+            <Component {...pageProps} />
+          </AppShell>
+          <CommandPalette />
+          {isProd ? <Analytics /> : null}
         </CommandPaletteProvider>
       </MotionConfig>
     </div>

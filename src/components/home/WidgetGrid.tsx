@@ -10,7 +10,7 @@ import { SOCIALS } from '@/constants/socials';
 
 import { cn } from '@/utils/styles/classNames';
 
-import { ChessWidgetSkeleton } from './ChessWidget';
+import { ChessWidgetSkeleton } from './ChessWidgetSkeleton';
 
 const ChessWidget = dynamic(
   () => import('./ChessWidget').then((m) => m.ChessWidget),

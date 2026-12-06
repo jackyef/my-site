@@ -2,10 +2,8 @@ import { MDXRemote, MDXRemoteSerializeResult } from 'next-mdx-remote';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
 
-import { Panel } from '@/components/common/Panel';
 import { HorizontalDivider } from '@/components/common/Divider';
 import { FunctionRenderer } from '@/components/FunctionRenderer';
-import { Button } from '@/components/common/Button';
 import type { Props as ProfileCardProps } from '@/components/FlipDemos/ProfileCard';
 import type { Props as ProfileHeroProps } from '@/components/FlipDemos/ProfileHero';
 import type { Props as ProfileCardToHeroProps } from '@/components/FlipDemos/ProfileCardToHero';
@@ -16,9 +14,6 @@ import { withTocHighlighter } from '@/components/Blog/Post/hocs/withTocHighlight
 
 import { cn } from '@/utils/styles/classNames';
 import { getPlatformMetaKey } from '@/utils/keyboard';
-
-import { Mark } from '../Mark';
-import { Table } from '../Table';
 
 import { Pre, PreCode } from './components/Pre';
 import { Anchor } from './components/Anchor';
@@ -62,16 +57,20 @@ const mdxComponents = {
       </a>
     );
   },
-  Table,
+  Table: dynamic(() => import('../Table').then((m) => m.Table)),
   HorizontalDivider,
-  Mark,
+  Mark: dynamic(() => import('../Mark').then((m) => m.Mark)),
   MetaKey: () => {
     return <FunctionRenderer renderer={getPlatformMetaKey} />;
   },
 
-  /* Needed for some posts */
-  Panel,
-  Button,
+  /* Sparse post-only primitives — keep out of the default MDX map chunk. */
+  Panel: dynamic(() =>
+    import('@/components/common/Panel').then((m) => m.Panel),
+  ),
+  Button: dynamic(() =>
+    import('@/components/common/Button').then((m) => m.Button),
+  ),
 
   KanbanBoard: dynamic<any>(() =>
     import('@/components/FlipDemos/KanbanBoard').then((m) => m.KanbanBoard),
