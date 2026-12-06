@@ -4,16 +4,11 @@ import dynamic from 'next/dynamic';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 
 import { ContentArea } from './ContentArea';
+import { Sidebar } from './Sidebar';
 
-const Sidebar = dynamic(() => import('./Sidebar').then((m) => m.Sidebar), {
-  loading: () => (
-    <div
-      className="hidden md:block w-[240px] shrink-0 border-r border-(--color-border)"
-      aria-hidden="true"
-    />
-  ),
-});
-
+// Mobile chrome stays off the desktop SSR/hydration path. Sidebar stays
+// eager: a dynamic() loading placeholder mismatched the SSR <aside> and
+// broke hydration (and about/design e2e with it).
 const MobileNav = dynamic(
   () => import('./MobileNav').then((m) => m.MobileNav),
   { ssr: false },
@@ -31,8 +26,7 @@ interface AppShellProps {
 /**
  * Mount only the chrome that matches the viewport. After hydration we drop the
  * unused tree so desktop never pays for the FAB drawer and phones never keep
- * the full sidebar + Headless font picker warm. Dynamic imports keep both
- * chrome graphs out of each other's chunks.
+ * the full sidebar + Headless font picker warm.
  */
 export function AppShell({ children }: AppShellProps) {
   // Exact complement of Tailwind `md` (768px) so fractional widths like
