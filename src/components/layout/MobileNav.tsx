@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'motion/react';
+import dynamic from 'next/dynamic';
 import {
   CircleDotIcon,
   MenuIcon,
@@ -19,13 +19,17 @@ import { Theme, useTheme } from '@/hooks/useTheme';
 
 import { cn } from '@/utils/styles/classNames';
 
-import { FontSwitcher } from './FontSwitcher';
 import {
   PAGE_LINKS,
   TOOL_LINKS,
   isNavItemActive,
   type NavItem,
 } from './navigation';
+
+const FontSwitcher = dynamic(
+  () => import('./FontSwitcher').then((m) => m.FontSwitcher),
+  { ssr: false },
+);
 
 const THEME_OPTS: { value: Theme; icon: React.ReactNode; label: string }[] = [
   {
@@ -77,6 +81,11 @@ export function MobileNav() {
       <Link
         key={item.href}
         href={item.href}
+        prefetch={
+          item.href === '/design' || item.href === '/experiments'
+            ? false
+            : undefined
+        }
         onClick={() => setOpen(false)}
         aria-current={active ? 'page' : undefined}
         className={cn(
@@ -102,125 +111,69 @@ export function MobileNav() {
 
   return (
     <>
-      {/* Backdrop */}
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            key="mobile-nav-overlay"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
-            onClick={() => setOpen(false)}
-            className="fixed inset-0 bg-black/40 backdrop-blur-[2px] z-(--z-chrome-backdrop)"
-          />
-        )}
-      </AnimatePresence>
+      {/* Backdrop — CSS fade keeps motion out of the shared mobile shell. */}
+      {open && (
+        <div
+          onClick={() => setOpen(false)}
+          className="fixed inset-0 bg-black/40 backdrop-blur-[2px] z-(--z-chrome-backdrop) animate-[fade-in_0.18s_ease-out]"
+        />
+      )}
 
-      {/* Nav card */}
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            key="mobile-nav-card"
-            initial={{ opacity: 0, scale: 0.9, rotate: -3, y: 16 }}
-            animate={{ opacity: 1, scale: 1, rotate: 0, y: 0 }}
-            exit={{ opacity: 0, scale: 0.9, rotate: -3, y: 16 }}
-            transition={{ type: 'spring', stiffness: 400, damping: 28 }}
-            className="fixed right-5 z-(--z-chrome-panel) min-w-50"
-            style={{
-              bottom: 'calc(88px + env(safe-area-inset-bottom, 0px))',
-              transformOrigin: 'bottom right',
-            }}
+      {open && (
+        <div
+          className="fixed right-5 z-(--z-chrome-panel) min-w-50 animate-[mobile-nav-in_0.28s_cubic-bezier(0.22,1,0.36,1)]"
+          style={{
+            bottom: 'calc(88px + env(safe-area-inset-bottom, 0px))',
+            transformOrigin: 'bottom right',
+          }}
+        >
+          <Surface
+            elevation="lg"
+            rounded="xl"
+            className="overflow-hidden [background-image:var(--panel-fill)]"
           >
-            {/* The FAB is domed — lit along the top, casting below. The card it
-                opens was still a flat rectangle with a blur under it, so the
-                two sat in different rooms. --panel-fill gives the card the
-                same directional lighting. */}
-            <Surface
-              elevation="lg"
-              rounded="xl"
-              className="overflow-hidden [background-image:var(--panel-fill)]"
-            >
-              {/* Nav links. Both groups render here — the drawer used to carry
-                  only the pages, which left /design and /experiments with no
-                  route on a phone at all. */}
-              <nav aria-label="Site">
-                {PAGE_LINKS.map(renderLink)}
+            <nav aria-label="Site">
+              {PAGE_LINKS.map(renderLink)}
 
-                <SectionLabel className="px-5 pt-3 pb-1">Misc</SectionLabel>
-                {TOOL_LINKS.map(renderLink)}
-              </nav>
+              <SectionLabel className="px-5 pt-3 pb-1">Misc</SectionLabel>
+              {TOOL_LINKS.map(renderLink)}
+            </nav>
 
-              {/* Theme + reading font. Sunk into a tray rather than floated on
-                  the card: the segmented control is a recessed well, and a well
-                  cut straight out of a lit surface with nothing around it has
-                  no ground to sit on. The tray also puts the controls on their
-                  own plane, away from the routes. px-5 so the control's left
-                  edge lands on the same line as the link icons above it.
-
-                  One separator, not two: the tokens arrange it so the fill and
-                  the hairline are never both visible. Drawing both made two
-                  edges out of one, which on a card that also had a border and
-                  a ring around it left the bottom of this panel looking like a
-                  stack of boxes. */}
-              <div className="border-t border-(--panel-tray-edge) bg-(--panel-tray) px-5 py-3 flex items-center gap-2">
-                <div className="flex-1 min-w-0">
-                  <SegmentedControl
-                    options={THEME_OPTS}
-                    value={theme}
-                    onChange={setTheme}
-                  />
-                </div>
-                <FontSwitcher
-                  pairing={pairing}
-                  onPairingChange={setPairing}
-                  anchor="bottom end"
-                  className="shrink-0"
-                  compact
+            <div className="border-t border-(--panel-tray-edge) bg-(--panel-tray) px-5 py-3 flex items-center gap-2">
+              <div className="flex-1 min-w-0">
+                <SegmentedControl
+                  options={THEME_OPTS}
+                  value={theme}
+                  onChange={setTheme}
                 />
               </div>
-            </Surface>
-          </motion.div>
-        )}
-      </AnimatePresence>
+              <FontSwitcher
+                pairing={pairing}
+                onPairingChange={setPairing}
+                anchor="bottom end"
+                className="shrink-0"
+                compact
+              />
+            </div>
+          </Surface>
+        </div>
+      )}
 
-      {/* FAB button */}
-      <motion.button
+      <button
         ref={fabRef}
         onClick={() => setOpen((prev) => !prev)}
         title={open ? 'Close menu' : 'Open menu'}
         aria-label={open ? 'Close navigation menu' : 'Open navigation menu'}
         aria-expanded={open}
-        whileTap={{ scale: 0.96 }}
-        className="fixed right-5 z-(--z-chrome-fab) w-[52px] h-[52px] rounded-full bg-(--color-accent) [background-image:var(--fab-fill)] text-(--color-on-accent) border-none cursor-pointer flex items-center justify-center shadow-(--shadow-fab) font-[inherit]"
+        className="fixed right-5 z-(--z-chrome-fab) w-[52px] h-[52px] rounded-full bg-(--color-accent) [background-image:var(--fab-fill)] text-(--color-on-accent) border-none cursor-pointer flex items-center justify-center shadow-(--shadow-fab) font-[inherit] transition-transform duration-100 active:scale-[0.96]"
         style={{ bottom: 'calc(1.5rem + env(safe-area-inset-bottom, 0px))' }}
       >
-        <AnimatePresence mode="wait" initial={false}>
-          {open ? (
-            <motion.span
-              key="close"
-              initial={{ rotate: -90, opacity: 0 }}
-              animate={{ rotate: 0, opacity: 1 }}
-              exit={{ rotate: 90, opacity: 0 }}
-              transition={{ duration: 0.15 }}
-              style={{ display: 'flex' }}
-            >
-              <XIcon size={20} aria-hidden="true" />
-            </motion.span>
-          ) : (
-            <motion.span
-              key="menu"
-              initial={{ rotate: 90, opacity: 0 }}
-              animate={{ rotate: 0, opacity: 1 }}
-              exit={{ rotate: -90, opacity: 0 }}
-              transition={{ duration: 0.15 }}
-              style={{ display: 'flex' }}
-            >
-              <MenuIcon size={20} aria-hidden="true" />
-            </motion.span>
-          )}
-        </AnimatePresence>
-      </motion.button>
+        {open ? (
+          <XIcon size={20} aria-hidden="true" />
+        ) : (
+          <MenuIcon size={20} aria-hidden="true" />
+        )}
+      </button>
     </>
   );
 }

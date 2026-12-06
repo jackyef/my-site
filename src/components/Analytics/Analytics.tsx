@@ -1,3 +1,4 @@
+import Head from 'next/head';
 import Script from 'next/script';
 import { Analytics as VercelAnalytics } from '@vercel/analytics/react';
 
@@ -6,6 +7,9 @@ import { isProd } from '@/utils/constants';
 export const Analytics = () => {
   return isProd ? (
     <>
+      <Head>
+        <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
+      </Head>
       {/* Queue early so PWA install / other beacons can buffer before GA loads.
           Only the network fetch is deferred. */}
       <Script id="gtag-init" strategy="beforeInteractive">

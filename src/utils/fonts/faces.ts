@@ -34,15 +34,19 @@ export const fraunces = Fraunces({
 
 export const sourceSans = Source_Sans_3({
   subsets: ['latin'],
+  // Default pairing keeps true italics for <em> in posts and UI.
   style: ['normal', 'italic'],
   variable: '--font-source-sans',
   display: 'swap',
   preload: true,
 });
 
+// Non-default pairings ship roman only. Opening the font picker / switching
+// still downloads the face; italic <em> falls back to the browser's oblique
+// synthesis instead of an extra @font-face file per pairing.
 export const interTight = Inter_Tight({
   subsets: ['latin'],
-  style: ['normal', 'italic'],
+  style: ['normal'],
   variable: '--font-inter-tight',
   display: 'swap',
   preload: false,
@@ -50,7 +54,7 @@ export const interTight = Inter_Tight({
 
 export const publicSans = Public_Sans({
   subsets: ['latin'],
-  style: ['normal', 'italic'],
+  style: ['normal'],
   variable: '--font-public-sans',
   display: 'swap',
   preload: false,
@@ -58,7 +62,7 @@ export const publicSans = Public_Sans({
 
 export const plexSans = IBM_Plex_Sans({
   subsets: ['latin'],
-  style: ['normal', 'italic'],
+  style: ['normal'],
   variable: '--font-plex-sans',
   display: 'swap',
   preload: false,
@@ -66,7 +70,7 @@ export const plexSans = IBM_Plex_Sans({
 
 export const libreFranklin = Libre_Franklin({
   subsets: ['latin'],
-  style: ['normal', 'italic'],
+  style: ['normal'],
   variable: '--font-libre-franklin',
   display: 'swap',
   preload: false,
@@ -74,7 +78,7 @@ export const libreFranklin = Libre_Franklin({
 
 export const figtree = Figtree({
   subsets: ['latin'],
-  style: ['normal', 'italic'],
+  style: ['normal'],
   variable: '--font-figtree',
   display: 'swap',
   preload: false,

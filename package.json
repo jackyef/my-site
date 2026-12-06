@@ -49,14 +49,15 @@
     "typescript-eslint": "^8.65.0",
     "unist-util-visit": "^5.1.0",
     "webpack-stats-plugin": "^1.1.3",
-    "xml-formatter": "^3.7.0"
+    "xml-formatter": "^3.7.0",
+    "@next/bundle-analyzer": "^16.2.12",
+    "cross-env": "^10.1.0"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.3",
     "@codesandbox/sandpack-react": "^2.20.0",
     "@feedback-fish/react": "^1.2.2",
     "@headlessui/react": "^2.2.10",
-    "@next/bundle-analyzer": "^16.2.12",
     "@radix-ui/react-dialog": "^1.1.23",
     "@radix-ui/react-tooltip": "^1.2.16",
     "@radix-ui/react-visually-hidden": "^1.2.11",
@@ -68,7 +69,6 @@
     "canvas-confetti": "^1.9.4",
     "clipboard-copy": "^4.0.1",
     "clsx": "^2.1.1",
-    "cross-env": "^10.1.0",
     "goober": "2.1.19",
     "lucide-react": "^0.577.0",
     "lz-string": "^1.5.0",

@@ -1,4 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
+
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 
 import { MobileNav } from './MobileNav';
 import { ContentArea } from './ContentArea';
@@ -9,15 +11,15 @@ interface AppShellProps {
   children: React.ReactNode;
 }
 
+/**
+ * Mount only the chrome that matches the viewport. After hydration we drop the
+ * unused tree so desktop never pays for the FAB drawer and phones never keep
+ * the full sidebar + Headless font picker warm.
+ */
 export function AppShell({ children }: AppShellProps) {
-  // PWA install prompt only exists in the browser; gate that chrome so SSR
-  // and the first paint stay aligned. MobileNav itself is fine to render
-  // immediately — CSS already hides it on md+.
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const isMobile = useMediaQuery('(max-width: 767px)');
+  const showSidebar = isMobile !== true;
+  const showMobile = isMobile === true;
 
   return (
     <div
@@ -35,19 +37,20 @@ export function AppShell({ children }: AppShellProps) {
         Skip to main content
       </a>
 
-      {/* Sidebar — hidden on mobile (<768px) */}
-      <div className="hidden md:flex" style={{ flexShrink: 0 }}>
-        <Sidebar />
-      </div>
+      {showSidebar && (
+        <div className="hidden md:flex" style={{ flexShrink: 0 }}>
+          <Sidebar />
+        </div>
+      )}
 
-      {/* Content area */}
       <ContentArea>{children}</ContentArea>
 
-      {/* Mobile FAB nav — mobile only */}
-      <div className="md:hidden print-hide">
-        {mounted && <PwaInstallButton variant="mobile" />}
-        <MobileNav />
-      </div>
+      {showMobile && (
+        <div className="md:hidden print-hide">
+          <PwaInstallButton variant="mobile" />
+          <MobileNav />
+        </div>
+      )}
     </div>
   );
 }

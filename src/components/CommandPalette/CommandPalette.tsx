@@ -16,14 +16,10 @@ import { ResultSection } from './ResultSection';
 import { SearchInput } from './SearchInput';
 
 export default () => {
-  const { isOpen, setIsOpen } = useCommandPaletteContext();
+  const { isOpen, setIsOpen, openerRef } = useCommandPaletteContext();
   const [query, setQuery] = useState('');
   const [activeId, setActiveId] = useState<string | null>(null);
   const contentRef = useRef<HTMLDivElement>(null);
-  // Radix restores focus to a Dialog.Trigger, and this palette has none — it
-  // opens from a global ⌘K listener. Without this the caret landed on <body>
-  // after Escape and a keyboard user had to tab in from the top of the page.
-  const openerRef = useRef<HTMLElement | null>(null);
   const { actionQueries, externalLinkResult, pageSearchResult } =
     useStaticResult({ query });
   const { data: postSearchResult } = usePostSearch(query);
@@ -36,31 +32,17 @@ export default () => {
     onCommandPaletteClose: closeCommandPalette,
   });
 
+  // Sidebar / FAB openers also need their focus remembered; the provider only
+  // covers the global ⌘K path.
   useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (
-        (event.metaKey && event.key === 'k') ||
-        (event.ctrlKey && event.key === 'k')
-      ) {
-        event.preventDefault();
-
-        setIsOpen((prev) => {
-          // Remember where the caret was standing before we take it away.
-          if (!prev && document.activeElement instanceof HTMLElement) {
-            openerRef.current = document.activeElement;
-          }
-
-          return !prev;
-        });
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyDown);
-
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [setIsOpen]);
+    if (
+      isOpen &&
+      !openerRef.current &&
+      document.activeElement instanceof HTMLElement
+    ) {
+      openerRef.current = document.activeElement;
+    }
+  }, [isOpen, openerRef]);
 
   const getOptions = useCallback(
     () =>
