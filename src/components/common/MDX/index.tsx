@@ -15,6 +15,8 @@ import { withTocHighlighter } from '@/components/Blog/Post/hocs/withTocHighlight
 import { cn } from '@/utils/styles/classNames';
 import { getPlatformMetaKey } from '@/utils/keyboard';
 
+import { Table } from '../Table';
+
 import { Pre, PreCode } from './components/Pre';
 import { Anchor } from './components/Anchor';
 
@@ -57,7 +59,9 @@ const mdxComponents = {
       </a>
     );
   },
-  Table: dynamic(() => import('../Table').then((m) => m.Table)),
+  // Compound Table.THead / Table.Td members must stay on the real export —
+  // next/dynamic wrappers do not forward static properties.
+  Table,
   HorizontalDivider,
   Mark: dynamic(() => import('../Mark').then((m) => m.Mark)),
   MetaKey: () => {

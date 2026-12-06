@@ -42,8 +42,8 @@ export const sourceSans = Source_Sans_3({
 });
 
 // Non-default pairings ship roman only. Opening the font picker / switching
-// still downloads the face; italic <em> falls back to the browser's oblique
-// synthesis instead of an extra @font-face file per pairing.
+// still downloads the face; italic <em> uses font-synthesis: style (see
+// globals.css) instead of an extra @font-face file per pairing.
 export const interTight = Inter_Tight({
   subsets: ['latin'],
   style: ['normal'],

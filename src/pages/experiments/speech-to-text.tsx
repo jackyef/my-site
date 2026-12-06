@@ -1,6 +1,7 @@
 import dynamic from 'next/dynamic';
 
 import { PageHeader } from '@/components/common/PageHeader';
+import { HardNavOnLeave } from '@/components/experiments/HardNavBoundary';
 import { getExperiment } from '@/components/experiments/list';
 import { PageMetaTags } from '@/components/Seo/PageMetaTags';
 import { formatPostDate } from '@/lib/datetime';
@@ -34,6 +35,7 @@ export const meta = {
 const SpeechToolsPage = () => {
   return (
     <div className="page-pad">
+      <HardNavOnLeave />
       <PageMetaTags
         title={meta.title}
         description={meta.description}

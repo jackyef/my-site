@@ -16,6 +16,9 @@ export function onToastRequested(listener: ToastListener) {
     return () => {};
   }
   readyListeners.add(listener);
+  // A toast fired before LazyToaster's effect subscribed would otherwise sit
+  // in `pending` forever — notify immediately when there is already a queue.
+  if (pending.length > 0) listener();
   return () => {
     readyListeners.delete(listener);
   };

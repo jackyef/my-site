@@ -49,9 +49,23 @@ export default function LabPage() {
       <ul className="grid grid-cols-1 lg:grid-cols-2 gap-4 list-none p-0 m-0">
         {EXPERIMENTS.map(({ slug, label, description, date, icon: Icon }) => (
           <li key={slug} className="flex">
+            {/* Speech-to-text needs a full document load so its route-level
+                Permissions-Policy (microphone=(self)) replaces the site-wide
+                microphone=() header. Soft nav keeps the previous policy. */}
             <Link
               href={experimentHref(slug)}
               className="group flex-1 no-underline"
+              {...(slug === 'speech-to-text'
+                ? { prefetch: false, replace: false }
+                : {})}
+              onClick={
+                slug === 'speech-to-text'
+                  ? (event) => {
+                      event.preventDefault();
+                      window.location.assign(experimentHref(slug));
+                    }
+                  : undefined
+              }
             >
               <Surface
                 elevation="sm"

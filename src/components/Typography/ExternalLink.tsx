@@ -1,14 +1,8 @@
-import dynamic from 'next/dynamic';
+import { useEffect, useState, type ComponentType } from 'react';
 
 import { cn } from '@/utils/styles/classNames';
 
 import { useAnchorClassName } from './hooks/useAnchorClassName';
-
-const ExternalLinkWithPreview = dynamic(
-  () =>
-    import('./ExternalLinkWithPreview').then((m) => m.ExternalLinkWithPreview),
-  { ssr: false },
-);
 
 interface Props extends React.HTMLProps<HTMLAnchorElement> {
   href: string;
@@ -20,28 +14,14 @@ interface Props extends React.HTMLProps<HTMLAnchorElement> {
   isNotFancy?: boolean; // Disables the box-shadow highlight effect on hover/focus
 }
 
-export const ExternalLink: React.FC<Props> = ({
+function PlainExternalAnchor({
   href,
   className,
   onClick,
   children,
-  shouldShowPreviewOnHover = false,
   isNotFancy = false,
-}) => {
+}: Omit<Props, 'shouldShowPreviewOnHover'>) {
   const baseClass = useAnchorClassName();
-
-  if (shouldShowPreviewOnHover) {
-    return (
-      <ExternalLinkWithPreview
-        href={href}
-        className={className}
-        onClick={onClick}
-        isNotFancy={isNotFancy}
-      >
-        {children}
-      </ExternalLinkWithPreview>
-    );
-  }
 
   return (
     <a
@@ -53,5 +33,66 @@ export const ExternalLink: React.FC<Props> = ({
     >
       {children}
     </a>
+  );
+}
+
+type PreviewComponent = ComponentType<Omit<Props, 'shouldShowPreviewOnHover'>>;
+
+/**
+ * Keep the anchor visible immediately; only the Radix tooltip + preview
+ * enhancement waits on the dynamic chunk.
+ */
+function ExternalLinkWithLazyPreview(
+  props: Omit<Props, 'shouldShowPreviewOnHover'>,
+) {
+  const [Preview, setPreview] = useState<PreviewComponent | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    import('./ExternalLinkWithPreview').then((m) => {
+      if (!cancelled) setPreview(() => m.ExternalLinkWithPreview);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (!Preview) {
+    return <PlainExternalAnchor {...props} />;
+  }
+
+  return <Preview {...props} />;
+}
+
+export const ExternalLink: React.FC<Props> = ({
+  href,
+  className,
+  onClick,
+  children,
+  shouldShowPreviewOnHover = false,
+  isNotFancy = false,
+}) => {
+  if (shouldShowPreviewOnHover) {
+    return (
+      <ExternalLinkWithLazyPreview
+        href={href}
+        className={className}
+        onClick={onClick}
+        isNotFancy={isNotFancy}
+      >
+        {children}
+      </ExternalLinkWithLazyPreview>
+    );
+  }
+
+  return (
+    <PlainExternalAnchor
+      href={href}
+      className={className}
+      onClick={onClick}
+      isNotFancy={isNotFancy}
+    >
+      {children}
+    </PlainExternalAnchor>
   );
 };

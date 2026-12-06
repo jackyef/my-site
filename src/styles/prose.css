@@ -51,6 +51,15 @@
   transform: translateY(-50%);
 }
 
+/* `.post-pad` is only ~20px on small screens — the -2.5rem offset would clip
+   half the `#` outside the viewport. Sit inside the heading instead. */
+@media (width < 768px) {
+  .prose .hash-link {
+    left: auto;
+    right: 0;
+  }
+}
+
 .prose .hash-link:hover,
 .prose .hash-link:focus {
   color: var(--color-accent-text);

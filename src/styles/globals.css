@@ -539,6 +539,12 @@ body {
     color 0.22s ease;
 }
 
+/* Non-default pairings ship roman-only faces; allow style synthesis so <em>
+   still leans italic without pulling five extra @font-face files. */
+html:not([data-type-pairing='source-sans']) body {
+  font-synthesis: style;
+}
+
 /* Headings set their own line breaks rather than filling greedily, so the last
    line stops stranding a single word under a full one. Cheap here and the
    display face is large enough everywhere that the difference shows.

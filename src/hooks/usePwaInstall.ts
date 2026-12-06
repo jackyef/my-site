@@ -26,7 +26,11 @@ if (canUseDOM) {
 }
 
 export const usePwaInstall = () => {
-  const promptRef = useRef<BeforeInstallPromptEvent | null>(null);
+  // Remounts (desktop ↔ mobile chrome swap) must reuse the cached event —
+  // `ready` alone is not enough; Install has to call prompt() on it.
+  const promptRef = useRef<BeforeInstallPromptEvent | null>(
+    deferredPrompt ?? null,
+  );
   const [ready, setReady] = useState(Boolean(deferredPrompt));
   const triggerInstallPrompt = (
     onAccepted?: () => void,

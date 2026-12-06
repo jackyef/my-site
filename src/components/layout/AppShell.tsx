@@ -35,7 +35,9 @@ interface AppShellProps {
  * chrome graphs out of each other's chunks.
  */
 export function AppShell({ children }: AppShellProps) {
-  const isMobile = useMediaQuery('(max-width: 767px)');
+  // Exact complement of Tailwind `md` (768px) so fractional widths like
+  // 767.5 CSS px from zoom still pick one chrome tree.
+  const isMobile = useMediaQuery('(width < 768px)');
   const showSidebar = isMobile !== true;
   const showMobile = isMobile === true;
 

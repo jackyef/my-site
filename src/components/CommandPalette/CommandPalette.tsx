@@ -2,6 +2,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import * as VisuallyHidden from '@radix-ui/react-visually-hidden';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { QueryProvider } from '@/components/QueryProvider';
 import { Surface } from '@/components/common/Surface';
 
 import { cn } from '@/utils/styles/classNames';
@@ -15,7 +16,7 @@ import { ResultBox } from './ResultBox';
 import { ResultSection } from './ResultSection';
 import { SearchInput } from './SearchInput';
 
-export default () => {
+function CommandPaletteInner() {
   const { isOpen, setIsOpen, openerRef } = useCommandPaletteContext();
   const [query, setQuery] = useState('');
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -147,6 +148,7 @@ export default () => {
           asChild
           onCloseAutoFocus={(event) => {
             const opener = openerRef.current;
+            openerRef.current = null;
             if (!opener?.isConnected) return;
 
             event.preventDefault();
@@ -230,4 +232,12 @@ export default () => {
       </Dialog.Root>
     </ActiveOptionContext.Provider>
   );
-};
+}
+
+export default function CommandPalette() {
+  return (
+    <QueryProvider>
+      <CommandPaletteInner />
+    </QueryProvider>
+  );
+}

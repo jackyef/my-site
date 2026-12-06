@@ -83,9 +83,15 @@ export const Action = ({
         '_blank',
       );
     } else if (type === 'navigation') {
-      router.push({
-        pathname: href,
-      });
+      // Speech-to-text needs a full document load so its microphone
+      // Permissions-Policy header replaces the site-wide microphone=().
+      if (href === '/experiments/speech-to-text') {
+        window.location.assign(href);
+      } else {
+        router.push({
+          pathname: href,
+        });
+      }
     } else if (type === 'navigation-external') {
       window.open(href, '_blank');
     }
