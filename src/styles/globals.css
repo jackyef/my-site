@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+@plugin "@tailwindcss/typography";
+
 /* ═══════════════════════════════════════
    THEME — font & screen tokens for Tailwind
 ═══════════════════════════════════════ */

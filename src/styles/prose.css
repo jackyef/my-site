@@ -1,7 +1,7 @@
-@plugin "@tailwindcss/typography";
-
 /* ═══════════════════════════════════════
    BLOG / MDX PROSE OVERRIDES
+   The @tailwindcss/typography plugin itself lives in globals.css (next to
+   `@import 'tailwindcss'`). These are the site-specific overrides only.
 ═══════════════════════════════════════ */
 
 .prose {
