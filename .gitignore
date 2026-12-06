@@ -15,6 +15,10 @@ playwright-report/
 /out/
 next-env.d.ts
 
+# generated at build time into public/ (see scripts/generate-sitemap-and-rss.mjs)
+/public/feed.xml
+/public/sitemap.xml
+
 # production
 /build
 
