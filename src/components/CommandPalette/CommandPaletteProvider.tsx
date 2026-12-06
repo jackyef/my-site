@@ -33,15 +33,13 @@ export const CommandPaletteProvider = ({ children }: Props) => {
 
   // Capture the focused element *before* the dialog mounts and autofocuses
   // the search input — including sidebar / FAB openers, not just ⌘K.
+  // Always replace on a fresh open so a cancelled first open (chunk never
+  // mounted, so onCloseAutoFocus never cleared the ref) cannot stick a
+  // stale opener onto the next open.
   const setIsOpen = useCallback<Dispatch<SetStateAction<boolean>>>((value) => {
     setIsOpenState((prev) => {
       const next = typeof value === 'function' ? value(prev) : value;
-      if (
-        next &&
-        !prev &&
-        !openerRef.current &&
-        document.activeElement instanceof HTMLElement
-      ) {
+      if (next && !prev && document.activeElement instanceof HTMLElement) {
         openerRef.current = document.activeElement;
       }
       return next;

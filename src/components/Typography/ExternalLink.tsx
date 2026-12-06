@@ -49,37 +49,52 @@ type PreviewComponent = ComponentType<Omit<Props, 'shouldShowPreviewOnHover'>>;
 /**
  * Keep the anchor visible immediately; only the Radix tooltip + preview
  * enhancement waits on the dynamic chunk.
+ *
+ * Focus handoff is a two-commit dance: still render the fallback when the
+ * chunk arrives, capture whether it owns focus in layout, then swap and
+ * restore onto the preview only if it did.
  */
 function ExternalLinkWithLazyPreview(
   props: Omit<Props, 'shouldShowPreviewOnHover'>,
 ) {
   const fallbackRef = useRef<HTMLAnchorElement>(null);
   const previewRootRef = useRef<HTMLSpanElement>(null);
-  const [Preview, setPreview] = useState<PreviewComponent | null>(null);
-  const restoreFocusRef = useRef(false);
+  const PreviewRef = useRef<PreviewComponent | null>(null);
+  const [ready, setReady] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
+  const shouldRestoreRef = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
     import('./ExternalLinkWithPreview').then((m) => {
       if (cancelled) return;
-      restoreFocusRef.current = document.activeElement === fallbackRef.current;
-      setPreview(() => m.ExternalLinkWithPreview);
+      PreviewRef.current = m.ExternalLinkWithPreview;
+      setReady(true);
     });
     return () => {
       cancelled = true;
     };
   }, []);
 
+  // Chunk loaded, fallback still mounted — capture focus ownership here.
   useLayoutEffect(() => {
-    if (!Preview || !restoreFocusRef.current) return;
-    restoreFocusRef.current = false;
-    previewRootRef.current?.querySelector('a')?.focus();
-  }, [Preview]);
+    if (!ready || showPreview) return;
+    shouldRestoreRef.current = document.activeElement === fallbackRef.current;
+    setShowPreview(true);
+  }, [ready, showPreview]);
 
-  if (!Preview) {
+  // Preview mounted — restore only if the fallback still owned focus.
+  useLayoutEffect(() => {
+    if (!showPreview || !shouldRestoreRef.current) return;
+    shouldRestoreRef.current = false;
+    previewRootRef.current?.querySelector('a')?.focus();
+  }, [showPreview]);
+
+  if (!showPreview || !PreviewRef.current) {
     return <PlainExternalAnchor ref={fallbackRef} {...props} />;
   }
 
+  const Preview = PreviewRef.current;
   return (
     <span ref={previewRootRef} className="contents">
       <Preview {...props} />

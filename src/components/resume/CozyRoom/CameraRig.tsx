@@ -220,6 +220,12 @@ export function CameraRig({
     if (view === 'about' && aboutAwaitingAvatar.current && isAvatarLive()) {
       aboutView.current = aboutCameraView(camera.position, desktop);
       aboutAwaitingAvatar.current = false;
+      // Restart the flight from wherever we are now — the first flight may
+      // already have finished against the placeholder framing.
+      tween.intro = false;
+      tween.startPos.copy(camera.position);
+      tween.startLook.copy(lookRef.current);
+      tween.t = 0;
     }
 
     // "Reset view" replays the flight back to the overview framing
