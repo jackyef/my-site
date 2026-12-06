@@ -13,6 +13,10 @@ import { LazyToaster } from '@/components/Toaster/LazyToaster';
 import { isProd } from '@/utils/constants';
 import { fontsClasses } from '@/utils/fonts';
 import '@/styles/globals.css';
+// Pages-router only allows global CSS from `_app`. Kept as its own file so the
+// typography plugin + long-form overrides stay out of the design-token soup,
+// even though they still ship on every route.
+import '@/styles/prose.css';
 
 const queryClient = new QueryClient({
   defaultOptions: {

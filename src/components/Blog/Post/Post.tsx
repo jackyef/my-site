@@ -10,7 +10,6 @@ import { useActiveHeading } from '@/hooks/useActiveHeading';
 
 import { createOgImageUrl } from '@/utils/createOgImageUrl';
 import { cn } from '@/utils/styles/classNames';
-import '@/styles/prose.css';
 
 import { PostHeader } from './PostHeader';
 import { TableOfContents } from './TableOfContents';
