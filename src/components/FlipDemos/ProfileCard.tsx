@@ -39,6 +39,7 @@ export const ProfileCard = ({
           height={60}
           alt="profile picture"
           src="https://avatars.githubusercontent.com/u/7252454?v=4"
+          sizes="60px"
         />,
       )}
       <div className="leading-5 text-(--color-ink-2)">

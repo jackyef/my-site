@@ -1,9 +1,13 @@
 import Head from 'next/head';
 import Script from 'next/script';
-import { Analytics as VercelAnalytics } from '@vercel/analytics/react';
 
 import { isProd } from '@/utils/constants';
 
+/**
+ * Single analytics path (gtag). Vercel Analytics was dual-instrumenting the
+ * same sessions for little extra signal — drop it to save a third-party
+ * script on every page.
+ */
 export const Analytics = () => {
   return isProd ? (
     <>
@@ -25,9 +29,6 @@ export const Analytics = () => {
         strategy="lazyOnload"
         src="https://www.googletagmanager.com/gtag/js?id=G-6CK1QFKMHJ"
       />
-
-      {/* TODO: Trying this out for now. Might remove later */}
-      <VercelAnalytics />
     </>
   ) : null;
 };

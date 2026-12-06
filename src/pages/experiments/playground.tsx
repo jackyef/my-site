@@ -3,7 +3,7 @@ import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
 
 import { PageHeader } from '@/components/common/PageHeader';
-import { getExperiment } from '@/components/experiments/constants';
+import { getExperiment } from '@/components/experiments/list';
 import { PageMetaTags } from '@/components/Seo/PageMetaTags';
 import { formatPostDate } from '@/lib/datetime';
 

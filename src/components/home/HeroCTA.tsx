@@ -179,7 +179,7 @@ export function HeroCTA() {
       className="group relative inline-block"
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => setHovered(false)}
-      style={{ willChange: phase < 6 ? 'transform' : undefined }}
+      style={{ willChange: done ? undefined : 'transform' }}
     >
       {/* ── elevation shadow ── */}
       <motion.span

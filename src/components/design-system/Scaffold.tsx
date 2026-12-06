@@ -1,10 +1,10 @@
 import copy from 'clipboard-copy';
 import { CopyIcon } from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
 
 import { Heading } from '@/components/common/Heading';
 import { SectionLabel } from '@/components/common/SectionLabel';
 import { Text } from '@/components/common/Text';
-import { highlight } from '@/components/common/CodeHighlight';
 import { toast } from '@/lib/toast';
 import type { SnippetLanguage } from '@/lib/prism';
 
@@ -140,6 +140,21 @@ export function Snippet({
   lang?: SnippetLanguage;
   className?: string;
 }) {
+  // Prism stays off the /design first paint until a snippet mounts.
+  const [nodes, setNodes] = useState<ReactNode>(
+    <span className="text-(--code-base)">{code}</span>,
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    import('@/components/common/CodeHighlight').then(({ highlight }) => {
+      if (!cancelled) setNodes(highlight(code, lang));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [code, lang]);
+
   return (
     <div
       className={cn(
@@ -149,7 +164,7 @@ export function Snippet({
     >
       <pre className="overflow-x-auto px-4 py-3 m-0">
         <code className="font-mono text-[12px] leading-[1.65] text-(--code-base) whitespace-pre">
-          {highlight(code, lang)}
+          {nodes}
         </code>
       </pre>
       <button

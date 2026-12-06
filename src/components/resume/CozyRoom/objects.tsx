@@ -2337,11 +2337,15 @@ function ChessPiece({ kind, white }: { kind: ChessPieceKind; white: boolean }) {
   );
 }
 
+// Anderssen–Kieseritzky, London 1851 — "The Immortal Game" — after 21...Kd8,
+// the moment before White plays 22.Qf6+. Deliberately unlabelled in the scene.
+const IMMORTAL_GAME_FEN = 'r1bk2nr/p2p1pNp/n2B4/1p1NP2P/6P1/3P1Q2/P1P1K3/q5b1';
+
 /**
  * A little side table with a chessboard mid-game on it. The position is
- * an unlabelled easter egg — see CHESS_POSITION_FEN in resume/data.ts.
+ * an unlabelled easter egg — Immortal Game, London 1851.
  */
-export function ChessTable({ fen }: { fen: string }) {
+export function ChessTable({ fen = IMMORTAL_GAME_FEN }: { fen?: string }) {
   const pieces = useMemo(() => parseFen(fen), [fen]);
   // Only the dark squares are drawn; the board slab is the light colour
   const darkSquares = useMemo(() => {

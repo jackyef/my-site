@@ -1,0 +1,114 @@
+@plugin "@tailwindcss/typography";
+
+/* ═══════════════════════════════════════
+   BLOG / MDX PROSE OVERRIDES
+═══════════════════════════════════════ */
+
+.prose {
+  --tw-prose-body: var(--color-ink-2);
+  --tw-prose-headings: var(--color-ink);
+  --tw-prose-links: var(--color-accent-text);
+  --tw-prose-bold: var(--color-ink);
+  --tw-prose-counters: var(--color-ink-3);
+  --tw-prose-bullets: var(--color-ink-3);
+  --tw-prose-hr: var(--color-border);
+  --tw-prose-quotes: var(--color-ink-2);
+  --tw-prose-quote-borders: var(--color-accent-l);
+  --tw-prose-captions: var(--color-ink-3);
+  --tw-prose-code: var(--color-ink);
+  --tw-prose-pre-code: var(--color-ink);
+  --tw-prose-pre-bg: var(--color-bg-panel);
+  --tw-prose-th-borders: var(--color-border-hi);
+  --tw-prose-td-borders: var(--color-border);
+
+  /* The typography plugin pins .prose to 1rem, which would override the
+     pairing's optically matched size on the surface it matters most for —
+     post bodies. Everything inside prose is em-based off this, so headings,
+     code and spacing scale with it. Line height stays the plugin's 1.75,
+     which is tuned for long-form reading. */
+  font-size: var(--type-body-size);
+}
+
+/* ── Hash-link anchors on headings ── */
+
+.prose :is(h1, h2, h3, h4, h5, h6) {
+  scroll-margin-block-start: 6rem;
+  position: relative;
+}
+
+.prose .hash-link {
+  position: absolute;
+  left: -2.5rem;
+  top: 50%;
+  display: inline-block;
+  transition: opacity 0.15s;
+  opacity: 0;
+  width: 2.5rem;
+  text-align: center;
+  text-decoration: none;
+  color: var(--color-ink-4);
+  box-shadow: none;
+  transform: translateY(-50%);
+}
+
+.prose .hash-link:hover,
+.prose .hash-link:focus {
+  color: var(--color-accent-text);
+}
+
+/* Overlay only — never shift the heading (was a CLS source on hover). */
+.prose :is(h1, h2, h3, h4, h5, h6):hover > .hash-link,
+.prose :is(h1, h2, h3, h4, h5, h6):focus-within > .hash-link {
+  opacity: 1;
+}
+
+/* MDX article details/summary */
+#restOfArticle details {
+  display: block;
+  background: var(--color-bg-active);
+  border-radius: 0.5rem;
+  margin: 2rem 0;
+  padding: 1rem 1.25rem;
+}
+
+#restOfArticle summary {
+  display: block;
+  cursor: pointer;
+}
+
+#restOfArticle summary p:first-child {
+  margin-top: 0;
+}
+
+#restOfArticle summary::marker,
+#restOfArticle summary::-webkit-details-marker {
+  content: '';
+  display: none;
+}
+
+#restOfArticle summary::after {
+  margin-top: 1rem;
+  display: block;
+  text-decoration: underline;
+  content: 'Read more 👇';
+}
+
+#restOfArticle p > img {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.prose :is(thead, tbody tr) {
+  border-bottom-width: var(--border-hairline);
+}
+
+/* Short descriptive blocks get `pretty` instead: it only pulls a word down
+   from the previous line to stop the last line being a lone orphan, without
+   rebalancing the whole block. Long-form body gets neither — see the prose
+   measure rule. */
+.prose blockquote,
+.prose figcaption {
+  text-wrap: pretty;
+}
+

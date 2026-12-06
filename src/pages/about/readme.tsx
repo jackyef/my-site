@@ -7,6 +7,7 @@ import { Post as PostType } from '@/blog/types';
 import { MDXProvider } from '@/components/common/MDX';
 import { PageHeader } from '@/components/common/PageHeader';
 import { PageMetaTags } from '@/components/Seo/PageMetaTags';
+import '@/styles/prose.css';
 
 type Props = {
   post: PostType;

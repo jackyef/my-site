@@ -81,6 +81,8 @@ export const ProfileHero = ({ flipId, onBack, invertOnly = false }: Props) => {
               height={120}
               alt="profile picture"
               src="https://avatars.githubusercontent.com/u/7252454?v=4"
+              sizes="120px"
+              priority
             />,
           )}
           <div className="leading-5 text-(--color-ink-2)">

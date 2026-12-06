@@ -13,6 +13,7 @@ import { getPosts } from '@/blog/getPosts';
 import { getFeaturedWritings } from '@/blog/featured';
 import { mergeWritings } from '@/blog/writings';
 import { BioView } from '@/components/about/BioView';
+import { DeferredMount } from '@/components/common/DeferredMount';
 import { SectionTabs, Tab } from '@/components/layout/SectionTabs';
 import { PageMetaTags } from '@/components/Seo/PageMetaTags';
 
@@ -172,7 +173,9 @@ export default function About({ featuredWritings }: Props) {
             tabIndex={-1}
             className="scroll-mt-12 focus:outline-none [content-visibility:auto] [contain-intrinsic-size:auto_640px]"
           >
-            <CareerView />
+            <DeferredMount fallback={<SectionPlaceholder />}>
+              <CareerView />
+            </DeferredMount>
           </section>
           <section
             id="projects"
@@ -180,7 +183,9 @@ export default function About({ featuredWritings }: Props) {
             tabIndex={-1}
             className="scroll-mt-12 focus:outline-none [content-visibility:auto] [contain-intrinsic-size:auto_640px]"
           >
-            <ProjectsView />
+            <DeferredMount fallback={<SectionPlaceholder />}>
+              <ProjectsView />
+            </DeferredMount>
           </section>
           <section
             id="writings"
@@ -188,7 +193,9 @@ export default function About({ featuredWritings }: Props) {
             tabIndex={-1}
             className="scroll-mt-12 focus:outline-none [content-visibility:auto] [contain-intrinsic-size:auto_480px]"
           >
-            <WritingView featuredWritings={featuredWritings} />
+            <DeferredMount fallback={<SectionPlaceholder />}>
+              <WritingView featuredWritings={featuredWritings} />
+            </DeferredMount>
           </section>
         </div>
       </div>

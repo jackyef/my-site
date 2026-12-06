@@ -7,7 +7,8 @@ import { Heading } from '@/components/common/Heading';
 
 import type { SectionId } from './CozyRoom/hotspots';
 import { ScrollArea } from './ScrollArea';
-import { ResumeSectionContent, SECTION_TITLES } from './sections';
+import { ResumeSectionContent } from './sections';
+import { SECTION_TITLES } from './sectionTitles';
 
 type ResumeOverlayProps = {
   section: SectionId | null;

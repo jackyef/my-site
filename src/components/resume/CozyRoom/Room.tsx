@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { XIcon } from 'lucide-react';
 import { motion } from 'motion/react';
+import dynamic from 'next/dynamic';
 import {
   AmbientLight,
   DirectionalLight,
@@ -13,9 +14,14 @@ import {
 import type { WritingItem } from '@/blog/types';
 import { Heading } from '@/components/common/Heading';
 
-import { ResumeSectionContent, SECTION_TITLES } from '../sections';
-import { CHESS_POSITION_FEN } from '../data';
+import { SECTION_TITLES } from '../sectionTitles';
 import { ScrollArea } from '../ScrollArea';
+
+// Keep resume copy/data out of the three.js scene chunk until a hotspot opens.
+const ResumeSectionContent = dynamic(
+  () => import('../sections').then((m) => m.ResumeSectionContent),
+  { ssr: false },
+);
 
 import { aboutPanelAnchor } from './avatarState';
 import {
@@ -357,7 +363,7 @@ export function Room({
         <FloorCushion />
       </IntroPop>
       <IntroPop delay={0.56} reduceMotion={reduceMotion}>
-        <ChessTable fen={CHESS_POSITION_FEN} />
+        <ChessTable />
       </IntroPop>
 
       <HotspotGroup {...hotspotProps('projects', 0.34, [1.3, 1.55, -3.55])}>

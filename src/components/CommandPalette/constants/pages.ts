@@ -2,10 +2,7 @@
  * We store all pages (excluding posts) we want to be available in the Command Palette here.
  */
 
-import {
-  EXPERIMENTS,
-  experimentHref,
-} from '@/components/experiments/constants';
+import { EXPERIMENT_LIST, experimentHref } from '@/components/experiments/list';
 
 import { PageData } from '../../../../types/types';
 
@@ -57,7 +54,7 @@ export const PAGES: readonly PageData[] = [
 
   // Each experiment stays individually searchable, off the same list the Lab
   // page renders — so adding one never needs a second edit here.
-  ...EXPERIMENTS.map((experiment) => ({
+  ...EXPERIMENT_LIST.map((experiment) => ({
     title: `Lab ▶️ ${experiment.label}`,
     description: experiment.description,
     link: experimentHref(experiment.slug),
