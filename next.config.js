@@ -28,6 +28,8 @@ const conf = {
       '@radix-ui/react-dialog',
       '@radix-ui/react-tooltip',
       '@radix-ui/react-visually-hidden',
+      '@react-three/drei',
+      '@tanstack/react-query',
     ],
   },
   images: {
