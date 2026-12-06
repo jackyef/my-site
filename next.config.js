@@ -15,6 +15,7 @@ const { flowRight } = require('./utils/flow.js');
  * @type {import('next').NextConfig}
  */
 const conf = {
+  allowedDevOrigins: ['127.0.0.1', 'localhost'],
   turbopack: {},
   pageExtensions: ['ts', 'tsx'],
   // Tree-shake barrel imports that otherwise drag large shared packages into

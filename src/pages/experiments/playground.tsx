@@ -3,7 +3,6 @@ import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
 
 import { PageHeader } from '@/components/common/PageHeader';
-import { SandpackStyles } from '@/components/experiments/CodePlayground/SandpackStyles';
 import { getExperiment } from '@/components/experiments/constants';
 import { PageMetaTags } from '@/components/Seo/PageMetaTags';
 import { formatPostDate } from '@/lib/datetime';
@@ -58,7 +57,6 @@ const PlaygroundPage = () => {
 
   return (
     <div className="page-pad">
-      <SandpackStyles />
       <PageMetaTags
         title={meta.title}
         description={meta.description}
