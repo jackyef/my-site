@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import {
   BufferAttribute,
@@ -10,7 +10,7 @@ import {
   Vector3,
 } from 'three';
 
-import { AVATAR_REST_SPOT, avatarPosition } from './avatarState';
+import { AVATAR_REST_SPOT, avatarPosition, setAvatarLive } from './avatarState';
 import {
   BRIDGE,
   LENS_CENTER,
@@ -172,6 +172,11 @@ export function Avatar({
   const strideAmount = useRef(0);
   const walkPhase = useRef(0);
   const hoverScale = useRef(1);
+  const publishedLive = useRef(false);
+
+  useEffect(() => {
+    return () => setAvatarLive(false);
+  }, []);
 
   useFrame((state, delta) => {
     const root = rootRef.current;
@@ -201,6 +206,10 @@ export function Avatar({
     const walking = moved / dt > 0.09;
     // Publish for the camera rig and the About panel
     avatarPosition.copy(position);
+    if (!publishedLive.current) {
+      publishedLive.current = true;
+      setAvatarLive(true);
+    }
 
     // Walk bounce only ever lifts, so his feet never sink into the floor
     // Longer legs cover more ground per stride

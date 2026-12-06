@@ -2,6 +2,7 @@ import {
   createContext,
   Dispatch,
   SetStateAction,
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -27,8 +28,25 @@ interface Props {
 }
 
 export const CommandPaletteProvider = ({ children }: Props) => {
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpenState] = useState(false);
   const openerRef = useRef<HTMLElement | null>(null);
+
+  // Capture the focused element *before* the dialog mounts and autofocuses
+  // the search input — including sidebar / FAB openers, not just ⌘K.
+  const setIsOpen = useCallback<Dispatch<SetStateAction<boolean>>>((value) => {
+    setIsOpenState((prev) => {
+      const next = typeof value === 'function' ? value(prev) : value;
+      if (
+        next &&
+        !prev &&
+        !openerRef.current &&
+        document.activeElement instanceof HTMLElement
+      ) {
+        openerRef.current = document.activeElement;
+      }
+      return next;
+    });
+  }, []);
 
   // Keep the ⌘K / Ctrl+K listener in the provider so the heavy Dialog chunk
   // only loads the first time the palette actually opens.
@@ -40,18 +58,13 @@ export const CommandPaletteProvider = ({ children }: Props) => {
       ) {
         event.preventDefault();
 
-        setIsOpen((prev) => {
-          if (!prev && document.activeElement instanceof HTMLElement) {
-            openerRef.current = document.activeElement;
-          }
-          return !prev;
-        });
+        setIsOpen((prev) => !prev);
       }
     };
 
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [setIsOpen]);
 
   return (
     <CommandPaletteContext.Provider value={{ isOpen, setIsOpen, openerRef }}>

@@ -12,7 +12,8 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<ChoiceResult>;
 }
 
-let deferredPrompt: BeforeInstallPromptEvent;
+/** Cached across remounts until consumed by `prompt()`. */
+let deferredPrompt: BeforeInstallPromptEvent | null = null;
 let prompted = false;
 
 if (canUseDOM) {
@@ -45,10 +46,16 @@ export const usePwaInstall = () => {
       label: 'trigger pwa install prompt',
     });
 
-    if (promptRef.current) {
-      promptRef.current.prompt();
+    const event = promptRef.current;
+    if (event) {
+      // Consumed prompts cannot be shown again; drop the cache so a remount
+      // does not restore a spent event and re-record the old choice.
+      promptRef.current = null;
+      deferredPrompt = null;
 
-      promptRef.current.userChoice.then((choiceResult) => {
+      event.prompt();
+
+      event.userChoice.then((choiceResult) => {
         if (choiceResult.outcome === 'accepted') {
           sendEventTracker({
             name: 'click',

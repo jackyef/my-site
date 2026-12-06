@@ -64,7 +64,19 @@ export function usePageOutline(scopeRef: React.RefObject<HTMLElement | null>) {
 
     refresh();
 
-    const observer = new MutationObserver(refresh);
+    // Ignore text-only churn (e.g. AnimatedNumber scramble ticks). Dynamic
+    // section chunks add/remove Element nodes, which we still pick up.
+    const observer = new MutationObserver((mutations) => {
+      const affectsElements = mutations.some((mutation) => {
+        if (mutation.type !== 'childList') return false;
+        const nodes = [
+          ...Array.from(mutation.addedNodes),
+          ...Array.from(mutation.removedNodes),
+        ];
+        return nodes.some((node) => node.nodeType === Node.ELEMENT_NODE);
+      });
+      if (affectsElements) refresh();
+    });
     observer.observe(scope, { childList: true, subtree: true });
     return () => observer.disconnect();
   }, [scopeRef]);

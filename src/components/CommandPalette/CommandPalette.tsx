@@ -33,18 +33,6 @@ function CommandPaletteInner() {
     onCommandPaletteClose: closeCommandPalette,
   });
 
-  // Sidebar / FAB openers also need their focus remembered; the provider only
-  // covers the global ⌘K path.
-  useEffect(() => {
-    if (
-      isOpen &&
-      !openerRef.current &&
-      document.activeElement instanceof HTMLElement
-    ) {
-      openerRef.current = document.activeElement;
-    }
-  }, [isOpen, openerRef]);
-
   const getOptions = useCallback(
     () =>
       Array.from(

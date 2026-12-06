@@ -1,4 +1,12 @@
-import { Suspense, lazy, useEffect, useMemo, useRef } from 'react';
+import {
+  Component,
+  Suspense,
+  lazy,
+  useEffect,
+  useMemo,
+  useRef,
+  type ReactNode,
+} from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { XIcon } from 'lucide-react';
 import { motion } from 'motion/react';
@@ -33,7 +41,26 @@ const ChessTable = lazy(() =>
   import('./ChessTable').then((m) => ({ default: m.ChessTable })),
 );
 
-import { aboutPanelAnchor } from './avatarState';
+/**
+ * A rejected Avatar/ChessTable chunk must not tear down the whole WebGL
+ * scene via SceneErrorBoundary — the rest of the room stays interactive.
+ */
+class LazyObjectBoundary extends Component<
+  { children: ReactNode },
+  { failed: boolean }
+> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
+import { aboutPanelAnchor, isAvatarLive } from './avatarState';
 import {
   HOTSPOTS,
   PANEL_GUTTER,
@@ -127,7 +154,8 @@ function ScenePanel({
     };
   }, []);
   // He stops wherever he was, so About's panel is placed relative to him
-  // at the moment it opens rather than at a fixed spot in the room
+  // at the moment it opens rather than at a fixed spot in the room. If the
+  // Avatar chunk was still loading, refresh once it publishes a position.
   const anchor = useMemo(
     () =>
       section === 'about'
@@ -136,6 +164,7 @@ function ScenePanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
+  const aboutAwaitingAvatar = useRef(section === 'about' && !isAvatarLive());
 
   // drei drops the overlay at the anchor's projection; the card is then
   // sat beside it in screen pixels, so the gap between object and card is
@@ -145,6 +174,12 @@ function ScenePanel({
     const group = anchorRef.current;
     const card = cardRef.current;
     if (!group || !card) return;
+
+    if (aboutAwaitingAvatar.current && isAvatarLive()) {
+      const next = aboutPanelAnchor(state.camera.position);
+      group.position.set(next.x, next.y, next.z);
+      aboutAwaitingAvatar.current = false;
+    }
 
     projected.setFromMatrixPosition(group.matrixWorld).project(state.camera);
     const x = (projected.x * 0.5 + 0.5) * state.size.width;
@@ -372,11 +407,13 @@ export function Room({
       <IntroPop delay={0.5} reduceMotion={reduceMotion}>
         <FloorCushion />
       </IntroPop>
-      <Suspense fallback={null}>
-        <IntroPop delay={0.56} reduceMotion={reduceMotion}>
-          <ChessTable />
-        </IntroPop>
-      </Suspense>
+      <LazyObjectBoundary>
+        <Suspense fallback={null}>
+          <IntroPop delay={0.56} reduceMotion={reduceMotion}>
+            <ChessTable />
+          </IntroPop>
+        </Suspense>
+      </LazyObjectBoundary>
 
       <HotspotGroup {...hotspotProps('projects', 0.34, [1.3, 1.55, -3.55])}>
         <Monitor reduceMotion={reduceMotion} />
@@ -392,16 +429,18 @@ export function Room({
       </HotspotGroup>
       {/* He wanders on his own, so he carries his own hover/click
           handling and label rather than sitting in a static hotspot */}
-      <Suspense fallback={null}>
-        <Avatar
-          hovered={hovered === 'about'}
-          active={view === 'about'}
-          showLabel={view === 'overview'}
-          reduceMotion={reduceMotion}
-          onHover={onHover}
-          onSelect={onSelect}
-        />
-      </Suspense>
+      <LazyObjectBoundary>
+        <Suspense fallback={null}>
+          <Avatar
+            hovered={hovered === 'about'}
+            active={view === 'about'}
+            showLabel={view === 'overview'}
+            reduceMotion={reduceMotion}
+            onHover={onHover}
+            onSelect={onSelect}
+          />
+        </Suspense>
+      </LazyObjectBoundary>
       <HotspotGroup {...hotspotProps('contact', 0.48, [-0.38, 1.15, -2.32])}>
         <Envelopes />
       </HotspotGroup>
