@@ -3,6 +3,10 @@
  *
  * - https://www.sitemaps.org/protocol.html
  * - https://support.google.com/webmasters/answer/183668?hl=en
+ *
+ * Writes into `public/` so Next copies the files into the deployment.
+ * Post-build writes under `.next/static/` are no longer served on Vercel
+ * (rewrites to `/_next/static/feed.xml` 404 as `not-found.txt`).
  */
 
 import path from 'path';
@@ -14,6 +18,7 @@ import { globby } from 'globby';
 import xmlFormat from 'xml-formatter';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const PUBLIC_DIR = path.resolve(__dirname, '../public');
 
 const getTitleInFrontMatter = (mdxContent) => {
   const firstDelimiter = mdxContent.indexOf('---');
@@ -97,7 +102,8 @@ async function generateRSSFeed() {
     });
   });
 
-  fs.writeFileSync('./.next/static/feed.xml', feed.xml({ indent: true }));
+  fs.mkdirSync(PUBLIC_DIR, { recursive: true });
+  fs.writeFileSync(path.join(PUBLIC_DIR, 'feed.xml'), feed.xml({ indent: true }));
 }
 
 async function generateSiteMap() {
@@ -107,36 +113,46 @@ async function generateSiteMap() {
     '!src/pages/**/[id].tsx',
     '!src/pages/api',
   ]);
+  const posts = await globby(['src/pages/posts/**/index.mdx']);
+
+  const pageRoutes = pages
+    .filter((page) => !page.includes('404'))
+    .map((page) => {
+      const path = page.replace('src/pages', '').replace('.tsx', '');
+
+      // remove leading `/` and trailing `/index`
+      // and change `/index` to just ''
+      return path === '/index'
+        ? ''
+        : path.replace(/^\//, '').replace(/\/index$/, '');
+    });
+
+  const postRoutes = posts.map((post) =>
+    post.replace('src/pages/', '').replace('/index.mdx', ''),
+  );
+
+  const routes = [...new Set([...pageRoutes, ...postRoutes])];
 
   const sitemap = `
       <?xml version="1.0" encoding="UTF-8"?>
       <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-        ${pages
-          .filter((page) => !page.includes('404'))
-          .map((page) => {
-            const path = page.replace('src/pages', '').replace('.tsx', '');
-
-            // remove leading `/` and trailing `/index`
-            // and change `/index` to just ''
-            const route =
-              path === '/index'
-                ? ''
-                : path.replace(/^\//, '').replace(/\/index$/, '');
-
-            return `
+        ${routes
+          .map(
+            (route) => `
                   <url>
                     <loc>${`https://jackyef.com/${route}`}</loc>
-                  </url>`;
-          })
+                  </url>`,
+          )
           .join('')}
       </urlset>
   `;
 
+  fs.mkdirSync(PUBLIC_DIR, { recursive: true });
   fs.writeFileSync(
-    path.resolve(__dirname, '../.next/static/sitemap.xml'),
+    path.join(PUBLIC_DIR, 'sitemap.xml'),
     xmlFormat(sitemap),
   );
 }
 
-generateSiteMap();
-generateRSSFeed();
+await generateSiteMap();
+await generateRSSFeed();
