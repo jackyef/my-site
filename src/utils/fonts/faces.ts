@@ -53,9 +53,10 @@ export const sourceSans = Source_Sans_3({
 // Non-default pairings ship roman only. Opening the font picker / switching
 // still downloads the face; italic <em> uses font-synthesis: style (see
 // globals.css) instead of an extra @font-face file per pairing.
-// 400–700 only: `font-light` is reserved for Fraunces (variable). Dropping
-// 300 here cuts five unicode-range @font-face rules per pairing from the
-// global stylesheet without changing default-pairing first paint.
+// 400–700 only: cuts five unicode-range @font-face rules per pairing from
+// the global stylesheet. Fraunces stays variable (hero `font-light`); sans
+// `font-light` would fall back to 400 here — pin display-only light text to
+// `font-serif` instead (see PlayerTitle).
 export const interTight = Inter_Tight({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],

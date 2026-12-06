@@ -53,6 +53,20 @@ export function usePageOutline(scopeRef: React.RefObject<HTMLElement | null>) {
   // listener does not fight the destination on the way past.
   const isScrollingRef = useRef(false);
 
+  // Deferred sections may not exist yet when SectionTabs / PageNav fire;
+  // remember the request and scroll once the target mounts.
+  const pendingScrollIdRef = useRef<string | null>(null);
+
+  const scrollToElement = useCallback((id: string, el: HTMLElement) => {
+    isScrollingRef.current = true;
+    setActiveId(id);
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    window.setTimeout(() => {
+      isScrollingRef.current = false;
+    }, 800);
+  }, []);
+
   useEffect(() => {
     const scope = scopeRef.current;
     if (!scope) return;
@@ -60,6 +74,13 @@ export function usePageOutline(scopeRef: React.RefObject<HTMLElement | null>) {
     const refresh = () => {
       setOutline(readOutline(scope));
       anchorsRef.current = readAnchors(scope);
+
+      const pending = pendingScrollIdRef.current;
+      if (!pending) return;
+      const el = document.getElementById(pending);
+      if (!el) return;
+      pendingScrollIdRef.current = null;
+      scrollToElement(pending, el);
     };
 
     refresh();
@@ -79,7 +100,7 @@ export function usePageOutline(scopeRef: React.RefObject<HTMLElement | null>) {
     });
     observer.observe(scope, { childList: true, subtree: true });
     return () => observer.disconnect();
-  }, [scopeRef]);
+  }, [scopeRef, scrollToElement]);
 
   // Scroll spy. The scroll container is ContentArea's <main>, not this page's
   // wrapper, so walk up to it.
@@ -123,18 +144,19 @@ export function usePageOutline(scopeRef: React.RefObject<HTMLElement | null>) {
     };
   }, [scopeRef]);
 
-  const scrollTo = useCallback((id: string) => {
-    const el = document.getElementById(id);
-    if (!el) return;
-
-    isScrollingRef.current = true;
-    setActiveId(id);
-    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-
-    window.setTimeout(() => {
-      isScrollingRef.current = false;
-    }, 800);
-  }, []);
+  const scrollTo = useCallback(
+    (id: string) => {
+      const el = document.getElementById(id);
+      if (el) {
+        pendingScrollIdRef.current = null;
+        scrollToElement(id, el);
+        return;
+      }
+      pendingScrollIdRef.current = id;
+      setActiveId(id);
+    },
+    [scrollToElement],
+  );
 
   return { outline, activeId, scrollTo };
 }

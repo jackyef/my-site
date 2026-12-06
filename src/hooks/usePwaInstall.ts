@@ -16,7 +16,14 @@ interface BeforeInstallPromptEvent extends Event {
 let deferredPrompt: BeforeInstallPromptEvent | null = null;
 let prompted = false;
 
+// Capture at module scope so a deferred PwaInstallButton chunk can still
+// see the event if the browser fires it before the hook mounts.
 if (canUseDOM) {
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    if (prompted) return;
+    deferredPrompt = e as BeforeInstallPromptEvent;
+  });
   window.addEventListener('appinstalled', () => {
     sendEventTracker({
       name: 'click',
@@ -82,6 +89,12 @@ export const usePwaInstall = () => {
   };
 
   useEffect(() => {
+    // Module-scope listener may have stashed the event before this mount.
+    if (deferredPrompt && !prompted) {
+      promptRef.current = deferredPrompt;
+      setReady(true);
+    }
+
     const handler = (e: Event) => {
       // Prevent the mini-infobar from appearing on mobile
       e.preventDefault();
