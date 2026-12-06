@@ -14,9 +14,9 @@ export const Analytics = () => {
       <Head>
         <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
       </Head>
-      {/* Queue early so PWA install / other beacons can buffer before GA loads.
-          Only the network fetch is deferred. */}
-      <Script id="gtag-init" strategy="beforeInteractive">
+      {/* Stub after hydration so it never blocks first paint; queue still
+          buffers beacons until the lazy loader arrives. */}
+      <Script id="gtag-init" strategy="afterInteractive">
         {`
           window.dataLayer = window.dataLayer || [];
           function gtag(){dataLayer.push(arguments);}

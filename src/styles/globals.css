@@ -895,6 +895,55 @@ h2 em {
 
 /* Opacity-only placeholder shimmer — the legacy `pulse` keyframe also scales,
    which makes skeleton bars throb instead of breathe. */
+/* Design-system CopyChip: one short class instead of ~550 chars of Tailwind
+   repeated on every token / utility row in /design HTML. */
+.copy-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1;
+  padding: 4px 6px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-ink-3);
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--color-ink-4);
+  transition:
+    background 130ms,
+    border-color 130ms,
+    color 130ms;
+}
+@media (pointer: coarse) {
+  .copy-chip {
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+}
+.copy-chip:hover {
+  border-color: var(--color-border);
+  background: var(--color-bg-hover);
+  color: var(--color-ink-2);
+  text-decoration: none;
+}
+.copy-chip:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--color-focus-ring);
+}
+.copy-chip-icon {
+  flex-shrink: 0;
+  opacity: 0;
+  margin-left: -3px;
+  transition: opacity 130ms;
+}
+.copy-chip:hover .copy-chip-icon {
+  opacity: 0.7;
+}
+
 @keyframes skeleton-shimmer {
   0%,
   100% {

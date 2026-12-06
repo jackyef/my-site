@@ -53,9 +53,12 @@ export const sourceSans = Source_Sans_3({
 // Non-default pairings ship roman only. Opening the font picker / switching
 // still downloads the face; italic <em> uses font-synthesis: style (see
 // globals.css) instead of an extra @font-face file per pairing.
+// 400–700 only: `font-light` is reserved for Fraunces (variable). Dropping
+// 300 here cuts five unicode-range @font-face rules per pairing from the
+// global stylesheet without changing default-pairing first paint.
 export const interTight = Inter_Tight({
   subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700'],
+  weight: ['400', '500', '600', '700'],
   style: ['normal'],
   variable: '--font-inter-tight',
   display: 'swap',
@@ -64,7 +67,7 @@ export const interTight = Inter_Tight({
 
 export const publicSans = Public_Sans({
   subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700'],
+  weight: ['400', '500', '600', '700'],
   style: ['normal'],
   variable: '--font-public-sans',
   display: 'swap',
@@ -73,7 +76,7 @@ export const publicSans = Public_Sans({
 
 export const plexSans = IBM_Plex_Sans({
   subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700'],
+  weight: ['400', '500', '600', '700'],
   style: ['normal'],
   variable: '--font-plex-sans',
   display: 'swap',
@@ -82,7 +85,7 @@ export const plexSans = IBM_Plex_Sans({
 
 export const libreFranklin = Libre_Franklin({
   subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700'],
+  weight: ['400', '500', '600', '700'],
   style: ['normal'],
   variable: '--font-libre-franklin',
   display: 'swap',
@@ -91,7 +94,7 @@ export const libreFranklin = Libre_Franklin({
 
 export const figtree = Figtree({
   subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700'],
+  weight: ['400', '500', '600', '700'],
   style: ['normal'],
   variable: '--font-figtree',
   display: 'swap',

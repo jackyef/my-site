@@ -9,6 +9,7 @@ import {
   LayersIcon,
 } from 'lucide-react';
 
+import { DeferredMount } from '@/components/common/DeferredMount';
 import { PageHeader } from '@/components/common/PageHeader';
 import { Text } from '@/components/common/Text';
 import { SectionTabs, type Tab } from '@/components/layout/SectionTabs';
@@ -23,47 +24,50 @@ import {
 
 import { createOgImageUrl } from '@/utils/createOgImageUrl';
 
+// Sections resolve tokens / Prism / component demos client-side — SSR would
+// ship ~200KB of empty-or-stale markup. Keep the shell static; mount chunks
+// near the viewport (idle fallback covers deep links / e2e).
 const ColorSection = dynamic(
   () =>
     import('@/components/design-system/sections/ColorSection').then(
       (m) => m.ColorSection,
     ),
-  { loading: () => <SectionSkeleton /> },
+  { ssr: false, loading: () => <SectionSkeleton /> },
 );
 const ContrastSection = dynamic(
   () =>
     import('@/components/design-system/sections/ContrastSection').then(
       (m) => m.ContrastSection,
     ),
-  { loading: () => <SectionSkeleton /> },
+  { ssr: false, loading: () => <SectionSkeleton /> },
 );
 const SurfaceSection = dynamic(
   () =>
     import('@/components/design-system/sections/SurfaceSection').then(
       (m) => m.SurfaceSection,
     ),
-  { loading: () => <SectionSkeleton /> },
+  { ssr: false, loading: () => <SectionSkeleton /> },
 );
 const TypographySection = dynamic(
   () =>
     import('@/components/design-system/sections/TypographySection').then(
       (m) => m.TypographySection,
     ),
-  { loading: () => <SectionSkeleton /> },
+  { ssr: false, loading: () => <SectionSkeleton /> },
 );
 const ComponentsSection = dynamic(
   () =>
     import('@/components/design-system/sections/ComponentsSection').then(
       (m) => m.ComponentsSection,
     ),
-  { loading: () => <SectionSkeleton /> },
+  { ssr: false, loading: () => <SectionSkeleton /> },
 );
 const PatternsSection = dynamic(
   () =>
     import('@/components/design-system/sections/PatternsSection').then(
       (m) => m.PatternsSection,
     ),
-  { loading: () => <SectionSkeleton /> },
+  { ssr: false, loading: () => <SectionSkeleton /> },
 );
 
 function SectionSkeleton() {
@@ -176,12 +180,24 @@ export default function DesignSystemPage() {
             </Text>
 
             <div className="space-y-4 pb-16">
-              <ColorSection />
-              <ContrastSection />
-              <SurfaceSection />
-              <TypographySection />
-              <ComponentsSection />
-              <PatternsSection />
+              <DeferredMount fallback={<SectionSkeleton />}>
+                <ColorSection />
+              </DeferredMount>
+              <DeferredMount fallback={<SectionSkeleton />}>
+                <ContrastSection />
+              </DeferredMount>
+              <DeferredMount fallback={<SectionSkeleton />}>
+                <SurfaceSection />
+              </DeferredMount>
+              <DeferredMount fallback={<SectionSkeleton />}>
+                <TypographySection />
+              </DeferredMount>
+              <DeferredMount fallback={<SectionSkeleton />}>
+                <ComponentsSection />
+              </DeferredMount>
+              <DeferredMount fallback={<SectionSkeleton />}>
+                <PatternsSection />
+              </DeferredMount>
             </div>
           </div>
 

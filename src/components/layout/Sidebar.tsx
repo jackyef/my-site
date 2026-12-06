@@ -8,12 +8,16 @@ import { useFontPairing } from '@/hooks/useFontPairing';
 import { useShortcutLabel } from '@/hooks/useShortcutLabel';
 import { useTheme } from '@/hooks/useTheme';
 
-import { PwaInstallButton } from './PwaInstallButton';
 import { SidebarNav } from './SidebarNav';
 import { ThemeSwitcher } from './ThemeSwitcher';
 
 const FontSwitcher = dynamic(
   () => import('./FontSwitcher').then((m) => m.FontSwitcher),
+  { ssr: false },
+);
+
+const PwaInstallButton = dynamic(
+  () => import('./PwaInstallButton').then((m) => m.PwaInstallButton),
   { ssr: false },
 );
 
