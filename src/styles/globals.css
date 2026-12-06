@@ -901,6 +901,21 @@ h2 em {
   }
 }
 
+/* Opacity-only placeholder shimmer — the legacy `pulse` keyframe also scales,
+   which makes skeleton bars throb instead of breathe. */
+@keyframes skeleton-shimmer {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+.animate-skeleton {
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
 @keyframes status-pulse {
   0%,
   100% {

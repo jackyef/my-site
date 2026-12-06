@@ -10,6 +10,9 @@ interface AppShellProps {
 }
 
 export function AppShell({ children }: AppShellProps) {
+  // PWA install prompt only exists in the browser; gate that chrome so SSR
+  // and the first paint stay aligned. MobileNav itself is fine to render
+  // immediately — CSS already hides it on md+.
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -41,13 +44,9 @@ export function AppShell({ children }: AppShellProps) {
       <ContentArea>{children}</ContentArea>
 
       {/* Mobile FAB nav — mobile only */}
-      <div className="md:hidden">
-        {mounted && (
-          <>
-            <PwaInstallButton variant="mobile" />
-            <MobileNav />
-          </>
-        )}
+      <div className="md:hidden print-hide">
+        {mounted && <PwaInstallButton variant="mobile" />}
+        <MobileNav />
       </div>
     </div>
   );

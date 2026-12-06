@@ -2,23 +2,32 @@
   "version": 2,
   "headers": [
     {
-      "source": "/service-worker.js",
+      "source": "/assets/(.*)",
       "headers": [
         {
-          "key": "cache-control",
-          "value": "public, max-age=43200, immutable"
-        },
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)\\.(png|jpg|jpeg|gif|webp|avif|svg|ico|woff2)",
+      "headers": [
         {
-          "key": "Service-Worker-Allowed",
-          "value": "/"
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
         }
       ]
     }
   ],
   "rewrites": [
     {
-      "source": "/service-worker.js",
-      "destination": "/_next/static/service-worker.js"
+      "source": "/feed.xml",
+      "destination": "/_next/static/feed.xml"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/_next/static/sitemap.xml"
     }
   ]
 }

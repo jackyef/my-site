@@ -1,13 +1,30 @@
 import * as LZString from 'lz-string';
+import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
 
 import { PageHeader } from '@/components/common/PageHeader';
-import { CodePlayground } from '@/components/experiments/CodePlayground/CodePlayground';
+import { SandpackStyles } from '@/components/experiments/CodePlayground/SandpackStyles';
 import { getExperiment } from '@/components/experiments/constants';
 import { PageMetaTags } from '@/components/Seo/PageMetaTags';
 import { formatPostDate } from '@/lib/datetime';
 
 import { createOgImageUrl } from '@/utils/createOgImageUrl';
+
+const CodePlayground = dynamic(
+  () =>
+    import('@/components/experiments/CodePlayground/CodePlayground').then(
+      (m) => m.CodePlayground,
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        className="mt-4 h-[60vh] rounded-lg border border-(--color-border) bg-(--color-bg-panel) animate-skeleton"
+        aria-hidden="true"
+      />
+    ),
+  },
+);
 
 const experiment = getExperiment('playground');
 
@@ -41,6 +58,7 @@ const PlaygroundPage = () => {
 
   return (
     <div className="page-pad">
+      <SandpackStyles />
       <PageMetaTags
         title={meta.title}
         description={meta.description}

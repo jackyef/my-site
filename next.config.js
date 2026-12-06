@@ -17,8 +17,49 @@ const { flowRight } = require('./utils/flow.js');
 const conf = {
   turbopack: {},
   pageExtensions: ['ts', 'tsx'],
+  // Tree-shake barrel imports that otherwise drag large shared packages into
+  // every route through the shell (icons, motion, headless menus, dialogs).
+  experimental: {
+    optimizePackageImports: [
+      'lucide-react',
+      'motion',
+      '@headlessui/react',
+      '@radix-ui/react-dialog',
+      '@radix-ui/react-tooltip',
+      '@radix-ui/react-visually-hidden',
+    ],
+  },
   images: {
     formats: ['image/avif', 'image/webp'],
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: '**.vercel.app',
+      },
+      {
+        protocol: 'https',
+        hostname: 'avatars.githubusercontent.com',
+      },
+      {
+        protocol: 'https',
+        hostname: 'miro.medium.com',
+      },
+    ],
+  },
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          {
+            key: 'Permissions-Policy',
+            value: 'camera=(), microphone=(), geolocation=()',
+          },
+        ],
+      },
+    ];
   },
   // `/tools/*` and `/absurd-ui/*` were separate top-level sections before the
   // experiments they held moved under `/experiments`. Nothing in the site links

@@ -1,19 +1,29 @@
 import type { AppProps } from 'next/app';
 import { MotionConfig } from 'motion/react';
-import { Toaster } from 'react-hot-toast';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 import { Analytics } from '@/components/Analytics/Analytics';
 import { CommonMetaTags } from '@/components/Seo/CommonMetaTags';
+import { ThemeColorMeta } from '@/components/Seo/ThemeColorMeta';
 import { CommandPalette } from '@/components/CommandPalette';
 import { CommandPaletteProvider } from '@/components/CommandPalette/CommandPaletteProvider';
 import { AppShell } from '@/components/layout/AppShell';
+import { LazyToaster } from '@/components/Toaster/LazyToaster';
 
 import { isProd } from '@/utils/constants';
 import { fontsClasses } from '@/utils/fonts';
 import '@/styles/globals.css';
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      // Chess stats and link previews can sit a while; avoid refetch storms on
+      // tab focus for a mostly-static personal site.
+      refetchOnWindowFocus: false,
+      staleTime: 1000 * 60 * 5,
+    },
+  },
+});
 
 const MyApp = ({ Component, pageProps }: AppProps) => {
   return (
@@ -29,10 +39,11 @@ const MyApp = ({ Component, pageProps }: AppProps) => {
         dropping the movement, which is the trade the guidance asks for.
       */}
       <MotionConfig reducedMotion="user">
-        <Toaster />
+        <LazyToaster />
         <CommandPaletteProvider>
           <QueryClientProvider client={queryClient}>
             <CommonMetaTags />
+            <ThemeColorMeta />
             <AppShell>
               <Component {...pageProps} />
             </AppShell>

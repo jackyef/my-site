@@ -1,6 +1,6 @@
 import { MDXRemote, MDXRemoteSerializeResult } from 'next-mdx-remote';
-import { Flipped } from 'react-flip-toolkit';
 import dynamic from 'next/dynamic';
+import Image from 'next/image';
 
 import { Panel } from '@/components/common/Panel';
 import { HorizontalDivider } from '@/components/common/Divider';
@@ -33,26 +33,38 @@ const mdxComponents = {
   h4: H4,
   h5: H5,
   ClickableImage: (props: React.ImgHTMLAttributes<HTMLImageElement>) => {
+    const src = typeof props.src === 'string' ? props.src : '';
+    const isLocal = src.startsWith('/');
+
     return (
       <a
-        href={props.src as string}
+        href={src}
         target="_blank"
         rel="noopener noreferrer"
         className={cn('relative block w-full h-96 not-prose')}
       >
-        <img
-          loading="lazy"
-          alt=""
-          {...props}
-          className={cn('object-contain')}
-        />
+        {isLocal ? (
+          <Image
+            src={src}
+            alt={props.alt ?? ''}
+            fill
+            sizes="(max-width: 768px) 100vw, 720px"
+            className={cn('object-contain', props.className)}
+          />
+        ) : (
+          <img
+            loading="lazy"
+            alt=""
+            {...props}
+            className={cn('object-contain')}
+          />
+        )}
       </a>
     );
   },
   Table,
   HorizontalDivider,
   Mark,
-  Flipped,
   MetaKey: () => {
     return <FunctionRenderer renderer={getPlatformMetaKey} />;
   },

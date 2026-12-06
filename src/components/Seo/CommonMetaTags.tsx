@@ -21,32 +21,10 @@ export const CommonMetaTags = () => {
       />
       <link rel="manifest" href="/manifest.json" />
       <meta name="mobile-web-app-capable" content="yes" />
-      {/* <meta ref={themeMetaRef} name="theme-color" content={colorMode === 'light' ? '#fff' : '#1A202C'} /> */}
-      <meta ref={themeMetaRef} name="theme-color" content="#111820" />
-      <link rel="apple-touch-icon" sizes="57x57" href="/apple-icon-57x57.png" />
-      <link rel="apple-touch-icon" sizes="60x60" href="/apple-icon-60x60.png" />
-      <link rel="apple-touch-icon" sizes="72x72" href="/apple-icon-72x72.png" />
-      <link rel="apple-touch-icon" sizes="76x76" href="/apple-icon-76x76.png" />
-      <link
-        rel="apple-touch-icon"
-        sizes="114x114"
-        href="/apple-icon-114x114.png"
-      />
-      <link
-        rel="apple-touch-icon"
-        sizes="120x120"
-        href="/apple-icon-120x120.png"
-      />
-      <link
-        rel="apple-touch-icon"
-        sizes="144x144"
-        href="/apple-icon-144x144.png"
-      />
-      <link
-        rel="apple-touch-icon"
-        sizes="152x152"
-        href="/apple-icon-152x152.png"
-      />
+      {/* Default before client hydration; ThemeColorMeta keeps it in sync. */}
+      <meta ref={themeMetaRef} name="theme-color" content="#f4f1ea" />
+      {/* One apple-touch size covers modern iOS; the old 9-size ladder mostly
+          duplicated the same asset under different names. */}
       <link
         rel="apple-touch-icon"
         sizes="180x180"
@@ -63,12 +41,6 @@ export const CommonMetaTags = () => {
         type="image/png"
         sizes="32x32"
         href="/favicon-32x32-2.png"
-      />
-      <link
-        rel="icon"
-        type="image/png"
-        sizes="96x96"
-        href="/favicon-96x96-2.png"
       />
       <link
         rel="icon"

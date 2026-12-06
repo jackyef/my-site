@@ -34,7 +34,7 @@ export function ContentArea({ children }: ContentAreaProps) {
     <main
       id="main-content"
       ref={ref}
-      className="blueprint-bg content-area pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0 scroll-smooth"
+      className="blueprint-bg content-area pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0 motion-safe:scroll-smooth"
       style={{
         flex: 1,
         minWidth: 0,

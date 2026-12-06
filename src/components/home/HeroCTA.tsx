@@ -92,6 +92,17 @@ export function HeroCTA() {
   useEffect(() => {
     if (!hasSize) return;
 
+    const prefersReducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
+
+    // Skip the multi-second entrance when the visitor asked for less motion —
+    // the CTA should be usable immediately with its final look.
+    if (prefersReducedMotion) {
+      setPhase(5);
+      return;
+    }
+
     let cancelled = false;
     const timers: number[] = [];
     const wait = (ms: number) =>

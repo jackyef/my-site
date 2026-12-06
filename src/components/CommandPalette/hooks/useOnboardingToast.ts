@@ -11,9 +11,7 @@ export const useOnboardingToast = () => {
     if (localStorage.getItem('cmd_k_opened_before') === 'true') {
       hasOpenedBefore = true;
     }
-  });
 
-  useEffect(() => {
     const timeout = setTimeout(() => {
       const isProbablyTouchDevice =
         window.matchMedia('(pointer: coarse)').matches;
