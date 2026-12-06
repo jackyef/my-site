@@ -6,20 +6,21 @@ import { isProd } from '@/utils/constants';
 export const Analytics = () => {
   return isProd ? (
     <>
-      {/* Idle the GA bootstrap until the browser is quiet — page chrome and
-          content matter more than an early beacon. */}
-      <Script
-        strategy="lazyOnload"
-        src="https://www.googletagmanager.com/gtag/js?id=G-6CK1QFKMHJ"
-      />
-      <Script id="gtag-init" strategy="lazyOnload">
+      {/* Queue early so PWA install / other beacons can buffer before GA loads.
+          Only the network fetch is deferred. */}
+      <Script id="gtag-init" strategy="beforeInteractive">
         {`
           window.dataLayer = window.dataLayer || [];
           function gtag(){dataLayer.push(arguments);}
+          window.gtag = gtag;
           gtag('js', new Date());
           gtag('config', 'G-6CK1QFKMHJ');
         `}
       </Script>
+      <Script
+        strategy="lazyOnload"
+        src="https://www.googletagmanager.com/gtag/js?id=G-6CK1QFKMHJ"
+      />
 
       {/* TODO: Trying this out for now. Might remove later */}
       <VercelAnalytics />

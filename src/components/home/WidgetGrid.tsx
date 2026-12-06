@@ -94,11 +94,8 @@ function ChessWidgetSkeleton() {
   return (
     <Card hover className="px-[16px] py-[14px] cursor-default">
       <SectionLabel className="mb-2">Chess.com</SectionLabel>
-      <div
-        className="min-h-[180px]"
-        aria-busy="true"
-        aria-label="Loading chess stats"
-      >
+      <div className="min-h-[180px]" role="status" aria-busy="true">
+        <span className="sr-only">Loading chess stats</span>
         <div className="h-8 w-36 rounded-lg bg-(--color-bg-hover) animate-skeleton" />
         <div className="mt-4 h-10 w-24 rounded bg-(--color-bg-hover) animate-skeleton" />
         <div className="mt-2 h-3 w-20 rounded bg-(--color-bg-hover) animate-skeleton" />

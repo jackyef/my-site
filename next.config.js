@@ -56,7 +56,18 @@ const conf = {
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           {
             key: 'Permissions-Policy',
+            // Microphone stays off site-wide; the speech-to-text route
+            // overrides this below so getUserMedia can still run there.
             value: 'camera=(), microphone=(), geolocation=()',
+          },
+        ],
+      },
+      {
+        source: '/experiments/speech-to-text',
+        headers: [
+          {
+            key: 'Permissions-Policy',
+            value: 'camera=(), microphone=(self), geolocation=()',
           },
         ],
       },

@@ -61,12 +61,15 @@ function rrect(w: number, h: number, r: number) {
 //   5  done — interactive
 // ────────────────────────────────────────────
 
+const INSTANT = { duration: 0 } as const;
+
 export function HeroCTA() {
   const maskId = useId();
   const [scope, animate] = useAnimate<HTMLDivElement>();
   const [dims, setDims] = useState({ w: 0, h: 0 });
   const [hovered, setHovered] = useState(false);
   const [phase, setPhase] = useState(0);
+  const [reduceMotion, setReduceMotion] = useState(false);
   const { theme } = useTheme();
   const s = SHADOWS[theme ?? 'light'];
 
@@ -99,10 +102,12 @@ export function HeroCTA() {
     // Skip the multi-second entrance when the visitor asked for less motion —
     // the CTA should be usable immediately with its final look.
     if (prefersReducedMotion) {
+      setReduceMotion(true);
       setPhase(5);
       return;
     }
 
+    setReduceMotion(false);
     let cancelled = false;
     const timers: number[] = [];
     const wait = (ms: number) =>
@@ -191,14 +196,18 @@ export function HeroCTA() {
                   ? s.peak
                   : SHADOW_NONE,
         }}
-        transition={{
-          borderRadius: dropped
-            ? { type: 'spring', stiffness: 500, damping: 10, mass: 0.7 }
-            : { duration: 0 },
-          boxShadow: dropped
-            ? { type: 'spring', stiffness: 500, damping: 10, mass: 0.7 }
-            : { duration: done ? 0.2 : 2, ease: EASE },
-        }}
+        transition={
+          reduceMotion
+            ? INSTANT
+            : {
+                borderRadius: dropped
+                  ? { type: 'spring', stiffness: 500, damping: 10, mass: 0.7 }
+                  : INSTANT,
+                boxShadow: dropped
+                  ? { type: 'spring', stiffness: 500, damping: 10, mass: 0.7 }
+                  : { duration: done ? 0.2 : 2, ease: EASE },
+              }
+        }
       />
 
       {/* ── surface — rises above the blueprint grid ── */}
@@ -210,12 +219,16 @@ export function HeroCTA() {
           borderRadius: dropped ? R : 2,
           opacity: raised ? 1 : 0,
         }}
-        transition={{
-          borderRadius: dropped
-            ? { type: 'spring', stiffness: 500, damping: 10, mass: 0.7 }
-            : { duration: 0 },
-          opacity: { duration: 1.5, ease: EASE },
-        }}
+        transition={
+          reduceMotion
+            ? INSTANT
+            : {
+                borderRadius: dropped
+                  ? { type: 'spring', stiffness: 500, damping: 10, mass: 0.7 }
+                  : INSTANT,
+                opacity: { duration: 1.5, ease: EASE },
+              }
+        }
       />
 
       {/* ── SVG borders ── */}
@@ -237,10 +250,14 @@ export function HeroCTA() {
                 strokeWidth={STROKE + 8}
                 initial={{ pathLength: 0 }}
                 animate={{ pathLength: 1 }}
-                transition={{
-                  duration: BORDER_DRAW_DUR / 1000,
-                  ease: 'easeOut',
-                }}
+                transition={
+                  reduceMotion
+                    ? INSTANT
+                    : {
+                        duration: BORDER_DRAW_DUR / 1000,
+                        ease: 'easeOut',
+                      }
+                }
               />
             </mask>
           </defs>
@@ -254,7 +271,7 @@ export function HeroCTA() {
             strokeDasharray="6 4"
             mask={`url(#${maskId})`}
             animate={{ opacity: raised ? 0 : 1 }}
-            transition={{ duration: 0.5 }}
+            transition={reduceMotion ? INSTANT : { duration: 0.5 }}
           />
 
           {/* 2. Solid border — materializes, then morphs on drop */}
@@ -267,12 +284,21 @@ export function HeroCTA() {
               d: dropped ? roundPath : flatPath,
               opacity: raised ? 1 : 0,
             }}
-            transition={{
-              d: dropped
-                ? { type: 'spring', stiffness: 500, damping: 10, mass: 0.7 }
-                : { duration: 0 },
-              opacity: { duration: 0.5 },
-            }}
+            transition={
+              reduceMotion
+                ? INSTANT
+                : {
+                    d: dropped
+                      ? {
+                          type: 'spring',
+                          stiffness: 500,
+                          damping: 10,
+                          mass: 0.7,
+                        }
+                      : INSTANT,
+                    opacity: { duration: 0.5 },
+                  }
+            }
           />
         </svg>
       )}
@@ -284,14 +310,18 @@ export function HeroCTA() {
         style={{ borderRadius: R + 4 }}
         initial={{ opacity: 0, scale: 1 }}
         animate={{
-          opacity: phase === 4 ? [0, 0.5, 0.3, 0] : 0,
-          scale: phase === 4 ? [0.97, 1.1, 1.04, 1] : 1,
+          opacity: reduceMotion ? 0 : phase === 4 ? [0, 0.5, 0.3, 0] : 0,
+          scale: reduceMotion ? 1 : phase === 4 ? [0.97, 1.1, 1.04, 1] : 1,
         }}
-        transition={{
-          duration: 0.6,
-          ease: [0.34, 1.56, 0.64, 1],
-          delay: phase === 4 ? 0.05 : 0,
-        }}
+        transition={
+          reduceMotion
+            ? INSTANT
+            : {
+                duration: 0.6,
+                ease: [0.34, 1.56, 0.64, 1],
+                delay: phase === 4 ? 0.05 : 0,
+              }
+        }
       />
 
       {/* ── hover tint ── */}
@@ -301,7 +331,7 @@ export function HeroCTA() {
         style={{ borderRadius: R }}
         initial={{ opacity: 0 }}
         animate={{ opacity: hovered && done ? 0.06 : 0 }}
-        transition={{ duration: 0.15 }}
+        transition={reduceMotion ? INSTANT : { duration: 0.15 }}
       />
 
       {/* ── link content ── */}
@@ -333,15 +363,22 @@ export function HeroCTA() {
             opacity: phase >= 2 ? 1 : 0,
             x: phase >= 2 ? (hovered && done ? 4 : 0) : -4,
           }}
-          transition={{
-            opacity: { duration: 0.08, delay: phase >= 2 && !done ? 0.1 : 0 },
-            x:
-              phase < 2
-                ? { duration: 0 }
-                : done
-                  ? { type: 'spring', stiffness: 300, damping: 20 }
-                  : { duration: 0.12, delay: 0.08, ease: 'easeOut' },
-          }}
+          transition={
+            reduceMotion
+              ? INSTANT
+              : {
+                  opacity: {
+                    duration: 0.08,
+                    delay: phase >= 2 && !done ? 0.1 : 0,
+                  },
+                  x:
+                    phase < 2
+                      ? INSTANT
+                      : done
+                        ? { type: 'spring', stiffness: 300, damping: 20 }
+                        : { duration: 0.12, delay: 0.08, ease: 'easeOut' },
+                }
+          }
         >
           &rarr;
         </motion.span>

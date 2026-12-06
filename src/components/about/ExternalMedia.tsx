@@ -23,12 +23,21 @@ export const ExternalMediaList = ({
 };
 
 function isOptimizableSrc(src: string) {
-  return (
-    src.startsWith('/') ||
-    src.includes('vercel.app') ||
-    src.includes('avatars.githubusercontent.com') ||
-    src.includes('miro.medium.com')
-  );
+  if (src.startsWith('/')) return true;
+
+  try {
+    const url = new URL(src);
+    const { hostname } = url;
+    return (
+      url.protocol === 'https:' &&
+      (hostname === 'avatars.githubusercontent.com' ||
+        hostname === 'miro.medium.com' ||
+        hostname === 'vercel.app' ||
+        hostname.endsWith('.vercel.app'))
+    );
+  } catch {
+    return false;
+  }
 }
 
 export const ExternalMedia = ({ href, imgSrc, title }: ExternalMediaProps) => {

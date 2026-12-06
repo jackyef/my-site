@@ -35,6 +35,8 @@ export default class MyDocument extends Document<Props> {
         {...{ [FONT_ATTRIBUTE]: DEFAULT_PAIRING_ID }}
       >
         <Head>
+          {/* Fallback until ThemeColorMeta runs; matches the default light bg. */}
+          <meta name="theme-color" content="#f4f1ea" />
           <style
             id={'_goober'}
             dangerouslySetInnerHTML={{ __html: ' ' + this.props.css }}
