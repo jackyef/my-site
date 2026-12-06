@@ -2,6 +2,7 @@ import { motion } from 'motion/react';
 import { useId } from 'react';
 
 import { SectionLabel } from '@/components/common/SectionLabel';
+import { MotionRoot } from '@/components/MotionRoot';
 
 import { cn } from '@/utils/styles/classNames';
 
@@ -66,21 +67,23 @@ export function PageNav({ outline, activeId, onNavigate }: Props) {
   };
 
   return (
-    <nav aria-labelledby={labelId} className="overflow-x-clip">
-      <SectionLabel id={labelId} className="mb-3">
-        On this page
-      </SectionLabel>
+    <MotionRoot>
+      <nav aria-labelledby={labelId} className="overflow-x-clip">
+        <SectionLabel id={labelId} className="mb-3">
+          On this page
+        </SectionLabel>
 
-      <ol role="list" className="list-none p-0 m-0">
-        {outline.map((entry) => (
-          <li key={entry.id} className="list-none">
-            <ol role="list" className="list-none p-0 m-0">
-              {item(entry, 0)}
-              {entry.children.map((child) => item(child, 1))}
-            </ol>
-          </li>
-        ))}
-      </ol>
-    </nav>
+        <ol role="list" className="list-none p-0 m-0">
+          {outline.map((entry) => (
+            <li key={entry.id} className="list-none">
+              <ol role="list" className="list-none p-0 m-0">
+                {item(entry, 0)}
+                {entry.children.map((child) => item(child, 1))}
+              </ol>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    </MotionRoot>
   );
 }

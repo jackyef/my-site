@@ -1,5 +1,4 @@
 import type { AppProps } from 'next/app';
-import { MotionConfig } from 'motion/react';
 
 import { Analytics } from '@/components/Analytics/Analytics';
 import { CommonMetaTags } from '@/components/Seo/CommonMetaTags';
@@ -21,27 +20,16 @@ const MyApp = ({ Component, pageProps }: AppProps) => {
   return (
     // Font variable classes here ensure Next.js injects the @font-face CSS.
     <div className={fontsClasses}>
-      {/*
-        globals.css collapses CSS animations and transitions under
-        prefers-reduced-motion, but `motion` drives transforms from
-        requestAnimationFrame straight onto inline styles — no transition
-        property for that rule to touch. A dozen components animate this way,
-        and every one of them ignored the setting until this wrapper.
-        `reducedMotion="user"` keeps opacity and colour crossfades while
-        dropping the movement, which is the trade the guidance asks for.
-      */}
-      <MotionConfig reducedMotion="user">
-        <LazyToaster />
-        <CommandPaletteProvider>
-          <CommonMetaTags />
-          <ThemeColorMeta />
-          <AppShell>
-            <Component {...pageProps} />
-          </AppShell>
-          <CommandPalette />
-          {isProd ? <Analytics /> : null}
-        </CommandPaletteProvider>
-      </MotionConfig>
+      <LazyToaster />
+      <CommandPaletteProvider>
+        <CommonMetaTags />
+        <ThemeColorMeta />
+        <AppShell>
+          <Component {...pageProps} />
+        </AppShell>
+        <CommandPalette />
+        {isProd ? <Analytics /> : null}
+      </CommandPaletteProvider>
     </div>
   );
 };
