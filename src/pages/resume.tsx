@@ -16,9 +16,12 @@ import type { WritingItem } from '@/blog/types';
 import { mergeWritings } from '@/blog/writings';
 import { Text } from '@/components/common/Text';
 import { PageHeader } from '@/components/common/PageHeader';
+import { FlatResume } from '@/components/resume/FlatResume';
+import { PrintHeader } from '@/components/resume/PrintHeader';
 import { ResumeJsonLd } from '@/components/resume/ResumeJsonLd';
+import { ResumeOverlay } from '@/components/resume/ResumeOverlay';
 import { SceneErrorBoundary } from '@/components/resume/SceneErrorBoundary';
-import { SECTION_TITLES } from '@/components/resume/sectionTitles';
+import { SECTION_TITLES } from '@/components/resume/sections';
 import { PageMetaTags } from '@/components/Seo/PageMetaTags';
 import type { SectionId, ViewId } from '@/components/resume/CozyRoom/hotspots';
 
@@ -41,20 +44,6 @@ const CozyRoomScene = dynamic(() => import('@/components/resume/CozyRoom'), {
     </div>
   ),
 });
-
-// Code-split flat/print chrome away from the WebGL path, but keep SSR so
-// crawlers and print still see the readable resume in the HTML.
-const FlatResume = dynamic(() =>
-  import('@/components/resume/FlatResume').then((m) => m.FlatResume),
-);
-const PrintHeader = dynamic(() =>
-  import('@/components/resume/PrintHeader').then((m) => m.PrintHeader),
-);
-const ResumeOverlay = dynamic(
-  () =>
-    import('@/components/resume/ResumeOverlay').then((m) => m.ResumeOverlay),
-  { ssr: false },
-);
 
 const HOTSPOT_BUTTONS: Array<{ id: SectionId; icon: React.ReactNode }> = [
   { id: 'about', icon: <GlassesIcon size={14} aria-hidden="true" /> },

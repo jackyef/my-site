@@ -2,8 +2,6 @@ import { useRef, useEffect, useState, useCallback } from 'react';
 import { motion, useMotionValue } from 'motion/react';
 import Link from 'next/link';
 
-import { MotionRoot } from '@/components/MotionRoot';
-
 import { cn } from '@/utils/styles/classNames';
 
 import { PageMetaTags } from '../Seo/PageMetaTags';
@@ -215,7 +213,7 @@ function DraggableDigit({
 // ── Main 404 View ────────────────────────────────────────────────
 export const Error404View = () => {
   return (
-    <MotionRoot>
+    <>
       <PageMetaTags title="404: Not found" />
       <main className="relative flex flex-col items-center justify-center min-h-[70vh] page-pad overflow-hidden">
         {/* Bouncing duck in the background */}
@@ -286,6 +284,6 @@ export const Error404View = () => {
           </motion.div>
         </div>
       </main>
-    </MotionRoot>
+    </>
   );
 };

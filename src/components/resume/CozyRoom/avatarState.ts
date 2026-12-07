@@ -10,15 +10,6 @@ export const avatarPosition = new Vector3(1.2, 0, 1.9);
 /** Where he stands when motion is reduced (he doesn't wander then). */
 export const AVATAR_REST_SPOT = new Vector3(1.2, 0, 1.9);
 
-/** True once the lazy Avatar chunk has published a live position. */
-let avatarLive = false;
-
-export const isAvatarLive = () => avatarLive;
-
-export function setAvatarLive(live: boolean) {
-  avatarLive = live;
-}
-
 const scratchDir = new Vector3();
 const scratchRight = new Vector3();
 

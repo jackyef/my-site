@@ -1,5 +1,4 @@
 import { type JSX } from 'react';
-import Image from 'next/image';
 
 import { Flip } from '@/lib/flip/react';
 
@@ -69,7 +68,7 @@ export const ProfileHero = ({ flipId, onBack, invertOnly = false }: Props) => {
         </div>
         <div className="p-6">
           {renderWithWrapper(
-            <Image
+            <img
               className={cn(
                 'w-[120px]',
                 'h-[120px]',
@@ -77,12 +76,11 @@ export const ProfileHero = ({ flipId, onBack, invertOnly = false }: Props) => {
                 '-mt-[76px]',
                 'mb-3',
               )}
-              width={120}
-              height={120}
+              loading="lazy"
+              width="120px"
+              height="120px"
               alt="profile picture"
               src="https://avatars.githubusercontent.com/u/7252454?v=4"
-              sizes="120px"
-              priority
             />,
           )}
           <div className="leading-5 text-(--color-ink-2)">

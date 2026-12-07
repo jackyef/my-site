@@ -5,7 +5,6 @@ import { ChevronDownIcon } from 'lucide-react';
 import { Chip } from '@/components/common/Chip';
 import { PageHeader } from '@/components/common/PageHeader';
 import { Text } from '@/components/common/Text';
-import { MotionRoot } from '@/components/MotionRoot';
 import { timelineEvents } from '@/components/about/careerEvents';
 import { TODAY, formatMonth, getTimeDifference } from '@/lib/datetime';
 
@@ -200,299 +199,294 @@ export function CareerView() {
   }, []);
 
   return (
-    <MotionRoot>
-      <div className="page-pad">
-        {/* h2, not h1: /about renders all four sections at once and
+    <div className="page-pad">
+      {/* h2, not h1: /about renders all four sections at once and
           scrolls between them, so only the bio at the top is the
           page heading. */}
-        <PageHeader
-          level={2}
-          eyebrow="Career"
-          title={
-            <>
-              Work <em>history.</em>
-            </>
-          }
-        />
+      <PageHeader
+        level={2}
+        eyebrow="Career"
+        title={
+          <>
+            Work <em>history.</em>
+          </>
+        }
+      />
 
-        {/* Compact single-row Gantt swimlane — sticky below section tabs */}
-        <div
-          ref={stickyRef}
-          className="sticky top-11 z-5 pt-2 pb-3 -mt-2"
-          style={{
-            overflowX: 'auto',
-            background: 'var(--color-bg)',
-            boxShadow: '0 4px 12px -4px rgba(0,0,0,0.08)',
-          }}
-        >
-          <div style={{ paddingBottom: 4 }}>
-            {/* Year axis labels */}
-            <div style={{ marginBottom: 4 }}>
-              <div
-                style={{
-                  width: CHART_WIDTH,
-                  position: 'relative',
-                  height: 16,
-                }}
-              >
-                {YEAR_LABELS.map((y) => (
-                  <div
-                    key={y}
-                    style={{
-                      position: 'absolute',
-                      left: yearToPx(y),
-                      transform: 'translateX(-50%)',
-                      fontSize: 10,
-                      // ink-3, not ink-4. These years are the only scale the
-                      // chart has — you cannot read the bars without them, which
-                      // rules out the decorative tier (~2.9:1).
-                      color: 'var(--color-ink-3)',
-                      fontWeight: 500,
-                      userSelect: 'none',
-                    }}
-                  >
-                    {y}
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Single-row swimlane — all bars on one line */}
+      {/* Compact single-row Gantt swimlane — sticky below section tabs */}
+      <div
+        ref={stickyRef}
+        className="sticky top-11 z-5 pt-2 pb-3 -mt-2"
+        style={{
+          overflowX: 'auto',
+          background: 'var(--color-bg)',
+          boxShadow: '0 4px 12px -4px rgba(0,0,0,0.08)',
+        }}
+      >
+        <div style={{ paddingBottom: 4 }}>
+          {/* Year axis labels */}
+          <div style={{ marginBottom: 4 }}>
             <div
               style={{
                 width: CHART_WIDTH,
                 position: 'relative',
-                height: 24,
+                height: 16,
               }}
             >
-              {/* Year grid lines */}
               {YEAR_LABELS.map((y) => (
                 <div
                   key={y}
                   style={{
                     position: 'absolute',
                     left: yearToPx(y),
-                    top: 0,
-                    bottom: 0,
-                    width: 1,
-                    background: 'var(--color-border)',
+                    transform: 'translateX(-50%)',
+                    fontSize: 10,
+                    // ink-3, not ink-4. These years are the only scale the
+                    // chart has — you cannot read the bars without them, which
+                    // rules out the decorative tier (~2.9:1).
+                    color: 'var(--color-ink-3)',
+                    fontWeight: 500,
+                    userSelect: 'none',
                   }}
-                />
+                >
+                  {y}
+                </div>
               ))}
-
-              {/* Today line */}
-              <div
-                style={{
-                  position: 'absolute',
-                  left: yearToPx(dateToYear(TODAY)),
-                  top: 0,
-                  bottom: 0,
-                  width: 1.5,
-                  background: 'var(--color-accent)',
-                  opacity: 0.5,
-                }}
-              />
-
-              {/* All bars on the same row */}
-              {CHART_ITEMS.map((item, i) => {
-                const startPx = yearToPx(dateToYear(item.from));
-                const endDate = item.to >= TODAY ? TODAY : item.to;
-                const endPx = yearToPx(dateToYear(endDate));
-                const widthPx = Math.max(endPx - startPx, 8);
-                const isSelected = selected === i;
-                const barColor =
-                  VARIANT_COLORS[item.variant] ?? 'var(--color-accent)';
-
-                return (
-                  <button
-                    key={i}
-                    ref={(btn) => {
-                      barRefs.current[i] = btn;
-                    }}
-                    id={`career-bar-${i}`}
-                    aria-pressed={isSelected}
-                    aria-label={`${item.title} at ${item.description}`}
-                    data-index={i}
-                    onClick={() => selectAndScrollList(i)}
-                    title={`${item.title} @ ${item.description}`}
-                    // The bars are 20px tall and, for the shorter stints, as
-                    // little as 8px wide — a rounding error under a thumb. The
-                    // class lends each one a 44px-tall hit area without changing
-                    // what is drawn. Width stays honest to the dates, so the
-                    // full-size target for every entry is the list below, which
-                    // carries the same selection.
-                    className="career-bar"
-                    style={{
-                      position: 'absolute',
-                      left: startPx,
-                      width: widthPx,
-                      top: 2,
-                      bottom: 2,
-                      borderRadius: 4,
-                      zIndex: isSelected ? 2 : 1,
-                      opacity: isSelected ? 1 : 0.35,
-                      background: isSelected
-                        ? barColor
-                        : `color-mix(in srgb, ${barColor} 40%, var(--color-bg-hover))`,
-                      border: `1.5px solid ${barColor}`,
-                      boxShadow: isSelected
-                        ? `0 0 0 2px var(--color-bg), 0 0 0 4px ${barColor}`
-                        : 'none',
-                      cursor: 'pointer',
-                      transition:
-                        'background 0.15s, box-shadow 0.15s, opacity 0.2s',
-                      fontFamily: 'inherit',
-                      padding: 0,
-                    }}
-                  />
-                );
-              })}
             </div>
           </div>
-        </div>
-        {/* end stickyRef */}
 
-        {/* Stacked list of all career items — newest first.
+          {/* Single-row swimlane — all bars on one line */}
+          <div
+            style={{
+              width: CHART_WIDTH,
+              position: 'relative',
+              height: 24,
+            }}
+          >
+            {/* Year grid lines */}
+            {YEAR_LABELS.map((y) => (
+              <div
+                key={y}
+                style={{
+                  position: 'absolute',
+                  left: yearToPx(y),
+                  top: 0,
+                  bottom: 0,
+                  width: 1,
+                  background: 'var(--color-border)',
+                }}
+              />
+            ))}
+
+            {/* Today line */}
+            <div
+              style={{
+                position: 'absolute',
+                left: yearToPx(dateToYear(TODAY)),
+                top: 0,
+                bottom: 0,
+                width: 1.5,
+                background: 'var(--color-accent)',
+                opacity: 0.5,
+              }}
+            />
+
+            {/* All bars on the same row */}
+            {CHART_ITEMS.map((item, i) => {
+              const startPx = yearToPx(dateToYear(item.from));
+              const endDate = item.to >= TODAY ? TODAY : item.to;
+              const endPx = yearToPx(dateToYear(endDate));
+              const widthPx = Math.max(endPx - startPx, 8);
+              const isSelected = selected === i;
+              const barColor =
+                VARIANT_COLORS[item.variant] ?? 'var(--color-accent)';
+
+              return (
+                <button
+                  key={i}
+                  ref={(btn) => {
+                    barRefs.current[i] = btn;
+                  }}
+                  id={`career-bar-${i}`}
+                  aria-pressed={isSelected}
+                  aria-label={`${item.title} at ${item.description}`}
+                  data-index={i}
+                  onClick={() => selectAndScrollList(i)}
+                  title={`${item.title} @ ${item.description}`}
+                  // The bars are 20px tall and, for the shorter stints, as
+                  // little as 8px wide — a rounding error under a thumb. The
+                  // class lends each one a 44px-tall hit area without changing
+                  // what is drawn. Width stays honest to the dates, so the
+                  // full-size target for every entry is the list below, which
+                  // carries the same selection.
+                  className="career-bar"
+                  style={{
+                    position: 'absolute',
+                    left: startPx,
+                    width: widthPx,
+                    top: 2,
+                    bottom: 2,
+                    borderRadius: 4,
+                    zIndex: isSelected ? 2 : 1,
+                    opacity: isSelected ? 1 : 0.35,
+                    background: isSelected
+                      ? barColor
+                      : `color-mix(in srgb, ${barColor} 40%, var(--color-bg-hover))`,
+                    border: `1.5px solid ${barColor}`,
+                    boxShadow: isSelected
+                      ? `0 0 0 2px var(--color-bg), 0 0 0 4px ${barColor}`
+                      : 'none',
+                    cursor: 'pointer',
+                    transition:
+                      'background 0.15s, box-shadow 0.15s, opacity 0.2s',
+                    fontFamily: 'inherit',
+                    padding: 0,
+                  }}
+                />
+              );
+            })}
+          </div>
+        </div>
+      </div>
+      {/* end stickyRef */}
+
+      {/* Stacked list of all career items — newest first.
           The rail is one continuous hairline behind the dots, so this reads as
           a timeline rather than as a stack of rows each wearing its own bar.
           It sits at the dots' centre line (px-3 padding + half of the 8px dot)
           and the opaque dots cover it where they land. */}
-        <div
-          className="relative flex flex-col gap-1 overflow-hidden"
-          role="list"
-        >
-          {/* Above the row fills (z-1), below the dots (z-2). Behind them the
+      <div className="relative flex flex-col gap-1 overflow-hidden" role="list">
+        {/* Above the row fills (z-1), below the dots (z-2). Behind them the
             selected row's background would paint over the rail and break it
             into two pieces exactly where the eye is already looking. */}
-          <span
-            aria-hidden="true"
-            className="absolute left-4 top-4 bottom-4 w-px bg-(--color-border) z-[1]"
-          />
-          {LIST_ITEMS.map(({ item, chartIndex }) => {
-            const isSelected = selected === chartIndex;
-            const isExpanded = expanded === chartIndex;
-            const isCurrent = item.to >= TODAY;
-            const barColor =
-              VARIANT_COLORS[item.variant] ?? 'var(--color-accent)';
-            const labelColor =
-              VARIANT_TEXT_COLORS[item.variant] ?? 'var(--color-accent-text)';
-            const orgUrl = ORG_URLS[item.description];
-            const hasDetails = !!item.details;
+        <span
+          aria-hidden="true"
+          className="absolute left-4 top-4 bottom-4 w-px bg-(--color-border) z-[1]"
+        />
+        {LIST_ITEMS.map(({ item, chartIndex }) => {
+          const isSelected = selected === chartIndex;
+          const isExpanded = expanded === chartIndex;
+          const isCurrent = item.to >= TODAY;
+          const barColor =
+            VARIANT_COLORS[item.variant] ?? 'var(--color-accent)';
+          const labelColor =
+            VARIANT_TEXT_COLORS[item.variant] ?? 'var(--color-accent-text)';
+          const orgUrl = ORG_URLS[item.description];
+          const hasDetails = !!item.details;
 
-            return (
-              <div key={chartIndex} role="listitem">
-                <button
-                  ref={(el) => {
-                    listItemRefs.current[chartIndex] = el;
-                  }}
-                  onClick={() => selectAndScrollChart(chartIndex)}
-                  className="relative w-full text-left rounded-lg px-3 py-2.5 transition-colors cursor-pointer"
-                  style={{
-                    // Selection is carried by the fill and by the halo on the
-                    // dot below. It used to also get a 3px coloured left border,
-                    // which fought the rounded corner and repeated a colour the
-                    // dot was already showing.
-                    background: isSelected
-                      ? 'var(--color-bg-hover)'
-                      : 'transparent',
-                  }}
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    {/* The dot sits on the rail and is the only thing carrying
+          return (
+            <div key={chartIndex} role="listitem">
+              <button
+                ref={(el) => {
+                  listItemRefs.current[chartIndex] = el;
+                }}
+                onClick={() => selectAndScrollChart(chartIndex)}
+                className="relative w-full text-left rounded-lg px-3 py-2.5 transition-colors cursor-pointer"
+                style={{
+                  // Selection is carried by the fill and by the halo on the
+                  // dot below. It used to also get a 3px coloured left border,
+                  // which fought the rounded corner and repeated a colour the
+                  // dot was already showing.
+                  background: isSelected
+                    ? 'var(--color-bg-hover)'
+                    : 'transparent',
+                }}
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  {/* The dot sits on the rail and is the only thing carrying
                       this entry's colour. Selected, it gains a halo in that
                       same colour — the marker grows rather than a second
                       element appearing beside it. */}
-                    <span
-                      className="relative z-[2] shrink-0 rounded-full -translate-y-0.5 transition-shadow duration-150"
+                  <span
+                    className="relative z-[2] shrink-0 rounded-full -translate-y-0.5 transition-shadow duration-150"
+                    style={{
+                      width: 8,
+                      height: 8,
+                      background: barColor,
+                      boxShadow: isSelected
+                        ? `0 0 0 3.5px color-mix(in srgb, ${barColor} 28%, transparent)`
+                        : 'none',
+                    }}
+                  />
+
+                  {/* Title + company */}
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-baseline gap-x-2 gap-y-0.5 flex-wrap">
+                      <span className="text-[14px] font-semibold text-(--color-ink)">
+                        {item.title}
+                      </span>
+                      {orgUrl ? (
+                        <a
+                          href={orgUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[12px] font-medium hover:underline"
+                          style={{ color: labelColor }}
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          {item.description} ↗
+                        </a>
+                      ) : (
+                        <span className="text-[12px] text-(--color-ink-3)">
+                          {item.description}
+                        </span>
+                      )}
+                      {isCurrent && (
+                        <Chip variant="highlight" size="xs">
+                          Current
+                        </Chip>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Expand chevron */}
+                  {hasDetails && (
+                    <ChevronDownIcon
+                      size={14}
+                      className="shrink-0 transition-transform duration-200"
                       style={{
-                        width: 8,
-                        height: 8,
-                        background: barColor,
-                        boxShadow: isSelected
-                          ? `0 0 0 3.5px color-mix(in srgb, ${barColor} 28%, transparent)`
-                          : 'none',
+                        color: 'var(--color-ink-3)',
+                        transform: isExpanded
+                          ? 'rotate(180deg)'
+                          : 'rotate(0deg)',
                       }}
                     />
+                  )}
+                </div>
 
-                    {/* Title + company */}
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-baseline gap-x-2 gap-y-0.5 flex-wrap">
-                        <span className="text-[14px] font-semibold text-(--color-ink)">
-                          {item.title}
-                        </span>
-                        {orgUrl ? (
-                          <a
-                            href={orgUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-[12px] font-medium hover:underline"
-                            style={{ color: labelColor }}
-                            onClick={(e) => e.stopPropagation()}
-                          >
-                            {item.description} ↗
-                          </a>
-                        ) : (
-                          <span className="text-[12px] text-(--color-ink-3)">
-                            {item.description}
-                          </span>
-                        )}
-                        {isCurrent && (
-                          <Chip variant="highlight" size="xs">
-                            Current
-                          </Chip>
-                        )}
-                      </div>
-                    </div>
+                {/* Period — below the title */}
+                <div className="mt-0.5 ml-4.5">
+                  <Text variant="caption-sm">
+                    {periodLabel(item.from, item.to, isCurrent)}
+                  </Text>
+                </div>
+              </button>
 
-                    {/* Expand chevron */}
-                    {hasDetails && (
-                      <ChevronDownIcon
-                        size={14}
-                        className="shrink-0 transition-transform duration-200"
-                        style={{
-                          color: 'var(--color-ink-3)',
-                          transform: isExpanded
-                            ? 'rotate(180deg)'
-                            : 'rotate(0deg)',
-                        }}
-                      />
-                    )}
-                  </div>
-
-                  {/* Period — below the title */}
-                  <div className="mt-0.5 ml-4.5">
-                    <Text variant="caption-sm">
-                      {periodLabel(item.from, item.to, isCurrent)}
-                    </Text>
-                  </div>
-                </button>
-
-                {/* Expanded details. No border of its own: the rail already runs
+              {/* Expanded details. No border of its own: the rail already runs
                   behind this, so the stub was a second vertical line drawn on
                   top of the first. Indented to 30px — px-3 + the 8px dot + the
                   2.5 gap — so the prose starts under the title, not the dot. */}
-                <AnimatePresence>
-                  {isExpanded && item.details && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.2, ease: 'easeInOut' }}
-                      style={{ overflow: 'hidden' }}
-                    >
-                      <div className="pl-[30px] pr-3 pb-3">
-                        <div className="max-w-[66ch] text-[14px] leading-[1.75] text-(--color-ink-3)">
-                          {item.details}
-                        </div>
+              <AnimatePresence>
+                {isExpanded && item.details && (
+                  <motion.div
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.2, ease: 'easeInOut' }}
+                    style={{ overflow: 'hidden' }}
+                  >
+                    <div className="pl-[30px] pr-3 pb-3">
+                      <div className="max-w-[66ch] text-[14px] leading-[1.75] text-(--color-ink-3)">
+                        {item.details}
                       </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            );
-          })}
-        </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          );
+        })}
       </div>
-    </MotionRoot>
+    </div>
   );
 }

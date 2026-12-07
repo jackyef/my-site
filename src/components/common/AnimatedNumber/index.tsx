@@ -1,4 +1,4 @@
-import { animate, useReducedMotion } from 'motion/react';
+import { animate } from 'motion/react';
 import { useEffect, useRef } from 'react';
 
 import { cn } from '@/utils/styles/classNames';
@@ -31,7 +31,6 @@ export function AnimatedNumber({
   className,
 }: AnimatedNumberProps) {
   const ref = useRef<HTMLSpanElement>(null);
-  const reduceMotion = useReducedMotion();
   const configRef = useRef({ ease, scrambleInterval, scrambleRange, duration });
   configRef.current = { ease, scrambleInterval, scrambleRange, duration };
 
@@ -51,11 +50,6 @@ export function AnimatedNumber({
       return () => clearInterval(interval);
     }
 
-    if (reduceMotion) {
-      node.textContent = String(Math.round(value));
-      return;
-    }
-
     // Animate from 0 to target value
     const controls = animate(0, value, {
       duration: config.duration,
@@ -65,7 +59,7 @@ export function AnimatedNumber({
       },
     });
     return () => controls.stop();
-  }, [value, reduceMotion]);
+  }, [value]);
 
   return (
     <span ref={ref} className={cn('tabular-nums', className)}>

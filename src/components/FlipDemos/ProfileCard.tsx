@@ -1,5 +1,4 @@
 import { type JSX } from 'react';
-import Image from 'next/image';
 
 import { Flip } from '@/lib/flip/react';
 
@@ -33,13 +32,13 @@ export const ProfileCard = ({
   return (
     <div className="flex justify-start shadow-md bg-(--color-bg-panel) rounded-lg p-4 w-[400px] max-w-full gap-3">
       {renderWithWrapper(
-        <Image
+        <img
+          loading="lazy"
           className="w-[60px] h-[60px] rounded-full m-0"
-          width={60}
-          height={60}
+          width="60px"
+          height="60px"
           alt="profile picture"
           src="https://avatars.githubusercontent.com/u/7252454?v=4"
-          sizes="60px"
         />,
       )}
       <div className="leading-5 text-(--color-ink-2)">

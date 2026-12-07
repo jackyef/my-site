@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { motion, useAnimate } from 'motion/react';
 
 import { TypewriterText } from '@/components/common/TypewriterText';
-import { MotionRoot } from '@/components/MotionRoot';
 
 import { useTheme } from '@/hooks/useTheme';
 
@@ -62,15 +61,12 @@ function rrect(w: number, h: number, r: number) {
 //   5  done — interactive
 // ────────────────────────────────────────────
 
-const INSTANT = { duration: 0 } as const;
-
 export function HeroCTA() {
   const maskId = useId();
   const [scope, animate] = useAnimate<HTMLDivElement>();
   const [dims, setDims] = useState({ w: 0, h: 0 });
   const [hovered, setHovered] = useState(false);
   const [phase, setPhase] = useState(0);
-  const [reduceMotion, setReduceMotion] = useState(false);
   const { theme } = useTheme();
   const s = SHADOWS[theme ?? 'light'];
 
@@ -96,19 +92,6 @@ export function HeroCTA() {
   useEffect(() => {
     if (!hasSize) return;
 
-    const prefersReducedMotion = window.matchMedia(
-      '(prefers-reduced-motion: reduce)',
-    ).matches;
-
-    // Skip the multi-second entrance when the visitor asked for less motion —
-    // the CTA should be usable immediately with its final look.
-    if (prefersReducedMotion) {
-      setReduceMotion(true);
-      setPhase(5);
-      return;
-    }
-
-    setReduceMotion(false);
     let cancelled = false;
     const timers: number[] = [];
     const wait = (ms: number) =>
@@ -175,217 +158,183 @@ export function HeroCTA() {
   const done = phase >= 5;
 
   return (
-    <MotionRoot>
-      <div
-        ref={scope}
-        className="group relative inline-block"
-        onPointerEnter={() => setHovered(true)}
-        onPointerLeave={() => setHovered(false)}
-        style={{ willChange: done ? undefined : 'transform' }}
-      >
-        {/* ── elevation shadow ── */}
-        <motion.span
+    <div
+      ref={scope}
+      className="group relative inline-block"
+      onPointerEnter={() => setHovered(true)}
+      onPointerLeave={() => setHovered(false)}
+      style={{ willChange: phase < 6 ? 'transform' : undefined }}
+    >
+      {/* ── elevation shadow ── */}
+      <motion.span
+        aria-hidden
+        className="absolute inset-0 pointer-events-none"
+        animate={{
+          borderRadius: dropped ? R : 2,
+          boxShadow:
+            hovered && done
+              ? s.hover
+              : dropped
+                ? s.rest
+                : raised
+                  ? s.peak
+                  : SHADOW_NONE,
+        }}
+        transition={{
+          borderRadius: dropped
+            ? { type: 'spring', stiffness: 500, damping: 10, mass: 0.7 }
+            : { duration: 0 },
+          boxShadow: dropped
+            ? { type: 'spring', stiffness: 500, damping: 10, mass: 0.7 }
+            : { duration: done ? 0.2 : 2, ease: EASE },
+        }}
+      />
+
+      {/* ── surface — rises above the blueprint grid ── */}
+      <motion.span
+        aria-hidden
+        className="absolute inset-0 bg-(--color-bg) pointer-events-none"
+        initial={{ opacity: 0 }}
+        animate={{
+          borderRadius: dropped ? R : 2,
+          opacity: raised ? 1 : 0,
+        }}
+        transition={{
+          borderRadius: dropped
+            ? { type: 'spring', stiffness: 500, damping: 10, mass: 0.7 }
+            : { duration: 0 },
+          opacity: { duration: 1.5, ease: EASE },
+        }}
+      />
+
+      {/* ── SVG borders ── */}
+      {hasSize && (
+        <svg
           aria-hidden
-          className="absolute inset-0 pointer-events-none"
-          animate={{
-            borderRadius: dropped ? R : 2,
-            boxShadow:
-              hovered && done
-                ? s.hover
-                : dropped
-                  ? s.rest
-                  : raised
-                    ? s.peak
-                    : SHADOW_NONE,
-          }}
-          transition={
-            reduceMotion
-              ? INSTANT
-              : {
-                  borderRadius: dropped
-                    ? { type: 'spring', stiffness: 500, damping: 10, mass: 0.7 }
-                    : INSTANT,
-                  boxShadow: dropped
-                    ? { type: 'spring', stiffness: 500, damping: 10, mass: 0.7 }
-                    : { duration: done ? 0.2 : 2, ease: EASE },
-                }
-          }
-        />
-
-        {/* ── surface — rises above the blueprint grid ── */}
-        <motion.span
-          aria-hidden
-          className="absolute inset-0 bg-(--color-bg) pointer-events-none"
-          initial={{ opacity: 0 }}
-          animate={{
-            borderRadius: dropped ? R : 2,
-            opacity: raised ? 1 : 0,
-          }}
-          transition={
-            reduceMotion
-              ? INSTANT
-              : {
-                  borderRadius: dropped
-                    ? { type: 'spring', stiffness: 500, damping: 10, mass: 0.7 }
-                    : INSTANT,
-                  opacity: { duration: 1.5, ease: EASE },
-                }
-          }
-        />
-
-        {/* ── SVG borders ── */}
-        {hasSize && (
-          <svg
-            aria-hidden
-            className="absolute inset-0 pointer-events-none overflow-visible"
-            width={dims.w}
-            height={dims.h}
-          >
-            <defs>
-              {/* Mask: solid white stroke draws in via pathLength → reveals dashed path.
-                No custom dasharray on this path, so pathLength works cleanly. */}
-              <mask id={maskId}>
-                <motion.path
-                  d={flatPath}
-                  fill="none"
-                  stroke="white"
-                  strokeWidth={STROKE + 8}
-                  initial={{ pathLength: 0 }}
-                  animate={{ pathLength: 1 }}
-                  transition={
-                    reduceMotion
-                      ? INSTANT
-                      : {
-                          duration: BORDER_DRAW_DUR / 1000,
-                          ease: 'easeOut',
-                        }
-                  }
-                />
-              </mask>
-            </defs>
-
-            {/* 1. Dashed draw-in — revealed progressively by mask */}
-            <motion.path
-              d={flatPath}
-              fill="none"
-              stroke="var(--color-accent)"
-              strokeWidth={STROKE}
-              strokeDasharray="6 4"
-              mask={`url(#${maskId})`}
-              animate={{ opacity: raised ? 0 : 1 }}
-              transition={reduceMotion ? INSTANT : { duration: 0.5 }}
-            />
-
-            {/* 2. Solid border — materializes, then morphs on drop */}
-            <motion.path
-              fill="none"
-              stroke="var(--color-accent)"
-              strokeWidth={STROKE}
-              initial={{ d: flatPath, opacity: 0 }}
-              animate={{
-                d: dropped ? roundPath : flatPath,
-                opacity: raised ? 1 : 0,
-              }}
-              transition={
-                reduceMotion
-                  ? INSTANT
-                  : {
-                      d: dropped
-                        ? {
-                            type: 'spring',
-                            stiffness: 500,
-                            damping: 10,
-                            mass: 0.7,
-                          }
-                        : INSTANT,
-                      opacity: { duration: 0.5 },
-                    }
-              }
-            />
-          </svg>
-        )}
-
-        {/* ── impact ring ── */}
-        <motion.span
-          aria-hidden
-          className="absolute -inset-1.5 pointer-events-none border-[1.5px] border-(--color-accent)"
-          style={{ borderRadius: R + 4 }}
-          initial={{ opacity: 0, scale: 1 }}
-          animate={{
-            opacity: reduceMotion ? 0 : phase === 4 ? [0, 0.5, 0.3, 0] : 0,
-            scale: reduceMotion ? 1 : phase === 4 ? [0.97, 1.1, 1.04, 1] : 1,
-          }}
-          transition={
-            reduceMotion
-              ? INSTANT
-              : {
-                  duration: 0.6,
-                  ease: [0.34, 1.56, 0.64, 1],
-                  delay: phase === 4 ? 0.05 : 0,
-                }
-          }
-        />
-
-        {/* ── hover tint ── */}
-        <motion.span
-          aria-hidden
-          className="absolute inset-0 bg-(--color-accent) pointer-events-none"
-          style={{ borderRadius: R }}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: hovered && done ? 0.06 : 0 }}
-          transition={reduceMotion ? INSTANT : { duration: 0.15 }}
-        />
-
-        {/* ── link content ── */}
-        <Link
-          href="/about"
-          className="relative z-1 inline-flex items-center gap-2 px-6 py-3 text-[14px] font-medium text-(--color-accent-text) no-underline cursor-pointer"
+          className="absolute inset-0 pointer-events-none overflow-visible"
+          width={dims.w}
+          height={dims.h}
         >
-          {/* invisible spacer — reserves full width so the button never resizes */}
-          <span className="invisible" aria-hidden>
-            {CTA_TEXT}
-          </span>
+          <defs>
+            {/* Mask: solid white stroke draws in via pathLength → reveals dashed path.
+                No custom dasharray on this path, so pathLength works cleanly. */}
+            <mask id={maskId}>
+              <motion.path
+                d={flatPath}
+                fill="none"
+                stroke="white"
+                strokeWidth={STROKE + 8}
+                initial={{ pathLength: 0 }}
+                animate={{ pathLength: 1 }}
+                transition={{
+                  duration: BORDER_DRAW_DUR / 1000,
+                  ease: 'easeOut',
+                }}
+              />
+            </mask>
+          </defs>
 
-          {/* typewriter overlaid on top of the spacer */}
-          <span className="absolute left-6 top-3">
-            <TypewriterText
-              text={CTA_TEXT}
-              active={phase >= 1}
-              charSpeed={40}
-              startDelay={0}
-              hideCursorOnDone
-              className="text-[14px] font-medium text-(--color-accent-text)"
-            />
-          </span>
+          {/* 1. Dashed draw-in — revealed progressively by mask */}
+          <motion.path
+            d={flatPath}
+            fill="none"
+            stroke="var(--color-accent)"
+            strokeWidth={STROKE}
+            strokeDasharray="6 4"
+            mask={`url(#${maskId})`}
+            animate={{ opacity: raised ? 0 : 1 }}
+            transition={{ duration: 0.5 }}
+          />
 
-          {/* arrow — appears after typewriter finishes */}
-          <motion.span
-            initial={{ opacity: 0, x: -4 }}
+          {/* 2. Solid border — materializes, then morphs on drop */}
+          <motion.path
+            fill="none"
+            stroke="var(--color-accent)"
+            strokeWidth={STROKE}
+            initial={{ d: flatPath, opacity: 0 }}
             animate={{
-              opacity: phase >= 2 ? 1 : 0,
-              x: phase >= 2 ? (hovered && done ? 4 : 0) : -4,
+              d: dropped ? roundPath : flatPath,
+              opacity: raised ? 1 : 0,
             }}
-            transition={
-              reduceMotion
-                ? INSTANT
-                : {
-                    opacity: {
-                      duration: 0.08,
-                      delay: phase >= 2 && !done ? 0.1 : 0,
-                    },
-                    x:
-                      phase < 2
-                        ? INSTANT
-                        : done
-                          ? { type: 'spring', stiffness: 300, damping: 20 }
-                          : { duration: 0.12, delay: 0.08, ease: 'easeOut' },
-                  }
-            }
-          >
-            &rarr;
-          </motion.span>
-        </Link>
-      </div>
-    </MotionRoot>
+            transition={{
+              d: dropped
+                ? { type: 'spring', stiffness: 500, damping: 10, mass: 0.7 }
+                : { duration: 0 },
+              opacity: { duration: 0.5 },
+            }}
+          />
+        </svg>
+      )}
+
+      {/* ── impact ring ── */}
+      <motion.span
+        aria-hidden
+        className="absolute -inset-1.5 pointer-events-none border-[1.5px] border-(--color-accent)"
+        style={{ borderRadius: R + 4 }}
+        initial={{ opacity: 0, scale: 1 }}
+        animate={{
+          opacity: phase === 4 ? [0, 0.5, 0.3, 0] : 0,
+          scale: phase === 4 ? [0.97, 1.1, 1.04, 1] : 1,
+        }}
+        transition={{
+          duration: 0.6,
+          ease: [0.34, 1.56, 0.64, 1],
+          delay: phase === 4 ? 0.05 : 0,
+        }}
+      />
+
+      {/* ── hover tint ── */}
+      <motion.span
+        aria-hidden
+        className="absolute inset-0 bg-(--color-accent) pointer-events-none"
+        style={{ borderRadius: R }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: hovered && done ? 0.06 : 0 }}
+        transition={{ duration: 0.15 }}
+      />
+
+      {/* ── link content ── */}
+      <Link
+        href="/about"
+        className="relative z-1 inline-flex items-center gap-2 px-6 py-3 text-[14px] font-medium text-(--color-accent-text) no-underline cursor-pointer"
+      >
+        {/* invisible spacer — reserves full width so the button never resizes */}
+        <span className="invisible" aria-hidden>
+          {CTA_TEXT}
+        </span>
+
+        {/* typewriter overlaid on top of the spacer */}
+        <span className="absolute left-6 top-3">
+          <TypewriterText
+            text={CTA_TEXT}
+            active={phase >= 1}
+            charSpeed={40}
+            startDelay={0}
+            hideCursorOnDone
+            className="text-[14px] font-medium text-(--color-accent-text)"
+          />
+        </span>
+
+        {/* arrow — appears after typewriter finishes */}
+        <motion.span
+          initial={{ opacity: 0, x: -4 }}
+          animate={{
+            opacity: phase >= 2 ? 1 : 0,
+            x: phase >= 2 ? (hovered && done ? 4 : 0) : -4,
+          }}
+          transition={{
+            opacity: { duration: 0.08, delay: phase >= 2 && !done ? 0.1 : 0 },
+            x:
+              phase < 2
+                ? { duration: 0 }
+                : done
+                  ? { type: 'spring', stiffness: 300, damping: 20 }
+                  : { duration: 0.12, delay: 0.08, ease: 'easeOut' },
+          }}
+        >
+          &rarr;
+        </motion.span>
+      </Link>
+    </div>
   );
 }

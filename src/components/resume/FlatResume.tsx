@@ -3,8 +3,7 @@ import { Heading } from '@/components/common/Heading';
 import { SectionLabel } from '@/components/common/SectionLabel';
 
 import type { SectionId } from './CozyRoom/hotspots';
-import { ResumeSectionContent } from './sections';
-import { SECTION_TITLES } from './sectionTitles';
+import { ResumeSectionContent, SECTION_TITLES } from './sections';
 
 const SECTION_ORDER: SectionId[] = [
   'about',

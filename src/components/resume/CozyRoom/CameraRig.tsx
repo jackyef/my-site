@@ -3,7 +3,7 @@ import { OrbitControls } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
 import { MathUtils, PerspectiveCamera, TOUCH, Vector3 } from 'three';
 
-import { aboutCameraView, isAvatarLive } from './avatarState';
+import { aboutCameraView } from './avatarState';
 import {
   CAMERA_VIEWS,
   CAMERA_VIEWS_MOBILE,
@@ -189,10 +189,8 @@ export function CameraRig({
   const prevViewRef = useRef<ViewId | null>(null);
   const prevResetRef = useRef(resetSignal);
   // The About view is computed from where he is standing and which side
-  // the camera is already on, captured once when the view opens — and
-  // refreshed once if the lazy Avatar chunk was still loading then.
+  // the camera is already on, captured once when the view opens
   const aboutView = useRef<ReturnType<typeof aboutCameraView> | null>(null);
-  const aboutAwaitingAvatar = useRef(false);
 
   useFrame((state, delta) => {
     const { camera } = state;
@@ -206,26 +204,8 @@ export function CameraRig({
       tween.startPos.copy(camera.position);
       tween.startLook.copy(lookRef.current);
       tween.t = 0;
-      if (view === 'about') {
-        aboutView.current = aboutCameraView(camera.position, desktop);
-        // Keep the opening snapshot when he is already live; otherwise
-        // re-frame once the chunk publishes its first position.
-        aboutAwaitingAvatar.current = !isAvatarLive();
-      } else {
-        aboutView.current = null;
-        aboutAwaitingAvatar.current = false;
-      }
-    }
-
-    if (view === 'about' && aboutAwaitingAvatar.current && isAvatarLive()) {
-      aboutView.current = aboutCameraView(camera.position, desktop);
-      aboutAwaitingAvatar.current = false;
-      // Restart the flight from wherever we are now — the first flight may
-      // already have finished against the placeholder framing.
-      tween.intro = false;
-      tween.startPos.copy(camera.position);
-      tween.startLook.copy(lookRef.current);
-      tween.t = 0;
+      aboutView.current =
+        view === 'about' ? aboutCameraView(camera.position, desktop) : null;
     }
 
     // "Reset view" replays the flight back to the overview framing

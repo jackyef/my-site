@@ -1,3 +1,4 @@
+import { motion } from 'motion/react';
 import { useId } from 'react';
 
 import { SectionLabel } from '@/components/common/SectionLabel';
@@ -14,13 +15,13 @@ interface Props {
 
 /**
  * "On this page" rail, matching the one beside blog posts — same 224px width,
- * same accent indicator, same muted-until-active type. The page is long enough
- * that the sticky tab strip alone leaves you scrolling to find a single
- * component. Indicator is plain CSS (like the blog TOC) so this rail does not
- * pull a motion island onto /design.
+ * same sliding accent indicator, same muted-until-active type. The page is
+ * long enough that the sticky tab strip alone leaves you scrolling to find a
+ * single component.
  */
 export function PageNav({ outline, activeId, onNavigate }: Props) {
   const labelId = useId();
+  const indicatorId = useId();
 
   const item = ({ id, label }: { id: string; label: string }, depth: 0 | 1) => {
     const isActive = activeId === id;
@@ -31,7 +32,11 @@ export function PageNav({ outline, activeId, onNavigate }: Props) {
         className={cn('relative', depth === 1 ? 'pl-5' : 'pl-[10px]')}
       >
         {isActive && (
-          <div className="absolute left-0 top-[2px] bottom-[2px] w-[2px] rounded-sm bg-(--color-accent)" />
+          <motion.div
+            layoutId={indicatorId}
+            className="absolute left-0 top-[2px] bottom-[2px] w-[2px] rounded-sm bg-(--color-accent)"
+            transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+          />
         )}
         <a
           href={`#${id}`}
