@@ -33,8 +33,16 @@ export function TypewriterText({
   // External control: start when `active` becomes true
   useEffect(() => {
     if (!externalControl) return;
-    if (active) setStarted(true);
-  }, [active, externalControl]);
+    if (!active) return;
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setCount(text.length);
+      setStarted(true);
+      return;
+    }
+
+    setStarted(true);
+  }, [active, externalControl, text.length]);
 
   // Self-managed: IntersectionObserver + startDelay
   useEffect(() => {

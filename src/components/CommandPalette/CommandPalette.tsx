@@ -2,6 +2,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import * as VisuallyHidden from '@radix-ui/react-visually-hidden';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { QueryProvider } from '@/components/QueryProvider';
 import { Surface } from '@/components/common/Surface';
 
 import { cn } from '@/utils/styles/classNames';
@@ -15,15 +16,11 @@ import { ResultBox } from './ResultBox';
 import { ResultSection } from './ResultSection';
 import { SearchInput } from './SearchInput';
 
-export default () => {
-  const { isOpen, setIsOpen } = useCommandPaletteContext();
+function CommandPaletteInner() {
+  const { isOpen, setIsOpen, openerRef } = useCommandPaletteContext();
   const [query, setQuery] = useState('');
   const [activeId, setActiveId] = useState<string | null>(null);
   const contentRef = useRef<HTMLDivElement>(null);
-  // Radix restores focus to a Dialog.Trigger, and this palette has none — it
-  // opens from a global ⌘K listener. Without this the caret landed on <body>
-  // after Escape and a keyboard user had to tab in from the top of the page.
-  const openerRef = useRef<HTMLElement | null>(null);
   const { actionQueries, externalLinkResult, pageSearchResult } =
     useStaticResult({ query });
   const { data: postSearchResult } = usePostSearch(query);
@@ -35,32 +32,6 @@ export default () => {
   const { setShouldCloseAfterNavigation } = useNavigationAction({
     onCommandPaletteClose: closeCommandPalette,
   });
-
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (
-        (event.metaKey && event.key === 'k') ||
-        (event.ctrlKey && event.key === 'k')
-      ) {
-        event.preventDefault();
-
-        setIsOpen((prev) => {
-          // Remember where the caret was standing before we take it away.
-          if (!prev && document.activeElement instanceof HTMLElement) {
-            openerRef.current = document.activeElement;
-          }
-
-          return !prev;
-        });
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyDown);
-
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [setIsOpen]);
 
   const getOptions = useCallback(
     () =>
@@ -165,6 +136,7 @@ export default () => {
           asChild
           onCloseAutoFocus={(event) => {
             const opener = openerRef.current;
+            openerRef.current = null;
             if (!opener?.isConnected) return;
 
             event.preventDefault();
@@ -248,4 +220,12 @@ export default () => {
       </Dialog.Root>
     </ActiveOptionContext.Provider>
   );
-};
+}
+
+export default function CommandPalette() {
+  return (
+    <QueryProvider>
+      <CommandPaletteInner />
+    </QueryProvider>
+  );
+}

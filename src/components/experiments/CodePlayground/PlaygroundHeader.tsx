@@ -2,16 +2,14 @@ import {
   FileTabs,
   UnstyledOpenInCodeSandboxButton,
 } from '@codesandbox/sandpack-react';
-import {
-  ArrowTopRightOnSquareIcon,
-  DocumentMagnifyingGlassIcon,
-} from '@heroicons/react/24/outline';
 import { css } from 'goober';
 import {
-  RowsIcon,
   ColumnsIcon,
+  ExternalLinkIcon,
+  FileSearchIcon,
   MaximizeIcon,
   MinimizeIcon,
+  RowsIcon,
 } from 'lucide-react';
 
 import { cn } from '@/utils/styles/classNames';
@@ -66,7 +64,7 @@ export const PlaygroundHeader = () => {
           aria-label="Toggle file explorer inline-flex items-baseline"
           onClick={() => setIsShowingFileExplorer((prev) => !prev)}
         >
-          <DocumentMagnifyingGlassIcon {...iconProps} />
+          <FileSearchIcon {...iconProps} />
         </button>
         <FileTabs className={bgCss} closableTabs />
       </div>
@@ -89,7 +87,7 @@ export const PlaygroundHeader = () => {
         )}
         <UnstyledOpenInCodeSandboxButton className={interactableCss}>
           Fork
-          <ArrowTopRightOnSquareIcon {...iconProps} />
+          <ExternalLinkIcon {...iconProps} />
         </UnstyledOpenInCodeSandboxButton>
 
         <button

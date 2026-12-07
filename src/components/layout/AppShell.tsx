@@ -1,20 +1,39 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
+import dynamic from 'next/dynamic';
 
-import { MobileNav } from './MobileNav';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
+
 import { ContentArea } from './ContentArea';
-import { PwaInstallButton } from './PwaInstallButton';
 import { Sidebar } from './Sidebar';
+
+// Mobile chrome stays off the desktop SSR/hydration path. Sidebar stays
+// eager: a dynamic() loading placeholder mismatched the SSR <aside> and
+// broke hydration (and about/design e2e with it).
+const MobileNav = dynamic(
+  () => import('./MobileNav').then((m) => m.MobileNav),
+  { ssr: false },
+);
+
+const PwaInstallButton = dynamic(
+  () => import('./PwaInstallButton').then((m) => m.PwaInstallButton),
+  { ssr: false },
+);
 
 interface AppShellProps {
   children: React.ReactNode;
 }
 
+/**
+ * Mount only the chrome that matches the viewport. After hydration we drop the
+ * unused tree so desktop never pays for the FAB drawer and phones never keep
+ * the full sidebar + Headless font picker warm.
+ */
 export function AppShell({ children }: AppShellProps) {
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  // Exact complement of Tailwind `md` (768px) so fractional widths like
+  // 767.5 CSS px from zoom still pick one chrome tree.
+  const isMobile = useMediaQuery('(width < 768px)');
+  const showSidebar = isMobile !== true;
+  const showMobile = isMobile === true;
 
   return (
     <div
@@ -32,23 +51,20 @@ export function AppShell({ children }: AppShellProps) {
         Skip to main content
       </a>
 
-      {/* Sidebar — hidden on mobile (<768px) */}
-      <div className="hidden md:flex" style={{ flexShrink: 0 }}>
-        <Sidebar />
-      </div>
+      {showSidebar && (
+        <div className="hidden md:flex" style={{ flexShrink: 0 }}>
+          <Sidebar />
+        </div>
+      )}
 
-      {/* Content area */}
       <ContentArea>{children}</ContentArea>
 
-      {/* Mobile FAB nav — mobile only */}
-      <div className="md:hidden">
-        {mounted && (
-          <>
-            <PwaInstallButton variant="mobile" />
-            <MobileNav />
-          </>
-        )}
-      </div>
+      {showMobile && (
+        <div className="md:hidden print-hide">
+          <PwaInstallButton variant="mobile" />
+          <MobileNav />
+        </div>
+      )}
     </div>
   );
 }

@@ -22,6 +22,41 @@ export const meta = {
   date: '2021-12-22T09:45:30.326Z',
 };
 
+function ExperimentCard({
+  label,
+  description,
+  date,
+  icon: Icon,
+}: {
+  label: string;
+  description: string;
+  date: string;
+  icon: (typeof EXPERIMENTS)[number]['icon'];
+}) {
+  return (
+    <Surface
+      elevation="sm"
+      className="card-hover h-full p-5 flex items-start gap-4"
+    >
+      <span className="shrink-0 flex items-center justify-center size-9 rounded-lg bg-(--color-bg-hover) text-(--color-accent-text)">
+        <Icon size={17} strokeWidth={1.5} aria-hidden="true" />
+      </span>
+
+      <span className="min-w-0">
+        <span className="block text-[15px] font-medium text-(--color-ink) leading-[1.5] group-hover:text-(--color-accent-text)">
+          {label}
+        </span>
+        <Text as="span" variant="body-sm" className="block mt-1">
+          {description}
+        </Text>
+        <Text as="span" variant="caption-sm" className="block mt-2">
+          {formatPostDate(date)}
+        </Text>
+      </span>
+    </Surface>
+  );
+}
+
 export default function LabPage() {
   return (
     <div className="page-pad">
@@ -47,35 +82,39 @@ export default function LabPage() {
       </Text>
 
       <ul className="grid grid-cols-1 lg:grid-cols-2 gap-4 list-none p-0 m-0">
-        {EXPERIMENTS.map(({ slug, label, description, date, icon: Icon }) => (
-          <li key={slug} className="flex">
-            <Link
-              href={experimentHref(slug)}
-              className="group flex-1 no-underline"
-            >
-              <Surface
-                elevation="sm"
-                className="card-hover h-full p-5 flex items-start gap-4"
-              >
-                <span className="shrink-0 flex items-center justify-center size-9 rounded-lg bg-(--color-bg-hover) text-(--color-accent-text)">
-                  <Icon size={17} strokeWidth={1.5} aria-hidden="true" />
-                </span>
+        {EXPERIMENTS.map((experiment) => {
+          const { slug, label, description, date, icon } = experiment;
+          const href = experimentHref(slug);
+          // Speech-to-text needs a full document load so its route-level
+          // Permissions-Policy (microphone=(self)) replaces the site-wide
+          // microphone=() header. Soft nav keeps the previous policy. A
+          // native <a> keeps Ctrl/Cmd-click new-tab behavior intact.
+          const hardNav = slug === 'speech-to-text';
 
-                <span className="min-w-0">
-                  <span className="block text-[15px] font-medium text-(--color-ink) leading-[1.5] group-hover:text-(--color-accent-text)">
-                    {label}
-                  </span>
-                  <Text as="span" variant="body-sm" className="block mt-1">
-                    {description}
-                  </Text>
-                  <Text as="span" variant="caption-sm" className="block mt-2">
-                    {formatPostDate(date)}
-                  </Text>
-                </span>
-              </Surface>
-            </Link>
-          </li>
-        ))}
+          return (
+            <li key={slug} className="flex">
+              {hardNav ? (
+                <a href={href} className="group flex-1 no-underline">
+                  <ExperimentCard
+                    label={label}
+                    description={description}
+                    date={date}
+                    icon={icon}
+                  />
+                </a>
+              ) : (
+                <Link href={href} className="group flex-1 no-underline">
+                  <ExperimentCard
+                    label={label}
+                    description={description}
+                    date={date}
+                    icon={icon}
+                  />
+                </Link>
+              )}
+            </li>
+          );
+        })}
       </ul>
     </div>
   );

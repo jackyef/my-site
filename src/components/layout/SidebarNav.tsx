@@ -12,12 +12,21 @@ import {
   type NavItem,
 } from './navigation';
 
-function NavButton({ item, isActive }: { item: NavItem; isActive: boolean }) {
+function NavButton({
+  item,
+  isActive,
+  prefetch,
+}: {
+  item: NavItem;
+  isActive: boolean;
+  prefetch?: boolean;
+}) {
   const { Icon } = item;
 
   return (
     <Link
       href={item.href}
+      prefetch={prefetch}
       className={cn(
         'flex items-center gap-[9px] w-full px-[10px] py-3 lg:py-[7px] rounded-lg text-[13px] no-underline shrink-0 relative transition-[background,color] duration-[130ms]',
         'md:justify-center lg:justify-start',
@@ -69,7 +78,14 @@ export function SidebarNav() {
         Misc
       </SectionLabel>
       {TOOL_LINKS.map((item) => (
-        <NavButton key={item.href} item={item} isActive={isActive(item)} />
+        <NavButton
+          key={item.href}
+          item={item}
+          isActive={isActive(item)}
+          // Design system + lab are heavy; wait for intent instead of
+          // warming them from every page's sidebar.
+          prefetch={false}
+        />
       ))}
     </nav>
   );

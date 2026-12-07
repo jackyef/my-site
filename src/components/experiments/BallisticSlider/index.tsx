@@ -8,6 +8,8 @@ import {
 } from 'react';
 import { useAnimate, motion } from 'motion/react';
 
+import { MotionRoot } from '@/components/MotionRoot';
+
 import { clamp } from '@/utils/math';
 
 import { Debugger } from './Debugger';
@@ -236,65 +238,67 @@ export const BallisticSlider = ({
   const showDebugger = debug && state !== 'idle';
 
   return (
-    <div
-      ref={containerRef}
-      onMouseUpCapture={startFiring}
-      onTouchEndCapture={startFiring}
-      onMouseMove={handleMouseMove}
-      style={{ height }}
-      className="flex items-center justify-start relative overflow-y-visible"
-    >
-      <button
-        className="relative isolate flex outline-none focus:outline-none text-(--color-ink)"
-        aria-label={label}
-        aria-valuemin={0}
-        aria-valuenow={value}
-        aria-valuemax={100}
-        draggable={false}
-        ref={buttonRef}
-        onMouseDown={startDragging}
-        onTouchStart={startDragging}
+    <MotionRoot>
+      <div
+        ref={containerRef}
+        onMouseUpCapture={startFiring}
+        onTouchEndCapture={startFiring}
+        onMouseMove={handleMouseMove}
+        style={{ height }}
+        className="flex items-center justify-start relative overflow-y-visible"
       >
-        <motion.div
-          initial="idle"
-          animate={state}
-          variants={{
-            idle: { rotateZ: 0, origin: 0.5, x: 0 },
-            dragging: { rotateZ: -45, x: 16, y: 2 },
-            firing: { rotateZ: -45, x: 16, y: 2 },
-          }}
+        <button
+          className="relative isolate flex outline-none focus:outline-none text-(--color-ink)"
+          aria-label={label}
+          aria-valuemin={0}
+          aria-valuenow={value}
+          aria-valuemax={100}
+          draggable={false}
+          ref={buttonRef}
+          onMouseDown={startDragging}
+          onTouchStart={startDragging}
         >
-          <Icon z={1} />
-        </motion.div>
-      </button>
+          <motion.div
+            initial="idle"
+            animate={state}
+            variants={{
+              idle: { rotateZ: 0, origin: 0.5, x: 0 },
+              dragging: { rotateZ: -45, x: 16, y: 2 },
+              firing: { rotateZ: -45, x: 16, y: 2 },
+            }}
+          >
+            <Icon z={1} />
+          </motion.div>
+        </button>
 
-      <div className="ml-1 w-full flex-1 flex h-full relative">
-        <div className="pointer-events-none w-full h-0.5 rounded-full absolute top-1/2 left-0 -translate-y-px bg-(--color-accent) opacity-30" />
-        <div
-          ref={scope}
-          className="absolute rounded-full self-center bg-(--color-accent)"
-          style={{
-            width: PROJECTILE_SIZE,
-            height: PROJECTILE_SIZE,
-            left: 0,
-          }}
-        />
+        <div className="ml-1 w-full flex-1 flex h-full relative">
+          <div className="pointer-events-none w-full h-0.5 rounded-full absolute top-1/2 left-0 -translate-y-px bg-(--color-accent) opacity-30" />
+          <div
+            ref={scope}
+            className="absolute rounded-full self-center bg-(--color-accent)"
+            style={{
+              width: PROJECTILE_SIZE,
+              height: PROJECTILE_SIZE,
+              left: 0,
+            }}
+          />
 
-        {state !== 'idle' && (
-          <svg className="w-full h-full overflow-visible">
-            <path
-              ref={projectilePathRef}
-              strokeWidth={2}
-              strokeDasharray={4}
-              stroke="var(--color-ink-4)"
-              fill="transparent"
-            />
-          </svg>
-        )}
-        {showDebugger && <TrackDebugger />}
+          {state !== 'idle' && (
+            <svg className="w-full h-full overflow-visible">
+              <path
+                ref={projectilePathRef}
+                strokeWidth={2}
+                strokeDasharray={4}
+                stroke="var(--color-ink-4)"
+                fill="transparent"
+              />
+            </svg>
+          )}
+          {showDebugger && <TrackDebugger />}
+        </div>
+
+        {showDebugger && <Debugger />}
       </div>
-
-      {showDebugger && <Debugger />}
-    </div>
+    </MotionRoot>
   );
 };

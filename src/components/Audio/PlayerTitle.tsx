@@ -9,7 +9,7 @@ export const PlayerTitle = ({ title, subtitle }: Props) => {
       {title}
 
       {Boolean(subtitle) && (
-        <span className="italic text-sm font-light text-(--color-ink-3)">
+        <span className="font-serif italic text-sm font-light text-(--color-ink-3)">
           {' '}
           {subtitle}
         </span>

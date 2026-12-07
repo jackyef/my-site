@@ -1,4 +1,3 @@
-import { motion } from 'motion/react';
 import { useId } from 'react';
 
 import { SectionLabel } from '@/components/common/SectionLabel';
@@ -13,7 +12,6 @@ type Props = {
 
 export const TableOfContents = ({ headings, activeSlug }: Props) => {
   const labelId = useId();
-  const indicatorId = useId();
 
   return (
     <nav aria-labelledby={labelId} className="overflow-x-clip">
@@ -34,11 +32,7 @@ export const TableOfContents = ({ headings, activeSlug }: Props) => {
               )}
             >
               {isActive && (
-                <motion.div
-                  layoutId={indicatorId}
-                  className="absolute left-0 top-[2px] bottom-[2px] w-[2px] rounded-sm bg-(--color-accent)"
-                  transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                />
+                <div className="absolute left-0 top-[2px] bottom-[2px] w-[2px] rounded-sm bg-(--color-accent)" />
               )}
               <a
                 href={`#${heading.id}`}
@@ -50,16 +44,12 @@ export const TableOfContents = ({ headings, activeSlug }: Props) => {
                   );
                 }}
                 className={cn(
-                  // `colors` is not a property, so the old value invalidated
-                  // the whole declaration and nothing transitioned
                   'block py-1 no-underline transition-[color,transform] duration-150 leading-[1.4]',
                   heading.level === 3 ? 'text-[12px]' : 'text-[13px]',
                   'hover:text-(--color-ink-2)',
                   isActive
                     ? 'font-bold text-(--color-ink-2) transform translate-x-0.5'
-                    : // These are navigation links, so they sit on ink-3.
-                      // ink-4 is the decorative tier and reads at ~2.5:1.
-                      'font-normal text-(--color-ink-3)',
+                    : 'font-normal text-(--color-ink-3)',
                 )}
               >
                 {heading.text}

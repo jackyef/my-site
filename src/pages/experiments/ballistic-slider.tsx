@@ -1,15 +1,28 @@
+import dynamic from 'next/dynamic';
 import { useState } from 'react';
 
 import { Button } from '@/components/common/Button';
 import { PageHeader } from '@/components/common/PageHeader';
 import { Surface } from '@/components/common/Surface';
 import { Text } from '@/components/common/Text';
-import { BallisticSlider } from '@/components/experiments/BallisticSlider';
-import { getExperiment } from '@/components/experiments/constants';
+import { getExperiment } from '@/components/experiments/list';
 import { PageMetaTags } from '@/components/Seo/PageMetaTags';
 import { InternalLink } from '@/components/Typography/InternalLink';
 
 import { createOgImageUrl } from '@/utils/createOgImageUrl';
+
+const BallisticSlider = dynamic(
+  () =>
+    import('@/components/experiments/BallisticSlider').then(
+      (m) => m.BallisticSlider,
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-[200px] w-full rounded-lg bg-(--color-bg-hover) animate-skeleton" />
+    ),
+  },
+);
 
 const experiment = getExperiment('ballistic-slider');
 

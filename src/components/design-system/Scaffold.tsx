@@ -1,10 +1,10 @@
 import copy from 'clipboard-copy';
 import { CopyIcon } from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
 
 import { Heading } from '@/components/common/Heading';
 import { SectionLabel } from '@/components/common/SectionLabel';
 import { Text } from '@/components/common/Text';
-import { highlight } from '@/components/common/CodeHighlight';
 import { toast } from '@/lib/toast';
 import type { SnippetLanguage } from '@/lib/prism';
 
@@ -101,27 +101,10 @@ export function CopyChip({
         toast({ text: `Copied ${value}` });
       }}
       title={`Copy ${value}`}
-      className={cn(
-        'group/copy inline-flex items-center gap-[5px] cursor-pointer',
-        // These sit in dense token tables where a 21px row is right under a
-        // cursor; on touch the same row is a coin toss. Coarse pointers get
-        // the padding, fine ones keep the density.
-        'font-mono text-[11px] leading-none px-[6px] py-[4px] pointer-coarse:py-[16px] rounded-md',
-        'border border-transparent bg-transparent text-(--color-ink-3)',
-        'decoration-dotted underline underline-offset-[3px] decoration-(--color-ink-4)',
-        'transition-[background,border-color,color] duration-[130ms]',
-        'hover:border-(--color-border) hover:bg-(--color-bg-hover) hover:text-(--color-ink-2)',
-        'hover:no-underline',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-focus-ring)',
-        className,
-      )}
+      className={cn('copy-chip', className)}
     >
       {label ?? value}
-      <CopyIcon
-        size={10}
-        aria-hidden="true"
-        className="shrink-0 opacity-0 -ml-[3px] transition-opacity duration-[130ms] group-hover/copy:opacity-70"
-      />
+      <CopyIcon size={10} aria-hidden="true" className="copy-chip-icon" />
     </button>
   );
 }
@@ -140,6 +123,21 @@ export function Snippet({
   lang?: SnippetLanguage;
   className?: string;
 }) {
+  // Prism stays off the /design first paint until a snippet mounts.
+  const [nodes, setNodes] = useState<ReactNode>(
+    <span className="text-(--code-base)">{code}</span>,
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    import('@/components/common/CodeHighlight').then(({ highlight }) => {
+      if (!cancelled) setNodes(highlight(code, lang));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [code, lang]);
+
   return (
     <div
       className={cn(
@@ -149,7 +147,7 @@ export function Snippet({
     >
       <pre className="overflow-x-auto px-4 py-3 m-0">
         <code className="font-mono text-[12px] leading-[1.65] text-(--code-base) whitespace-pre">
-          {highlight(code, lang)}
+          {nodes}
         </code>
       </pre>
       <button

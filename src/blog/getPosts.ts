@@ -68,12 +68,13 @@ export const getMDXContent = (filePath: string, onlyPreview?: boolean) => {
   const title = getTitleInFrontMatter(source);
 
   if (!onlyPreview) {
+    // Keep stable ids on the excerpt / rest split so in-page anchors and any
+    // leftover references still resolve. The old Flipped wrappers were inert
+    // without a Flipper parent and only pulled react-flip-toolkit into every post.
     source = source.replace(
       /{\/\* \!start-of-preview \*\/}(.*){\/\* \!end-of-preview \*\/}(.*)/s,
       [
-        `<Flipped flipId="${title}-excerpt" spring="noWobble">`,
         `<div id="${title}-excerpt">$1</div>`,
-        '</Flipped>',
         '<div id="restOfArticle">',
         '$2',
         '</div>',
