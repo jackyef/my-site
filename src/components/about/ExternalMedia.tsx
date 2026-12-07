@@ -1,5 +1,5 @@
+import { css } from 'goober';
 import { ExternalLinkIcon } from 'lucide-react';
-import Image from 'next/image';
 
 import { cn } from '@/utils/styles/classNames';
 
@@ -22,28 +22,10 @@ export const ExternalMediaList = ({
   );
 };
 
-function isOptimizableSrc(src: string) {
-  if (src.startsWith('/')) return true;
-
-  try {
-    const url = new URL(src);
-    const { hostname } = url;
-    return (
-      url.protocol === 'https:' &&
-      (hostname === 'avatars.githubusercontent.com' ||
-        hostname === 'miro.medium.com' ||
-        hostname === 'vercel.app' ||
-        hostname.endsWith('.vercel.app'))
-    );
-  } catch {
-    return false;
-  }
-}
-
 export const ExternalMedia = ({ href, imgSrc, title }: ExternalMediaProps) => {
   return (
     <a
-      className="inline-block relative overflow-hidden rounded-lg isolate w-24 aspect-video group"
+      className="inline-block relative overflow-hidden rounded-lg isolate w-24 aspect-video"
       href={href}
       title={title}
       aria-label={`${title} (opens in new tab)`}
@@ -53,30 +35,26 @@ export const ExternalMedia = ({ href, imgSrc, title }: ExternalMediaProps) => {
       <div
         aria-hidden="true"
         className={cn(
-          'absolute inset-0 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity',
+          'absolute inset-0 rounded-lg opacity-0 hover:opacity-100 transition-opacity',
           'bg-gradient-to-t from-black/50',
           'flex items-center justify-center text-white',
-          'duration-300 group-hover:duration-200 z-20',
+          'hover:duration-200 duration-300 z-20',
+          css`
+            &:hover + img {
+              transform: scale(1.2);
+              transition-duration: 200ms;
+            }
+          `,
         )}
       >
         <ExternalLinkIcon />
       </div>
-      {isOptimizableSrc(imgSrc) ? (
-        <Image
-          className="z-10 block rounded-lg object-cover transition-transform duration-500 group-hover:scale-[1.2]"
-          src={imgSrc}
-          alt={title}
-          fill
-          sizes="96px"
-        />
-      ) : (
-        <img
-          className="z-10 block rounded-lg w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.2]"
-          src={imgSrc}
-          alt={title}
-          loading="lazy"
-        />
-      )}
+      <img
+        className="z-10 block rounded-lg w-full h-full object-cover transition-transform duration-500"
+        src={imgSrc}
+        alt={title}
+        loading="lazy"
+      />
     </a>
   );
 };

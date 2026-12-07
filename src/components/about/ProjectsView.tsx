@@ -1,5 +1,4 @@
 import { ArrowUpRightIcon, GithubIcon } from 'lucide-react';
-import Image from 'next/image';
 
 import {
   MessyCarousel,
@@ -31,13 +30,12 @@ export function ProjectsView() {
         {projects.map((project, i) => (
           <MessyCarouselItem key={project.name} index={i} className="w-[260px]">
             <Card hover className="overflow-hidden">
-              <div className="relative h-[140px] bg-(--color-bg-hover) overflow-hidden">
-                <Image
+              <div className="h-[140px] bg-(--color-bg-hover) overflow-hidden">
+                <img
                   src={project.coverImage}
                   alt={project.name}
-                  fill
-                  sizes="260px"
-                  className="object-cover"
+                  className="w-full h-full object-cover"
+                  loading="lazy"
                 />
               </div>
 

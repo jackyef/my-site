@@ -13,7 +13,13 @@ import { formatPostDate } from '@/lib/datetime';
 import { EARLIER_CAREER, EXPERIENCE, RESUME_INTRO, SKILLS } from './data';
 import type { SectionId } from './CozyRoom/hotspots';
 
-export { SECTION_TITLES } from './sectionTitles';
+export const SECTION_TITLES: Record<SectionId, string> = {
+  about: 'About me',
+  career: 'Career',
+  projects: 'Projects',
+  writing: 'Selected writing',
+  contact: 'Say hello',
+};
 
 const externalLinkClass =
   'fancy-link inline-flex items-center gap-1 text-(--color-accent-text)';

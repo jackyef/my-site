@@ -1,20 +1,6 @@
-import dynamic from 'next/dynamic';
-
 import { Heading } from '@/components/common/Heading';
 
-// Keep the multi-phase motion CTA off the home critical path; a static
-// fallback paints immediately, then the choreography hydrates in.
-const HeroCTA = dynamic(() => import('./HeroCTA').then((m) => m.HeroCTA), {
-  ssr: false,
-  loading: () => (
-    <a
-      href="/about"
-      className="inline-flex items-center gap-2 px-6 py-3 text-[14px] font-medium text-(--color-accent-text) no-underline rounded-[12px] border border-(--color-accent)"
-    >
-      More about me →
-    </a>
-  ),
-});
+import { HeroCTA } from './HeroCTA';
 
 export function HeroSection() {
   return (

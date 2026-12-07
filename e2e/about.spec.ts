@@ -53,10 +53,6 @@ test.describe('Career timeline', () => {
       .getByRole('navigation', { name: 'Sections' })
       .getByRole('link', { name: 'Career' })
       .click();
-    // Career is deferred until near the viewport / idle — wait for it.
-    await expect(page.locator('button[id^="career-bar-"]').first()).toBeVisible(
-      { timeout: 15_000 },
-    );
   });
 
   test('gantt chart renders with bars', async ({ page }) => {

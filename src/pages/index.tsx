@@ -1,4 +1,3 @@
-import dynamic from 'next/dynamic';
 import { GetStaticProps } from 'next/types';
 
 import { WritingItem } from '@/blog/types';
@@ -7,22 +6,9 @@ import { getFeaturedWritings } from '@/blog/featured';
 import { mergeWritings } from '@/blog/writings';
 import { PostRow } from '@/components/Blog/PostRow';
 import { TextLink } from '@/components/common/TextLink';
-import { DeferredMount } from '@/components/common/DeferredMount';
 import { HeroSection } from '@/components/home/HeroSection';
-import type { BlogStats } from '@/components/home/WidgetGrid';
+import { BlogStats, WidgetGrid } from '@/components/home/WidgetGrid';
 import { PageMetaTags } from '@/components/Seo/PageMetaTags';
-
-const WidgetGrid = dynamic(
-  () => import('@/components/home/WidgetGrid').then((m) => m.WidgetGrid),
-  {
-    loading: () => (
-      <div
-        className="widget-grid h-48 rounded-lg bg-(--color-bg-hover) animate-skeleton"
-        aria-hidden="true"
-      />
-    ),
-  },
-);
 
 type Props = {
   featuredWritings: WritingItem[];
@@ -53,16 +39,7 @@ export default function Home({ featuredWritings, blogStats }: Props) {
           </div>
         </div>
 
-        <DeferredMount
-          fallback={
-            <div
-              className="widget-grid h-48 rounded-lg bg-(--color-bg-hover) animate-skeleton"
-              aria-hidden="true"
-            />
-          }
-        >
-          <WidgetGrid blogStats={blogStats} />
-        </DeferredMount>
+        <WidgetGrid blogStats={blogStats} />
       </div>
     </>
   );

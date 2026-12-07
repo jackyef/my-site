@@ -1,4 +1,3 @@
-import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   CalendarDaysIcon,
@@ -13,44 +12,11 @@ import { getPosts } from '@/blog/getPosts';
 import { getFeaturedWritings } from '@/blog/featured';
 import { mergeWritings } from '@/blog/writings';
 import { BioView } from '@/components/about/BioView';
-import { DeferredMount } from '@/components/common/DeferredMount';
+import { CareerView } from '@/components/about/CareerView';
+import { ProjectsView } from '@/components/about/ProjectsView';
+import { WritingView } from '@/components/about/WritingView';
 import { SectionTabs, Tab } from '@/components/layout/SectionTabs';
 import { PageMetaTags } from '@/components/Seo/PageMetaTags';
-
-const CareerView = dynamic(
-  () => import('@/components/about/CareerView').then((m) => m.CareerView),
-  {
-    loading: () => <SectionPlaceholder />,
-  },
-);
-
-const ProjectsView = dynamic(
-  () => import('@/components/about/ProjectsView').then((m) => m.ProjectsView),
-  {
-    loading: () => <SectionPlaceholder />,
-  },
-);
-
-const WritingView = dynamic(
-  () => import('@/components/about/WritingView').then((m) => m.WritingView),
-  {
-    loading: () => <SectionPlaceholder />,
-  },
-);
-
-function SectionPlaceholder() {
-  return (
-    <div className="page-pad min-h-[40vh]" aria-hidden="true">
-      <div className="h-4 w-24 rounded bg-(--color-bg-hover) animate-skeleton mb-4" />
-      <div className="h-10 w-2/3 max-w-md rounded bg-(--color-bg-hover) animate-skeleton mb-6" />
-      <div className="space-y-3">
-        <div className="h-3 w-full max-w-xl rounded bg-(--color-bg-hover) animate-skeleton" />
-        <div className="h-3 w-5/6 max-w-lg rounded bg-(--color-bg-hover) animate-skeleton" />
-        <div className="h-3 w-4/6 max-w-md rounded bg-(--color-bg-hover) animate-skeleton" />
-      </div>
-    </div>
-  );
-}
 
 const TABS: Tab[] = [
   {
@@ -171,31 +137,25 @@ export default function About({ featuredWritings }: Props) {
             id="career"
             aria-label="Career"
             tabIndex={-1}
-            className="scroll-mt-12 focus:outline-none [content-visibility:auto] [contain-intrinsic-size:auto_640px]"
+            className="scroll-mt-12 focus:outline-none"
           >
-            <DeferredMount fallback={<SectionPlaceholder />}>
-              <CareerView />
-            </DeferredMount>
+            <CareerView />
           </section>
           <section
             id="projects"
             aria-label="Projects"
             tabIndex={-1}
-            className="scroll-mt-12 focus:outline-none [content-visibility:auto] [contain-intrinsic-size:auto_640px]"
+            className="scroll-mt-12 focus:outline-none"
           >
-            <DeferredMount fallback={<SectionPlaceholder />}>
-              <ProjectsView />
-            </DeferredMount>
+            <ProjectsView />
           </section>
           <section
             id="writings"
             aria-label="Writing"
             tabIndex={-1}
-            className="scroll-mt-12 focus:outline-none [content-visibility:auto] [contain-intrinsic-size:auto_480px]"
+            className="scroll-mt-12 focus:outline-none"
           >
-            <DeferredMount fallback={<SectionPlaceholder />}>
-              <WritingView featuredWritings={featuredWritings} />
-            </DeferredMount>
+            <WritingView featuredWritings={featuredWritings} />
           </section>
         </div>
       </div>

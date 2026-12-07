@@ -1,27 +1,13 @@
-import dynamic from 'next/dynamic';
-
 import { Heading } from '@/components/common/Heading';
 import { PageHeader } from '@/components/common/PageHeader';
 import { Text } from '@/components/common/Text';
-import { getExperiment } from '@/components/experiments/list';
+import { ClaymorphismTools } from '@/components/experiments/Claymorphism';
+import { getExperiment } from '@/components/experiments/constants';
 import { PageMetaTags } from '@/components/Seo/PageMetaTags';
 import { ExternalLink } from '@/components/Typography/ExternalLink';
 import { formatPostDate } from '@/lib/datetime';
 
 import { createOgImageUrl } from '@/utils/createOgImageUrl';
-
-const ClaymorphismTools = dynamic(
-  () =>
-    import('@/components/experiments/Claymorphism').then(
-      (m) => m.ClaymorphismTools,
-    ),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="h-48 rounded-lg bg-(--color-bg-hover) animate-skeleton" />
-    ),
-  },
-);
 
 const experiment = getExperiment('claymorphism');
 

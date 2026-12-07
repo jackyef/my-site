@@ -15,65 +15,10 @@ const { flowRight } = require('./utils/flow.js');
  * @type {import('next').NextConfig}
  */
 const conf = {
-  allowedDevOrigins: ['127.0.0.1', 'localhost'],
   turbopack: {},
   pageExtensions: ['ts', 'tsx'],
-  // Tree-shake barrel imports that otherwise drag large shared packages into
-  // every route through the shell (icons, motion, headless menus, dialogs).
-  experimental: {
-    optimizePackageImports: [
-      'lucide-react',
-      'motion',
-      '@headlessui/react',
-      '@radix-ui/react-dialog',
-      '@radix-ui/react-tooltip',
-      '@radix-ui/react-visually-hidden',
-      '@react-three/drei',
-      '@tanstack/react-query',
-    ],
-  },
   images: {
     formats: ['image/avif', 'image/webp'],
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: '**.vercel.app',
-      },
-      {
-        protocol: 'https',
-        hostname: 'avatars.githubusercontent.com',
-      },
-      {
-        protocol: 'https',
-        hostname: 'miro.medium.com',
-      },
-    ],
-  },
-  async headers() {
-    return [
-      {
-        source: '/:path*',
-        headers: [
-          { key: 'X-Content-Type-Options', value: 'nosniff' },
-          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-          {
-            key: 'Permissions-Policy',
-            // Microphone stays off site-wide; the speech-to-text route
-            // overrides this below so getUserMedia can still run there.
-            value: 'camera=(), microphone=(), geolocation=()',
-          },
-        ],
-      },
-      {
-        source: '/experiments/speech-to-text',
-        headers: [
-          {
-            key: 'Permissions-Policy',
-            value: 'camera=(), microphone=(self), geolocation=()',
-          },
-        ],
-      },
-    ];
   },
   // `/tools/*` and `/absurd-ui/*` were separate top-level sections before the
   // experiments they held moved under `/experiments`. Nothing in the site links

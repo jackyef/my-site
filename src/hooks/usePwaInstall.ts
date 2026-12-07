@@ -12,18 +12,10 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<ChoiceResult>;
 }
 
-/** Cached across remounts until consumed by `prompt()`. */
-let deferredPrompt: BeforeInstallPromptEvent | null = null;
+let deferredPrompt: BeforeInstallPromptEvent;
 let prompted = false;
 
-// Capture at module scope so a deferred PwaInstallButton chunk can still
-// see the event if the browser fires it before the hook mounts.
 if (canUseDOM) {
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    if (prompted) return;
-    deferredPrompt = e as BeforeInstallPromptEvent;
-  });
   window.addEventListener('appinstalled', () => {
     sendEventTracker({
       name: 'click',
@@ -34,11 +26,7 @@ if (canUseDOM) {
 }
 
 export const usePwaInstall = () => {
-  // Remounts (desktop ↔ mobile chrome swap) must reuse the cached event —
-  // `ready` alone is not enough; Install has to call prompt() on it.
-  const promptRef = useRef<BeforeInstallPromptEvent | null>(
-    deferredPrompt ?? null,
-  );
+  const promptRef = useRef<BeforeInstallPromptEvent | null>(null);
   const [ready, setReady] = useState(Boolean(deferredPrompt));
   const triggerInstallPrompt = (
     onAccepted?: () => void,
@@ -53,16 +41,10 @@ export const usePwaInstall = () => {
       label: 'trigger pwa install prompt',
     });
 
-    const event = promptRef.current;
-    if (event) {
-      // Consumed prompts cannot be shown again; drop the cache so a remount
-      // does not restore a spent event and re-record the old choice.
-      promptRef.current = null;
-      deferredPrompt = null;
+    if (promptRef.current) {
+      promptRef.current.prompt();
 
-      event.prompt();
-
-      event.userChoice.then((choiceResult) => {
+      promptRef.current.userChoice.then((choiceResult) => {
         if (choiceResult.outcome === 'accepted') {
           sendEventTracker({
             name: 'click',
@@ -89,12 +71,6 @@ export const usePwaInstall = () => {
   };
 
   useEffect(() => {
-    // Module-scope listener may have stashed the event before this mount.
-    if (deferredPrompt && !prompted) {
-      promptRef.current = deferredPrompt;
-      setReady(true);
-    }
-
     const handler = (e: Event) => {
       // Prevent the mini-infobar from appearing on mobile
       e.preventDefault();
