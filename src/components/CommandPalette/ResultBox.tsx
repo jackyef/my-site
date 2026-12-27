@@ -31,7 +31,7 @@ export const ResultBox = ({ children }: Props) => {
           'overflow-x-hidden',
         )}
         style={{
-          maxHeight: '40vh',
+          maxHeight: 'min(50dvh, 28rem)',
         }}
       >
         {children}

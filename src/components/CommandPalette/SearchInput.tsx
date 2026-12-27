@@ -30,7 +30,7 @@ export const SearchInput = ({
       <input
         className={cn(
           'focusable-cmd-item',
-          'pl-9 pr-3 py-2.5',
+          'pl-9 pr-11 md:pr-3 py-2.5',
           // 16px, not 14px: iOS Safari zooms the page in when a focused input
           // is any smaller, and it does not zoom back out afterwards.
           'text-base',

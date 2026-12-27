@@ -1,5 +1,6 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import * as VisuallyHidden from '@radix-ui/react-visually-hidden';
+import { XIcon } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { Surface } from '@/components/common/Surface';
@@ -206,6 +207,15 @@ export default () => {
               hasResults={hasResults}
               activeId={activeId}
             />
+            <Dialog.Close asChild>
+              <button
+                type="button"
+                aria-label="Close command palette"
+                className="absolute right-2 top-2 flex size-8 items-center justify-center rounded-md border-0 bg-transparent text-(--color-ink-3) cursor-pointer md:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-focus-ring)"
+              >
+                <XIcon size={16} aria-hidden="true" />
+              </button>
+            </Dialog.Close>
             {hasResults && (
               <ResultBox>
                 {/* Actions */}
@@ -242,6 +252,14 @@ export default () => {
                   onResultClick={setShouldCloseAfterNavigation}
                 />
               </ResultBox>
+            )}
+            {!hasResults && query.trim() && (
+              <div
+                className="border-t border-(--color-border) px-3 py-8 text-center text-sm text-(--color-ink-3)"
+                role="status"
+              >
+                No actions, pages, or posts match “{query.trim()}”.
+              </div>
             )}
           </Surface>
         </Dialog.Content>

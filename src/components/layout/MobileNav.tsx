@@ -3,6 +3,7 @@ import {
   CircleDotIcon,
   MenuIcon,
   MoonIcon,
+  SearchIcon,
   SunIcon,
   XIcon,
 } from 'lucide-react';
@@ -13,6 +14,7 @@ import { useEffect, useRef, useState } from 'react';
 import { SectionLabel } from '@/components/common/SectionLabel';
 import { SegmentedControl } from '@/components/common/SegmentedControl';
 import { Surface } from '@/components/common/Surface';
+import { useCommandPaletteContext } from '@/components/CommandPalette/hooks/useCommandPaletteContext';
 
 import { useFontPairing } from '@/hooks/useFontPairing';
 import { Theme, useTheme } from '@/hooks/useTheme';
@@ -47,10 +49,16 @@ const THEME_OPTS: { value: Theme; icon: React.ReactNode; label: string }[] = [
 
 export function MobileNav() {
   const [open, setOpen] = useState(false);
+  const { setIsOpen: setCommandPaletteOpen } = useCommandPaletteContext();
   const { theme, setTheme } = useTheme();
   const { pairing, setPairing } = useFontPairing();
   const router = useRouter();
   const fabRef = useRef<HTMLButtonElement>(null);
+
+  const openCommandPalette = () => {
+    setOpen(false);
+    setCommandPaletteOpen(true);
+  };
 
   // An overlay you can open with a tap but only close with one is a trap for
   // anyone driving this from a keyboard. Escape dismisses, and focus goes back
@@ -126,7 +134,7 @@ export function MobileNav() {
             animate={{ opacity: 1, scale: 1, rotate: 0, y: 0 }}
             exit={{ opacity: 0, scale: 0.9, rotate: -3, y: 16 }}
             transition={{ type: 'spring', stiffness: 400, damping: 28 }}
-            className="fixed right-5 z-(--z-chrome-panel) min-w-50"
+            className="fixed right-5 z-(--z-chrome-panel) min-w-50 max-w-[calc(100vw-2.5rem)] max-h-[calc(100dvh-7rem-env(safe-area-inset-bottom,0px))] overflow-y-auto"
             style={{
               bottom: 'calc(88px + env(safe-area-inset-bottom, 0px))',
               transformOrigin: 'bottom right',
@@ -150,6 +158,23 @@ export function MobileNav() {
                 <SectionLabel className="px-5 pt-3 pb-1">Misc</SectionLabel>
                 {TOOL_LINKS.map(renderLink)}
               </nav>
+
+              <div className="border-t border-(--panel-tray-edge) px-3 py-2">
+                <button
+                  type="button"
+                  onClick={openCommandPalette}
+                  className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-left text-[14px] font-[inherit] text-(--color-ink-2) bg-transparent border-0 cursor-pointer transition-colors duration-[130ms] hover:bg-(--color-bg-hover) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-focus-ring)"
+                >
+                  <SearchIcon size={16} aria-hidden="true" />
+                  <span className="flex-1">Quick actions</span>
+                  <span
+                    className="text-[11px] text-(--color-ink-4)"
+                    aria-hidden="true"
+                  >
+                    Search
+                  </span>
+                </button>
+              </div>
 
               {/* Theme + reading font. Sunk into a tray rather than floated on
                   the card: the segmented control is a recessed well, and a well
