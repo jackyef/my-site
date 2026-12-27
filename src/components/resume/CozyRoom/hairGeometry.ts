@@ -35,8 +35,8 @@ const gaussian = (x: number, center: number, width: number) =>
  * nape, where the fade turns it into a taper.
  */
 const HAIRLINE: Array<[number, number]> = [
-  [-Math.PI, 1.96],
-  [-2.45, 1.86],
+  [-Math.PI, 2.16],
+  [-2.45, 2.04],
   [-2.0, 1.7],
   [-1.57, 1.42],
   [-1.15, 1.44],
@@ -49,8 +49,8 @@ const HAIRLINE: Array<[number, number]> = [
   [1.15, 1.46],
   [1.57, 1.42],
   [2.0, 1.7],
-  [2.45, 1.86],
-  [Math.PI, 1.96],
+  [2.45, 2.04],
+  [Math.PI, 2.16],
 ];
 
 // Cubic Hermite through the control points, with Catmull-Rom tangents.
@@ -101,7 +101,7 @@ const hairLift = (azimuth: number, t: number) => {
     smoothstep(0.98, 0.6, t);
   // The fringe stands a little proud of the forehead
   const overhang = 0.007 * frontness * smoothstep(0.45, 0.95, t);
-  return (0.012 + 0.027 * sweep + overhang) * hem;
+  return (0.012 + 0.009 * sweep + overhang) * hem;
 };
 
 export type HairSurface = {
@@ -123,15 +123,12 @@ export function buildHairSurface(): HairSurface {
     const t = ring / RINGS;
     for (let segment = 0; segment < SEGMENTS; segment++) {
       const azimuth = (segment / SEGMENTS) * Math.PI * 2 - Math.PI;
-      // Small variations around the ears and nape break the cap silhouette.
-      const flow = azimuth + 0.19 * (1 - t);
-      const ridge = Math.sin(21 * flow) + 0.5 * Math.sin(37 * flow);
-      const polar = t * hairlineAt(-azimuth) + 0.027 * ridge * t ** 4;
+      const polar = t * hairlineAt(-azimuth);
       // The last ring slips just under the skin, closing the edge
       const radius =
         ring === RINGS
           ? HEAD_RADIUS - 0.006
-          : HEAD_RADIUS + hairLift(azimuth, t) + 0.002 * ridge * t;
+          : HEAD_RADIUS + hairLift(azimuth, t);
 
       positions.push(
         Math.sin(polar) * Math.sin(azimuth) * radius,
@@ -146,8 +143,7 @@ export function buildHairSurface(): HairSurface {
           smoothstep(0.95, 1.6, Math.abs(azimuth)),
       );
       shade.push(
-        1 +
-          0.17 * ridge * t -
+        1 -
           0.4 *
             gaussian(azimuth, PART_AZIMUTH, 0.16) *
             smoothstep(0, 0.3, t) *

@@ -1,15 +1,14 @@
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, type Ref } from 'react';
 import { useFrame } from '@react-three/fiber';
 import {
   BufferGeometry,
-  DoubleSide,
+  CatmullRomCurve3,
   Color,
   Float32BufferAttribute,
   Group,
-  CubicBezierCurve3,
-  QuadraticBezierCurve3,
+  LatheGeometry,
+  MathUtils,
   Shape,
-  SphereGeometry,
   Vector2,
   Vector3,
 } from 'three';
@@ -17,299 +16,280 @@ import {
 import { LENS_CENTER } from './glassesShape';
 import { MATERIALS as ink } from './palette';
 
-type Point = [number, number, number];
-
-// Cubic paths run from the part through the sweep to each pointed tip.
-// Keep the locks in one mesh so extra wisps don't cost extra draw calls.
-type Lock = [Point, Point, Point, Point, number, string];
-const locks: Lock[] = [
-  // Lift at the crown. Stagger the ends so the outline breaks above the ear.
-  [
-    [0.094, 0.128, 0.05],
-    [0.036, 0.224, 0.013],
-    [-0.165, 0.151, 0.034],
-    [-0.172, 0.066, 0.022],
-    0.048,
-    ink.hair,
-  ],
-  [
-    [0.085, 0.142, 0.065],
-    [0.022, 0.226, 0.084],
-    [-0.162, 0.153, 0.082],
-    [-0.178, 0.036, 0.068],
-    0.043,
-    ink.fringe,
-  ],
-  [
-    [0.077, 0.143, 0.089],
-    [-0.032, 0.201, 0.126],
-    [-0.182, 0.114, 0.113],
-    [-0.169, 0.012, 0.079],
-    0.034,
-    ink.hair,
-  ],
-  [
-    [0.091, 0.137, 0.065],
-    [0.048, 0.225, 0.081],
-    [-0.056, 0.188, 0.103],
-    [-0.12, 0.157, 0.094],
-    0.013,
-    ink.fringe,
-  ],
-  [
-    [0.082, 0.14, 0.06],
-    [0.097, 0.202, 0.082],
-    [-0.02, 0.217, 0.083],
-    [-0.047, 0.191, 0.068],
-    0.008,
-    ink.hair,
-  ],
-  // The fringe rolls out from the scalp, then curls back toward the bridge.
-  [
-    [0.083, 0.136, 0.084],
-    [0.026, 0.207, 0.165],
-    [-0.145, 0.091, 0.171],
-    [-0.165, 0.026, 0.107],
-    0.033,
-    ink.fringe,
-  ],
-  [
-    [0.087, 0.139, 0.086],
-    [0.037, 0.176, 0.174],
-    [-0.1, 0.086, 0.182],
-    [-0.142, 0.057, 0.133],
-    0.029,
-    ink.hair,
-  ],
-  [
-    [0.082, 0.134, 0.091],
-    [0.066, 0.188, 0.189],
-    [-0.126, 0.083, 0.195],
-    [-0.071, 0.065, 0.172],
-    0.026,
-    ink.fringe,
-  ],
-  [
-    [0.081, 0.132, 0.106],
-    [0.022, 0.163, 0.192],
-    [-0.093, 0.024, 0.198],
-    [-0.005, 0.045, 0.181],
-    0.022,
-    ink.hair,
-  ],
-  [
-    [0.078, 0.13, 0.106],
-    [0.045, 0.16, 0.186],
-    [-0.085, 0.054, 0.203],
-    [-0.019, 0.048, 0.194],
-    0.007,
-    ink.fringe,
-  ],
-  // Shorter layers sweep the opposite way over the right temple.
-  [
-    [0.064, 0.132, 0.052],
-    [0.14, 0.166, 0.056],
-    [0.181, 0.076, 0.056],
-    [0.172, 0.012, 0.046],
-    0.034,
-    ink.hair,
-  ],
-  [
-    [0.078, 0.135, 0.08],
-    [0.133, 0.155, 0.115],
-    [0.173, 0.08, 0.098],
-    [0.155, 0.022, 0.08],
-    0.022,
-    ink.fringe,
-  ],
-  [
-    [0.081, 0.129, 0.077],
-    [0.136, 0.161, 0.099],
-    [0.186, 0.074, 0.06],
-    [0.179, 0.045, 0.049],
-    0.012,
-    ink.hair,
-  ],
-  [
-    [0.085, 0.13, 0.058],
-    [0.128, 0.176, 0.07],
-    [0.164, 0.135, 0.063],
-    [0.178, 0.112, 0.044],
-    0.009,
-    ink.fringe,
-  ],
+// The base wraps the skull. Shallower overlapping sweeps form the
+// silhouette, with the last lock curling inward above the glasses.
+type Sweep = {
+  guide: [number, number, number][];
+  width: number;
+  depth: number;
+  // Wrapped guides use skull-relative directions. The sign selects the lit edge.
+  wrap?: number;
+  backSweep?: number;
+  templeLayer?: boolean;
+};
+const sweeps: Sweep[] = [
+  {
+    width: 0.071,
+    depth: 0.09,
+    backSweep: 0.11,
+    guide: [
+      [-0.169, 0.01, 0.057],
+      [-0.15, 0.104, 0.089],
+      [-0.081, 0.149, 0.101],
+      [0.01, 0.16, 0.091],
+      [0.078, 0.151, 0.067],
+      [0.108, 0.119, 0.049],
+    ],
+  },
+  {
+    width: 0.037,
+    depth: 0.046,
+    backSweep: 0.065,
+    guide: [
+      [0.084, 0.125, 0.072],
+      [0.13, 0.123, 0.057],
+      [0.163, 0.088, 0.042],
+      [0.176, 0.042, 0.036],
+      [0.155, -0.018, 0.058],
+    ],
+  },
+  {
+    width: 0.019,
+    depth: 0.014,
+    guide: [
+      [0.084, 0.135, 0.084],
+      [0.123, 0.128, 0.099],
+      [0.159, 0.084, 0.088],
+      [0.164, 0.025, 0.081],
+    ],
+  },
+  {
+    width: 0.032,
+    depth: 0.039,
+    guide: [
+      [-0.172, 0.095, 0.069],
+      [-0.116, 0.166, 0.092],
+      [-0.025, 0.204, 0.105],
+      [0.055, 0.196, 0.1],
+      [0.097, 0.148, 0.064],
+    ],
+  },
+  {
+    width: 0.041,
+    depth: 0.029,
+    guide: [
+      [-0.17, 0.037, 0.085],
+      [-0.122, 0.106, 0.137],
+      [-0.043, 0.149, 0.169],
+      [0.04, 0.172, 0.149],
+      [0.092, 0.139, 0.092],
+    ],
+  },
+  {
+    width: 0.026,
+    depth: 0.019,
+    guide: [
+      [-0.133, 0.065, 0.133],
+      [-0.067, 0.086, 0.171],
+      [0.009, 0.127, 0.182],
+      [0.063, 0.152, 0.147],
+      [0.089, 0.139, 0.104],
+    ],
+  },
+  {
+    width: 0.021,
+    depth: 0.015,
+    guide: [
+      [-0.012, 0.046, 0.173],
+      [-0.051, 0.058, 0.18],
+      [-0.037, 0.089, 0.189],
+      [0.018, 0.123, 0.192],
+      [0.071, 0.148, 0.151],
+      [0.087, 0.135, 0.116],
+    ],
+  },
 ];
 
-// Each guide carries a fan of thin hair ribbons. Keep the lighting normal
-// close to the scalp normal so adjacent ribbons read as a single soft sweep.
-function fringeGeometry() {
-  const points: number[] = [],
+// Direction guides on the skull let the broad ends overlap behind the ears.
+// Offset the crown to follow the part in the fringe.
+const layers: Sweep[] = [-1, 1].flatMap<Sweep>((side) => [
+  {
+    wrap: -side,
+    templeLayer: true,
+    width: 0.036,
+    depth: 0.014,
+    guide: [
+      [side * 0.63, 0.69, 0.59],
+      [side * 0.85, 0.53, 0.34],
+      [side, 0.5, 0.03],
+      [side, 0.28, -0.33],
+      [side * 0.87, 0.08, -0.6],
+    ],
+  },
+  {
+    wrap: -side,
+    width: 0.056,
+    depth: 0.023,
+    guide: [
+      [0.32, 1, 0.45],
+      [side * 0.56, 0.93, 0.05],
+      [side * 0.91, 0.64, -0.38],
+      [side * 0.86, 0.23, -0.68],
+      [side * 0.58, -0.19, -0.86],
+    ],
+  },
+  {
+    wrap: -side,
+    width: 0.038,
+    depth: 0.016,
+    guide: [
+      [side * 0.64, 0.81, 0.46],
+      [side, 0.49, 0.13],
+      [side, 0.25, -0.32],
+      [side * 0.8, 0.12, -0.64],
+      [side * 0.71, -0.28, -0.76],
+    ],
+  },
+]);
+
+layers.push(
+  {
+    wrap: 1,
+    width: 0.057,
+    depth: 0.018,
+    guide: [
+      [0.36, 1, 0.36],
+      [0.06, 1, -0.28],
+      [-0.36, 0.71, -0.68],
+      [-0.62, 0.29, -0.86],
+      [-0.52, -0.26, -0.92],
+    ],
+  },
+  {
+    wrap: -1,
+    width: 0.054,
+    depth: 0.016,
+    guide: [
+      [0.29, 1, 0.18],
+      [0.43, 0.85, -0.41],
+      [0.44, 0.48, -0.9],
+      [0.19, 0.08, -1],
+      [-0.28, -0.32, -1],
+    ],
+  },
+  {
+    wrap: 1,
+    width: 0.05,
+    depth: 0.024,
+    guide: [
+      [0.37, 1, 0.24],
+      [0.28, 0.94, -0.38],
+      [0.08, 0.61, -0.88],
+      [-0.29, 0.24, -1],
+      [-0.61, -0.12, -0.87],
+    ],
+  },
+);
+
+function sweepGeometry({
+  guide,
+  width,
+  depth,
+  wrap,
+  backSweep,
+  templeLayer,
+}: Sweep) {
+  const path = new CatmullRomCurve3(
+    guide.map(([x, y, z]) => {
+      const point = new Vector3(x, y, z);
+      return wrap ? point.setLength(templeLayer ? 0.198 : 0.18) : point;
+    }),
+  );
+  const positions: number[] = [],
     colors: number[] = [],
-    normals: number[] = [],
-    triangles: number[] = [];
-  const segments = 24;
-  const p = new Vector3(),
-    along = new Vector3(),
-    across = new Vector3(),
-    outward = new Vector3(),
-    v = new Vector3();
-  // Stable variation across remounts and theme switches.
-  let seed = 42;
-  const random = () => {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    return seed / 4294967296;
-  };
-  for (const [start, control, curl, end, width, color] of locks) {
-    const tint = new Color(color);
-    const path = new CubicBezierCurve3(
-      new Vector3(...start),
-      new Vector3(...control),
-      new Vector3(...curl),
-      new Vector3(...end),
-    );
-    const count = Math.ceil(width * 350) + 4;
-    // A matte ribbon beneath the strands keeps the scalp from showing
-    // through at glancing angles and at low pixel densities.
-    for (let strand = 0; strand <= count; strand++) {
-      const backing = strand === count;
-      const base = points.length / 3;
-      const lane = backing ? 0 : (2 * (strand + random())) / count - 1;
-      const wisp = strand % 6 === 0;
-      const halfWidth = backing
-        ? width * 0.95
-        : (width * (wisp ? 0.65 : 2.55)) / count;
-      const bend = backing ? 0 : (random() - 0.5) * 0.024;
-      const length = backing ? 0.96 : 0.85 + random() * 0.18;
-      const lift = backing ? -width * 0.4 : (wisp ? 0.008 : 0.003) * random();
-      const wave = random() * Math.PI * 2;
-      const tone = backing ? 0.75 : 1.05 + 1.25 * random();
-      for (let i = 0; i <= segments; i++) {
-        const t = i / segments;
-        const u = Math.min(1, t * length);
-        path.getPoint(u, p);
-        path.getTangent(u, along);
-        across.crossVectors(along, p).normalize();
-        outward.crossVectors(across, along);
-        const arc = Math.sin(Math.PI * t);
-        const spread = width * (0.2 + 0.83 * arc ** 0.68);
-        const offset =
-          lane * spread + bend * t * t + 0.003 * Math.sin(5 * t + wave) * arc;
-        const depth =
-          arc * (width * 0.36 * (1 - lane * lane) + lift) +
-          0.002 * Math.sin(wave + 3 * t);
-        const taper = (1 - t ** 5) * (0.4 + 0.6 * arc);
-        const shade =
-          tone * (0.68 + 0.62 * arc + 0.14 * Math.sin(6 * t + wave));
-        for (const side of [-1, 1]) {
-          v.copy(p)
-            .addScaledVector(across, offset + side * halfWidth * taper)
-            .addScaledVector(outward, depth);
-          if (t * length > 1) v.addScaledVector(along, (t * length - 1) * 0.21);
-          points.push(v.x, v.y, v.z);
-          v.normalize()
-            .addScaledVector(across, 0.16 * lane + 0.09 * side)
-            .normalize();
-          normals.push(v.x, v.y, v.z);
-          colors.push(tint.r * shade, tint.g * shade, tint.b * shade);
-        }
-        if (i) {
-          const k = base + 2 * i;
-          triangles.push(k - 2, k - 1, k, k, k - 1, k + 1);
-        }
+    indices: number[] = [];
+  const sections = 48,
+    sides = 48;
+  const temple = new Color();
+  const dark = new Color(ink.hair),
+    mid = new Color(ink.fringe),
+    light = new Color(ink.hairLight);
+  for (let i = 0; i <= sections; i++) {
+    const t = i / sections;
+    const center = path.getPoint(t);
+    const tangent = path.getTangent(t);
+    const outward = wrap ? center.clone().normalize() : new Vector3(0, 0, 1);
+    const across = new Vector3().crossVectors(outward, tangent).normalize();
+    const taper = Math.sin(t * Math.PI) ** 0.76;
+    const radius = width * taper;
+    for (let j = 0; j < sides; j++) {
+      const a = (j * Math.PI * 2) / sides;
+      const v = center.clone().addScaledVector(across, Math.cos(a) * radius);
+      v.addScaledVector(outward, Math.sin(a) * depth * taper);
+      // Fold only the hidden half of the fringe back over the temples.
+      if (backSweep && Math.sin(a) < 0) {
+        const bend = -Math.sin(a) * taper;
+        v.z -= backSweep * bend;
+        v.y -= backSweep * bend ** 2 * 0.48;
+        v.x *= 1 - 0.33 * bend;
+      }
+      positions.push(v.x, v.y, v.z);
+      const band = (wrap ?? 1) * Math.cos(a) + 0.17 * Math.sin(6 * t);
+      let tone = band > 0.64 ? light : band > -0.24 ? mid : dark;
+      if (backSweep || templeLayer) {
+        // Match the diagonal highlights above the ears, fading out at the brow.
+        const side = templeLayer
+          ? 1 - MathUtils.smoothstep(t, 0.42, 0.83)
+          : MathUtils.smoothstep(Math.abs(v.x), 0.12, 0.17);
+        const height = v.y - v.z * 0.52;
+        const ridge = MathUtils.smoothstep(height, 0.025, 0.077);
+        const highlight = MathUtils.smoothstep(height, 0.078, 0.125);
+        temple.copy(dark).lerp(mid, ridge).lerp(light, highlight);
+        tone = temple.lerp(tone, 1 - side);
+      }
+      const shade = 0.68 + 0.32 * taper;
+      colors.push(tone.r * shade, tone.g * shade, tone.b * shade);
+      if (i) {
+        const k = i * sides + j,
+          n = i * sides + ((j + 1) % sides);
+        indices.push(k - sides, n - sides, k, k, n - sides, n);
       }
     }
   }
   const g = new BufferGeometry();
-  g.setAttribute('position', new Float32BufferAttribute(points, 3));
+  g.setAttribute('position', new Float32BufferAttribute(positions, 3));
   g.setAttribute('color', new Float32BufferAttribute(colors, 3));
-  g.setAttribute('normal', new Float32BufferAttribute(normals, 3));
-  g.setIndex(triangles);
+  g.setIndex(indices);
+  g.computeVertexNormals();
   return g;
 }
 
-// Keep the crown matched to the hair shell, taper below the cheekbones
-// and bring the chin forward instead of rolling it under a sphere.
-export function Face() {
-  const geometry = useMemo(() => {
-    const head = new SphereGeometry(0.17, 112, 88);
-    const vertices = head.attributes.position;
-    for (let i = 0; i < vertices.count; i++) {
-      const y = vertices.getY(i);
-      const jaw = Math.max(0, -y / 0.17);
-      const x = vertices.getX(i);
-      const z = vertices.getZ(i);
-      // Model the bridge and tip in the cheek surface for a continuous profile.
-      const bridge = Math.exp(-((x / 0.016) ** 2) - ((y + 0.028) / 0.04) ** 2);
-      const tip = Math.exp(-((x / 0.028) ** 2) - ((y + 0.055) / 0.015) ** 2);
-      const nose = z > 0 ? 0.014 * bridge + 0.023 * tip : 0;
-      vertices.setXYZ(
-        i,
-        x * (1 - 0.095 * jaw + 0.075 * jaw ** 4),
-        y * (1 - 0.035 * jaw),
-        z + 0.054 * jaw * jaw + nose,
-      );
-    }
-    head.computeVertexNormals();
-    return head;
-  }, []);
+export function Fringe() {
+  const waves = useMemo(() => [...sweeps, ...layers].map(sweepGeometry), []);
   return (
-    <mesh geometry={geometry} castShadow>
+    <>
+      {waves.map((g) => (
+        <mesh key={g.uuid} geometry={g}>
+          <meshBasicMaterial vertexColors toneMapped={false} />
+        </mesh>
+      ))}
+    </>
+  );
+}
+
+export function Face() {
+  return (
+    <mesh castShadow>
+      <sphereGeometry args={[0.17, 48, 36]} />
       <meshStandardMaterial
         color={ink.skin}
         emissive={ink.skin}
-        emissiveIntensity={0.105}
-        roughness={0.8}
+        emissiveIntensity={0.4}
+        roughness={1}
       />
     </mesh>
   );
 }
-
-const smile = new QuadraticBezierCurve3(
-  new Vector3(-0.048, -0.094, 0.15),
-  new Vector3(0, -0.101, 0.163),
-  new Vector3(0.048, -0.094, 0.15),
-);
-
-export function Fringe() {
-  const geometry = useMemo(fringeGeometry, []);
-  return (
-    <mesh geometry={geometry}>
-      <meshStandardMaterial vertexColors side={DoubleSide} roughness={0.8} />
-    </mesh>
-  );
-}
-
-// Draw one eye from the nose toward the temple, then mirror it.
-// The upper lid cuts across the iris. A muted lower band gives it
-// depth without a glossy reflection on top of the glasses.
-const white = new Shape();
-white.moveTo(-36, 4);
-white.bezierCurveTo(-24, 24, 23, 24, 36, 4);
-white.bezierCurveTo(33, -11, 18, -16, 0, -16);
-white.bezierCurveTo(-18, -16, -32, -11, -36, 4);
-white.closePath();
-
-const iris = new Shape();
-iris.moveTo(-18, 15);
-iris.quadraticCurveTo(-22, -15, -1, -16);
-iris.quadraticCurveTo(18, -16, 17, 15);
-iris.closePath();
-
-const pupil = new Shape();
-pupil.absellipse(-1, 5, 8, 13, 0, 2 * Math.PI, false, 0);
-
-const lowerBand = new Shape();
-lowerBand.moveTo(-16, -5);
-lowerBand.quadraticCurveTo(-4, -21, 11, -6);
-lowerBand.quadraticCurveTo(-2, -12, -16, -5);
-
-const lid = new Shape();
-// Keep both corners level, with the weight of the line over the iris.
-lid.moveTo(-38, 3);
-lid.bezierCurveTo(-28, 29, 28, 29, 38, 3);
-lid.quadraticCurveTo(38, 0, 35, 2);
-lid.bezierCurveTo(21, 21, -21, 21, -35, 2);
-lid.quadraticCurveTo(-38, 0, -38, 3);
 
 export function Expression({ reduceMotion }: { reduceMotion: boolean }) {
   const eyes = useRef<Group>(null);
@@ -318,118 +298,319 @@ export function Expression({ reduceMotion }: { reduceMotion: boolean }) {
     const phase = clock.elapsedTime % 4.3;
     eyes.current.scale.y = reduceMotion
       ? 1
-      : Math.min(1, 0.08 + Math.abs(phase - 3.8) * 12);
+      : Math.min(1, 0.09 + Math.abs(phase - 3.8) * 12);
   });
   return (
     <>
       <group ref={eyes} position={[0, LENS_CENTER[1], 0]}>
         {[-1, 1].map((side) => (
-          <group
+          <mesh
             key={side}
-            position={[side * (LENS_CENTER[0] - 0.005), 0, 0.155]}
-            rotation={[0, side * 0.46, 0]}
+            position={[side * 0.071, 0, 0.155]}
+            scale={[1, 1, 0.5]}
           >
-            <group scale={[side * 0.001, 0.001, 0.001]}>
-              <mesh>
-                <shapeGeometry args={[white]} />
-                <meshLambertMaterial color={ink.sock} />
-              </mesh>
-              <mesh position-z={1}>
-                <shapeGeometry args={[iris]} />
-                <meshBasicMaterial color={ink.iris} />
-              </mesh>
-              <mesh position-z={2}>
-                <shapeGeometry args={[lowerBand]} />
-                <meshBasicMaterial color={ink.irisAccent} />
-              </mesh>
-              <mesh position-z={2}>
-                <shapeGeometry args={[pupil]} />
-                <meshBasicMaterial color={ink.hair} />
-              </mesh>
-              <mesh position-z={3}>
-                <shapeGeometry args={[lid]} />
-                <meshBasicMaterial color={ink.hair} />
-              </mesh>
-            </group>
-          </group>
+            <capsuleGeometry args={[0.012, 0.036, 8, 20]} />
+            <meshBasicMaterial color={ink.ink} toneMapped={false} />
+          </mesh>
         ))}
       </group>
       {[-1, 1].map((side) => (
         <mesh
           key={side}
-          position={[side * 0.075, 0.05, 0.145]}
-          rotation={[0, side * 0.42, Math.PI / 2]}
+          position={[side * 0.106, -0.075, 0.111]}
+          rotation={[0.56, side * 0.67, 0]}
+          scale={[0.025, 0.011, 0.004]}
         >
-          <capsuleGeometry args={[0.0044, 0.053, 4, 12]} />
-          <meshStandardMaterial color={ink.hair} />
+          <sphereGeometry args={[1, 24, 14]} />
+          <meshLambertMaterial
+            color={ink.cheek}
+            emissive={ink.cheek}
+            emissiveIntensity={0.32}
+          />
         </mesh>
       ))}
-      <mesh>
-        <tubeGeometry args={[smile, 28, 0.0032, 10, false]} />
-        <meshStandardMaterial color={ink.lips} />
-      </mesh>
     </>
   );
 }
 
-// Radius at each height, from the gathered waistband to the neckline.
-const pullover = [
-  [0.15, 0.595],
-  [0.17, 0.62],
-  [0.187, 0.644],
-  [0.189, 0.67],
-  [0.177, 0.82],
-  [0.182, 0.935],
-  [0.161, 0.982],
-  [0.092, 1.022],
-  [0.069, 1.03],
+// Profiles run from hem to shoulder. The last value shades the turned edges.
+function fabric(rows: [number, number, number][], color: string, folds = 0) {
+  const geometry = new LatheGeometry(
+    rows.map(([r, y]) => new Vector2(r, y)),
+    48,
+  );
+  const positions = geometry.getAttribute('position');
+  const colors = [];
+  const base = new Color(color);
+  for (let i = 0; i < positions.count; i++) {
+    const row = i % rows.length;
+    const angle = (Math.floor(i / rows.length) * Math.PI) / 24;
+    const wave = Math.sin(angle * 7 + row * 0.12) + 0.45 * Math.sin(angle * 11);
+    const ripple = folds * wave * (1 - row / (rows.length - 1));
+    const shade = rows[row][2] * (1 + ripple * 3);
+    positions.setXYZ(
+      i,
+      positions.getX(i) * (1 + ripple),
+      positions.getY(i),
+      positions.getZ(i) * (1 + ripple),
+    );
+    colors.push(base.r * shade, base.g * shade, base.b * shade);
+  }
+  geometry.setAttribute('color', new Float32BufferAttribute(colors, 3));
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+const tee = fabric(
+  [
+    [0.154, 0.563, 0.55],
+    [0.184, 0.563, 0.88],
+    [0.188, 0.569, 1.18],
+    [0.187, 0.586, 1.2],
+    [0.184, 0.59, 0.72],
+    [0.186, 0.596, 1],
+    [0.18, 0.66, 1],
+    [0.176, 0.79, 1],
+    [0.182, 0.912, 1],
+    [0.177, 0.953, 1],
+    [0.154, 0.986, 1],
+    [0.092, 1.018, 1],
+    [0.067, 1.025, 0.65],
+  ],
+  ink.shirt,
+  0.026,
+);
+
+const sleeve = fabric(
+  [
+    [0.042, -0.133, 0.5],
+    [0.071, -0.133, 1],
+    [0.074, -0.13, 1.45],
+    [0.074, -0.112, 1.45],
+    [0.071, -0.109, 0.7],
+    [0.072, -0.104, 1],
+    [0.069, -0.028, 1],
+    [0.068, 0, 1],
+    [0.06, 0.034, 1],
+    [0.041, 0.056, 1],
+    [0, 0.068, 1],
+  ],
+  ink.shirt,
+  0.018,
+);
+
+const chino = fabric(
+  [
+    [0.05, -0.194, 0.46],
+    [0.083, -0.194, 0.75],
+    [0.086, -0.19, 1.08],
+    [0.086, -0.163, 1.08],
+    [0.085, -0.16, 0.65],
+    [0.081, -0.159, 0.8],
+    [0.081, -0.146, 0.95],
+    [0.085, -0.055, 1],
+    [0.089, 0.008, 1],
+    [0.081, 0.045, 0.95],
+    [0.05, 0.07, 0.9],
+    [0, 0.075, 0.8],
+  ],
+  ink.shorts,
+  0.016,
+);
+
+export function ShortsLeg() {
+  return (
+    <mesh geometry={chino} scale={[1, 1, 1.14]} castShadow>
+      <meshStandardMaterial vertexColors roughness={0.92} />
+    </mesh>
+  );
+}
+
+const pocket = [
+  [0.177, 0.783],
+  [0.183, 0.788],
+  [0.187, 0.86],
+  [0.19, 0.863],
+  [0.19, 0.875],
 ].map(([r, y]) => new Vector2(r, y));
 
-export function Hoodie() {
+export function Shirt() {
   return (
     <>
       <mesh position={[0, 1.04, 0]}>
         <cylinderGeometry args={[0.068, 0.075, 0.155, 24]} />
         <meshStandardMaterial color={ink.skin} />
       </mesh>
-      <mesh scale={[1, 1, 0.78]} castShadow>
-        <latheGeometry args={[pullover, 40]} />
-        <meshStandardMaterial color={ink.hoodie} roughness={0.95} />
+      <mesh geometry={tee} scale={[1, 1, 0.78]} castShadow>
+        <meshStandardMaterial
+          vertexColors
+          roughness={0.95}
+          emissive="#101014"
+        />
       </mesh>
-      <mesh position={[0, 0.602, 0]} scale={[1, 1, 0.79]}>
-        <cylinderGeometry args={[0.173, 0.166, 0.046, 36]} />
-        <meshStandardMaterial color={ink.ribbing} />
+      <mesh scale={[1, 1, 0.78]}>
+        <latheGeometry args={[pocket, 12, 0.15, 0.5]} />
+        <meshStandardMaterial
+          color={ink.collar}
+          roughness={1}
+          emissive="#121216"
+        />
       </mesh>
       <mesh
-        position={[0, 0.96, -0.128]}
-        scale={[0.156, 0.134, 0.078]}
-        castShadow
-      >
-        <sphereGeometry args={[1, 28, 20]} />
-        <meshStandardMaterial color={ink.hoodie} roughness={0.95} />
-      </mesh>
-      <mesh
-        position={[0, 1.005, -0.028]}
-        rotation={[1.28, 0, 0]}
+        position={[0, 1.015, 0]}
+        rotation={[Math.PI / 2 - 0.13, 0, 0]}
         scale={[1, 0.88, 1]}
       >
-        <torusGeometry args={[0.121, 0.041, 16, 36]} />
-        <meshStandardMaterial color={ink.hoodie} />
+        <torusGeometry args={[0.089, 0.014, 10, 32]} />
+        <meshStandardMaterial color={ink.collar} />
       </mesh>
-      <mesh position={[0, 0.724, 0.127]} scale={[1, 1, 0.22]}>
-        <cylinderGeometry args={[0.074, 0.127, 0.137, 32]} />
-        <meshStandardMaterial color={ink.ribbing} />
+    </>
+  );
+}
+
+export function ShortSleeve() {
+  return (
+    <>
+      <mesh geometry={sleeve} castShadow>
+        <meshStandardMaterial
+          vertexColors
+          roughness={0.95}
+          emissive="#101014"
+        />
       </mesh>
-      {[-1, 1].map((side) => (
+      <mesh position={[0, -0.15, 0]}>
+        <capsuleGeometry args={[0.045, 0.075, 5, 16]} />
+        <meshStandardMaterial color={ink.skin} />
+      </mesh>
+    </>
+  );
+}
+
+const armProfile = [
+  [0, -0.18],
+  [0.035, -0.17],
+  [0.039, -0.143],
+  [0.044, -0.065],
+  [0.045, 0],
+  [0.037, 0.025],
+  [0, 0.044],
+].map(([r, y]) => new Vector2(r, y));
+
+export function Forearm({ wrist }: { wrist?: Ref<Group> }) {
+  return (
+    <>
+      <mesh castShadow>
+        <latheGeometry args={[armProfile, 24]} />
+        <meshStandardMaterial color={ink.skin} roughness={0.9} />
+      </mesh>
+      <group ref={wrist} position={[0, -0.169, 0]}>
         <mesh
-          key={side}
-          position={[side * 0.044, 0.916, 0.142]}
-          rotation={[-0.19, 0, side * 0.055]}
+          position={[0, -0.037, 0.004]}
+          scale={[0.043, 0.059, 0.05]}
+          castShadow
         >
-          <capsuleGeometry args={[0.0045, 0.142 + side * 0.012, 4, 10]} />
-          <meshStandardMaterial color={ink.sock} />
+          <sphereGeometry args={[1, 20, 16]} />
+          <meshStandardMaterial color={ink.skin} roughness={0.85} />
         </mesh>
-      ))}
+        <mesh position={[0, -0.026, 0.044]} rotation={[-0.43, 0, 0]}>
+          <capsuleGeometry args={[0.02, 0.021, 6, 14]} />
+          <meshStandardMaterial color={ink.skin} />
+        </mesh>
+      </group>
+    </>
+  );
+}
+
+// Keep the indices and hands in one flat ink layer at room scale.
+const dialMarks = Array.from({ length: 12 }, (_, hour) => {
+  const angle = (hour * Math.PI) / 6;
+  const inner = hour % 3 === 0 ? 0.016 : 0.018;
+  const mark = new Shape();
+  const origin = new Vector2();
+  const start = new Vector2(-0.001, inner).rotateAround(origin, angle);
+  mark.moveTo(start.x, start.y);
+  for (const [x, y] of [
+    [0.001, inner],
+    [0.001, 0.021],
+    [-0.001, 0.021],
+  ]) {
+    const point = new Vector2(x, y).rotateAround(origin, angle);
+    mark.lineTo(point.x, point.y);
+  }
+  return mark;
+});
+const hands = new Shape();
+hands.moveTo(-0.012, 0.007);
+hands.lineTo(0, 0.0016);
+hands.lineTo(0.016, 0.009);
+hands.lineTo(0, -0.002);
+hands.closePath();
+
+export function Wristwatch() {
+  return (
+    <group position={[0, -0.143, 0]} rotation={[0, 0.78, 0]}>
+      <mesh>
+        <cylinderGeometry args={[0.046, 0.046, 0.031, 32]} />
+        <meshStandardMaterial color="#482b20" roughness={0.55} />
+      </mesh>
+      <group position={[0, 0, 0.043]} rotation={[0, 0, -Math.PI / 2]}>
+        <mesh rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.029, 0.028, 0.013, 40]} />
+          <meshStandardMaterial
+            color="#c9cfd5"
+            metalness={0.65}
+            roughness={0.24}
+          />
+        </mesh>
+        <mesh position={[0, 0, 0.0065]}>
+          <torusGeometry args={[0.026, 0.0028, 8, 40]} />
+          <meshStandardMaterial
+            color="#e3e6ea"
+            metalness={0.5}
+            roughness={0.18}
+          />
+        </mesh>
+        <mesh position={[0, 0, 0.007]}>
+          <circleGeometry args={[0.024, 40]} />
+          <meshBasicMaterial color="#fff0d7" toneMapped={false} />
+        </mesh>
+        <mesh position={[0, 0, 0.0075]}>
+          <shapeGeometry args={[[...dialMarks, hands]]} />
+          <meshBasicMaterial color="#192440" toneMapped={false} />
+        </mesh>
+      </group>
+    </group>
+  );
+}
+
+const trainer = fabric(
+  [
+    [0, -0.078, 0.6],
+    [0.063, -0.078, 0.7],
+    [0.072, -0.072, 0.9],
+    [0.073, -0.049, 1],
+    [0.072, -0.044, 1],
+    [0.07, -0.043, 0.55],
+    [0.069, -0.042, 0.025],
+    [0.068, -0.019, 0.03],
+    [0.062, 0.002, 0.04],
+    [0.047, 0.021, 0.04],
+    [0, 0.039, 0.04],
+  ],
+  ink.paper,
+);
+
+export function Sock() {
+  return (
+    <>
+      <mesh position={[0, -0.154, 0]}>
+        <cylinderGeometry args={[0.053, 0.052, 0.11, 24]} />
+        <meshStandardMaterial color={ink.sock} />
+      </mesh>
+      <mesh position={[0, -0.11, 0]}>
+        <cylinderGeometry args={[0.055, 0.055, 0.019, 24]} />
+        <meshStandardMaterial color={ink.paper} />
+      </mesh>
     </>
   );
 }
@@ -437,22 +618,28 @@ export function Hoodie() {
 export function Sneaker() {
   return (
     <>
-      <mesh position={[0, 0.052, 0]}>
-        <cylinderGeometry args={[0.052, 0.05, 0.107, 20]} />
-        <meshStandardMaterial color={ink.sock} />
-      </mesh>
       <mesh
-        position={[0, -0.002, 0.031]}
-        scale={[0.069, 0.061, 0.119]}
+        geometry={trainer}
+        position={[0, 0, 0.031]}
+        scale={[1, 1, 1.66]}
         castShadow
       >
-        <sphereGeometry args={[1, 24, 16]} />
-        <meshStandardMaterial color={ink.sock} />
+        <meshStandardMaterial vertexColors roughness={0.78} />
       </mesh>
-      <mesh position={[0, -0.052, 0.031]} scale={[0.071, 0.026, 0.12]}>
-        <sphereGeometry args={[1, 24, 16]} />
-        <meshStandardMaterial color={ink.paper} />
+      <mesh position={[0, 0.013, 0]} scale={[1, 1, 1.13]}>
+        <cylinderGeometry args={[0.059, 0.066, 0.055, 24]} />
+        <meshStandardMaterial color={ink.collar} />
       </mesh>
+      {[0, 1, 2].map((i) => (
+        <mesh
+          key={i}
+          position={[0, 0.035 - i * 0.006, 0.065 + i * 0.015]}
+          rotation={[0, 0, Math.PI / 2]}
+        >
+          <capsuleGeometry args={[0.005, 0.053 - i * 0.004, 3, 8]} />
+          <meshStandardMaterial color={ink.sock} />
+        </mesh>
+      ))}
     </>
   );
 }

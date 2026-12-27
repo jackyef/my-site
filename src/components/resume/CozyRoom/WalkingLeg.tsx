@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Group } from 'three';
 
-import { Sneaker } from './AvatarDetails';
+import { ShortsLeg, Sneaker, Sock } from './AvatarDetails';
 import { MATERIALS } from './palette';
 
 export const STRIDE = 0.74;
@@ -60,15 +60,13 @@ export function WalkingLeg({ side, gait }: { side: number; gait: Gait }) {
 
   return (
     <group ref={hip} position={[side * 0.085, 0.5, 0]}>
-      <mesh position={[0, -0.088, 0]} scale={[1, 1, 0.92]} castShadow>
-        <cylinderGeometry args={[0.087, 0.082, 0.243, 24]} />
-        <meshStandardMaterial color={MATERIALS.shorts} roughness={0.9} />
-      </mesh>
+      <ShortsLeg />
       <group ref={knee} position={[0, -BONE_LENGTH, 0]}>
         <mesh position={[0, -0.103, 0]} castShadow>
           <capsuleGeometry args={[0.05, 0.213, 5, 18]} />
           <meshStandardMaterial color={MATERIALS.skin} roughness={0.85} />
         </mesh>
+        <Sock />
         <group ref={ankle} position={[0, -BONE_LENGTH, 0]}>
           <Sneaker />
         </group>

@@ -7,6 +7,7 @@ import {
   Color,
   Group,
   Mesh,
+  MathUtils,
   MeshBasicMaterial,
   MeshStandardMaterial,
   PointLight,
@@ -17,7 +18,15 @@ import {
   Vector3,
 } from 'three';
 
-import { Expression, Face, Fringe, Hoodie } from './AvatarDetails';
+import {
+  Expression,
+  Face,
+  Fringe,
+  Shirt,
+  ShortSleeve,
+  Forearm,
+  Wristwatch,
+} from './AvatarDetails';
 import { STRIDE, WalkingLeg } from './WalkingLeg';
 import type { usePlayer } from './usePlayer';
 import {
@@ -1296,7 +1305,7 @@ function Hair() {
 
   return (
     <mesh geometry={geometry} castShadow>
-      <meshStandardMaterial vertexColors roughness={0.92} />
+      <meshBasicMaterial vertexColors toneMapped={false} />
     </mesh>
   );
 }
@@ -1319,8 +1328,6 @@ const AVATAR_SCALE = 1.25;
 // pins the arm to the body and then kicks the hand out at the elbow.
 const ARM_REST_SPLAY = 0.18;
 const ARM_REST_TUCK = 0.09;
-const WAVE_SHOULDER = 1.62;
-const WAVE_ELBOW = 1.15;
 
 const TAU = Math.PI * 2;
 
@@ -1351,7 +1358,10 @@ export function Avatar({
     [],
   );
   const yaw = useRef(player.heading);
-  const waveAmount = useRef(0);
+  const wristRef = useRef<Group>(null);
+  const greetingStart = useRef<number | null>(null);
+  const raise = useRef(0);
+  const waveStrength = useRef(0);
 
   useFrame((state, delta) => {
     const root = rootRef.current;
@@ -1412,11 +1422,31 @@ export function Avatar({
       (reduceMotion ? 1 : 1 - Math.exp(-15 * dt));
     body.rotation.y = yaw.current;
 
-    // He only waves once he has actually come to a stop
-    waveAmount.current = expDamp(waveAmount.current, greeting ? 1 : 0, 9, dt);
-    const wiggle = reduceMotion
+    // Start each greeting from rest. Wait for the entrance to finish so the
+    // wave is visible even when opening the About section directly.
+    if (greeting) greetingStart.current ??= Math.max(t, 1.05);
+    else if (raise.current === 0) greetingStart.current = null;
+    const elapsed = Math.max(0, t - (greetingStart.current ?? t));
+    const lifting = greeting && elapsed < 2.45;
+    raise.current = reduceMotion
+      ? Number(greeting)
+      : clamp01(raise.current + dt * (lifting && t >= 1.05 ? 2.2 : -2.55));
+    const shoulder = MathUtils.smoothstep(raise.current, 0, 0.94);
+    const elbow = MathUtils.smoothstep(raise.current, 0.12, 1);
+    const palm = MathUtils.smoothstep(raise.current, 0.32, 1);
+    // Three beats with a soft finish. The wrist trails each reversal.
+    waveStrength.current = expDamp(
+      waveStrength.current,
+      greeting ? 1 : 0,
+      15,
+      dt,
+    );
+    const beats = clamp01((elapsed - 0.4) / 2);
+    const pulse = reduceMotion
       ? 0
-      : Math.sin(t * 7) * 0.42 * waveAmount.current;
+      : waveStrength.current * palm * Math.sin(Math.PI * beats);
+    const rhythm = 3 * TAU * beats;
+    const sweep = pulse * Math.sin(rhythm);
 
     const armSwing =
       Math.cos(phase - 0.18) *
@@ -1430,24 +1460,38 @@ export function Avatar({
       leftArmRef.current.rotation.z = -ARM_REST_SPLAY - 1.15 * gait.tuck;
     }
     if (rightArmRef.current) {
-      const settled = 1 - waveAmount.current;
-      rightArmRef.current.rotation.x =
-        (armSwing + 0.42 * bend) * settled - reach;
-      // Upper arm out to the side, forearm folded up from the elbow —
-      // swinging one straight capsule out instead reads as a plank
-      rightArmRef.current.rotation.z =
+      const arm = rightArmRef.current;
+      arm.position.y = 0.95 + 0.019 * shoulder;
+      arm.rotation.set(
+        (armSwing + 0.42 * bend) * (1 - shoulder) - reach,
+        -0.08 * shoulder,
         ARM_REST_SPLAY +
-        0.91 * gait.tuck +
-        waveAmount.current * (WAVE_SHOULDER - ARM_REST_SPLAY);
+          0.91 * gait.tuck +
+          shoulder * (1.46 - ARM_REST_SPLAY) +
+          0.035 * sweep,
+      );
     }
     if (rightElbowRef.current) {
-      rightElbowRef.current.rotation.x = -bend * (1 - waveAmount.current);
-      rightElbowRef.current.rotation.z =
-        -ARM_REST_TUCK +
-        waveAmount.current * (WAVE_ELBOW + ARM_REST_TUCK) +
-        // The wave itself lives in the forearm, so the hand does the
-        // waving rather than the whole arm sweeping
-        wiggle;
+      rightElbowRef.current.rotation.set(
+        -bend * (1 - elbow) - 0.26 * elbow,
+        0,
+        -ARM_REST_TUCK + elbow * (1.48 + ARM_REST_TUCK) + 0.26 * sweep,
+        'ZXY',
+      );
+    }
+    if (wristRef.current) {
+      // Open the stylized mitten as the palm turns toward the camera.
+      wristRef.current.scale.set(
+        1 - 0.3 * palm,
+        1 + 0.32 * palm,
+        1 + 0.12 * palm,
+      );
+      wristRef.current.rotation.set(
+        -0.12 * palm,
+        1.48 * palm,
+        0.02 * palm + 0.39 * pulse * Math.sin(rhythm - 0.55),
+        'ZXY',
+      );
     }
 
     const still = reduceMotion ? 0 : 1 - gait.weight;
@@ -1463,7 +1507,7 @@ export function Avatar({
     }
     if (headRef.current) {
       headRef.current.rotation.z =
-        Math.sin(t * 1.5) * 0.025 * still + 0.025 * swing;
+        Math.sin(t * 1.5) * 0.025 * still + 0.025 * swing + 0.055 * shoulder;
       headRef.current.rotation.x = -0.045 - 0.8 * lean + 0.025 * swing;
       headRef.current.rotation.y = -0.08 * swing;
     }
@@ -1524,15 +1568,15 @@ export function Avatar({
           <WalkingLeg side={-1} gait={gait} />
           <WalkingLeg side={1} gait={gait} />
           {/* Shorts: a tapered waist over the hips, legs on the thighs */}
-          <mesh position={[0, 0.57, 0]} scale={[1, 1, 0.75]} castShadow>
-            <cylinderGeometry args={[0.137, 0.171, 0.2, 32]} />
+          <mesh position={[0, 0.548, 0]} scale={[0.17, 0.09, 0.11]} castShadow>
+            <sphereGeometry args={[1, 32, 20]} />
             <meshStandardMaterial color={MATERIALS.shorts} roughness={0.9} />
           </mesh>
           {/* Pivot the head, shoulders and arms together at the waist. */}
           <group ref={spineRef} position={[0, 0.61, 0]}>
             <group position={[0, -0.61, 0]}>
               <group ref={torsoRef}>
-                <Hoodie />
+                <Shirt />
               </group>
 
               {/* Arms: a ball at each joint so the shoulder and elbow stay
@@ -1542,76 +1586,13 @@ export function Avatar({
                 position={[-0.173, 0.95, 0]}
                 rotation={[0, 0, -ARM_REST_SPLAY]}
               >
-                <mesh castShadow>
-                  <sphereGeometry args={[0.063, 14, 12]} />
-                  <meshStandardMaterial
-                    color={MATERIALS.hoodie}
-                    roughness={0.9}
-                  />
-                </mesh>
-                <mesh position={[0, -0.09, 0]} castShadow>
-                  <capsuleGeometry args={[0.061, 0.16, 5, 14]} />
-                  <meshStandardMaterial
-                    color={MATERIALS.hoodie}
-                    roughness={0.9}
-                  />
-                </mesh>
+                <ShortSleeve />
                 <group
                   ref={leftElbowRef}
                   position={[0, -0.185, 0]}
                   rotation={[0, 0, ARM_REST_TUCK]}
                 >
-                  <mesh>
-                    <sphereGeometry args={[0.048, 10, 10]} />
-                    <meshStandardMaterial
-                      color={MATERIALS.hoodie}
-                      roughness={0.9}
-                    />
-                  </mesh>
-                  <mesh position={[0, -0.075, 0]} castShadow>
-                    <capsuleGeometry args={[0.056, 0.13, 5, 14]} />
-                    <meshStandardMaterial
-                      color={MATERIALS.hoodie}
-                      roughness={0.9}
-                    />
-                  </mesh>
-                  {/* Sleeve cuff, then the watch on the wrist */}
-                  <mesh position={[0, -0.148, 0]}>
-                    <cylinderGeometry args={[0.059, 0.059, 0.03, 16]} />
-                    <meshStandardMaterial
-                      color={MATERIALS.ribbing}
-                      roughness={0.9}
-                    />
-                  </mesh>
-                  <mesh position={[0, -0.178, 0]} castShadow>
-                    <cylinderGeometry args={[0.043, 0.043, 0.032, 12]} />
-                    <meshStandardMaterial
-                      color={MATERIALS.gadget}
-                      roughness={0.5}
-                    />
-                  </mesh>
-                  <mesh
-                    position={[-0.042, -0.178, 0]}
-                    rotation={[0, 0, Math.PI / 2]}
-                  >
-                    <circleGeometry args={[0.022, 12]} />
-                    <meshStandardMaterial
-                      color="#cfd6dd"
-                      roughness={0.3}
-                      metalness={0.2}
-                    />
-                  </mesh>
-                  <mesh position={[0, -0.206, 0.047]}>
-                    <sphereGeometry args={[0.021, 12, 10]} />
-                    <meshStandardMaterial color={MATERIALS.skin} />
-                  </mesh>
-                  <mesh position={[0, -0.222, 0]} castShadow>
-                    <sphereGeometry args={[0.047, 16, 12]} />
-                    <meshStandardMaterial
-                      color={MATERIALS.skin}
-                      roughness={0.85}
-                    />
-                  </mesh>
+                  <Forearm />
                 </group>
               </group>
               <group
@@ -1619,57 +1600,15 @@ export function Avatar({
                 position={[0.173, 0.95, 0]}
                 rotation={[0, 0, ARM_REST_SPLAY]}
               >
-                <mesh castShadow>
-                  <sphereGeometry args={[0.063, 14, 12]} />
-                  <meshStandardMaterial
-                    color={MATERIALS.hoodie}
-                    roughness={0.9}
-                  />
-                </mesh>
-                <mesh position={[0, -0.09, 0]} castShadow>
-                  <capsuleGeometry args={[0.061, 0.16, 5, 14]} />
-                  <meshStandardMaterial
-                    color={MATERIALS.hoodie}
-                    roughness={0.9}
-                  />
-                </mesh>
+                <ShortSleeve />
                 <group
                   ref={rightElbowRef}
                   position={[0, -0.185, 0]}
                   rotation={[0, 0, -ARM_REST_TUCK]}
                 >
-                  <mesh>
-                    <sphereGeometry args={[0.048, 10, 10]} />
-                    <meshStandardMaterial
-                      color={MATERIALS.hoodie}
-                      roughness={0.9}
-                    />
-                  </mesh>
-                  <mesh position={[0, -0.075, 0]} castShadow>
-                    <capsuleGeometry args={[0.056, 0.13, 5, 14]} />
-                    <meshStandardMaterial
-                      color={MATERIALS.hoodie}
-                      roughness={0.9}
-                    />
-                  </mesh>
-                  <mesh position={[0, -0.148, 0]}>
-                    <cylinderGeometry args={[0.059, 0.059, 0.03, 16]} />
-                    <meshStandardMaterial
-                      color={MATERIALS.ribbing}
-                      roughness={0.9}
-                    />
-                  </mesh>
-                  <mesh position={[0, -0.192, 0.047]}>
-                    <sphereGeometry args={[0.021, 12, 10]} />
-                    <meshStandardMaterial color={MATERIALS.skin} />
-                  </mesh>
-                  <mesh position={[0, -0.208, 0]} castShadow>
-                    <sphereGeometry args={[0.047, 16, 12]} />
-                    <meshStandardMaterial
-                      color={MATERIALS.skin}
-                      roughness={0.85}
-                    />
-                  </mesh>
+                  <Forearm wrist={wristRef} />
+                  {/* Rig names follow the viewer. This is the avatar’s left wrist. */}
+                  <Wristwatch />
                 </group>
               </group>
 
@@ -1677,7 +1616,7 @@ export function Avatar({
               <group
                 ref={headRef}
                 position={[0, 1.315, 0]}
-                scale={[1.684, 1.78, 1.9]}
+                scale={[1.83, 1.78, 1.9]}
               >
                 <Face />
                 {/* Ears */}
@@ -1686,7 +1625,7 @@ export function Avatar({
                   <meshStandardMaterial
                     color={MATERIALS.skin}
                     emissive={MATERIALS.skin}
-                    emissiveIntensity={0.105}
+                    emissiveIntensity={0.4}
                     roughness={0.8}
                   />
                 </mesh>
@@ -1695,7 +1634,7 @@ export function Avatar({
                   <meshStandardMaterial
                     color={MATERIALS.skin}
                     emissive={MATERIALS.skin}
-                    emissiveIntensity={0.105}
+                    emissiveIntensity={0.4}
                     roughness={0.8}
                   />
                 </mesh>
@@ -1718,8 +1657,8 @@ export function Avatar({
                         args={[LENS_FRAME_SHAPE, LENS_EXTRUDE]}
                       />
                       <meshStandardMaterial
-                        color={MATERIALS.gadget}
-                        roughness={0.4}
+                        color={MATERIALS.ink}
+                        roughness={0.92}
                       />
                     </mesh>
                     <mesh
@@ -1732,8 +1671,8 @@ export function Avatar({
                     >
                       <boxGeometry args={[0.004, 0.005, TEMPLE.length]} />
                       <meshStandardMaterial
-                        color={MATERIALS.gadget}
-                        roughness={0.4}
+                        color={MATERIALS.ink}
+                        roughness={0.92}
                       />
                     </mesh>
                   </group>
@@ -1741,8 +1680,8 @@ export function Avatar({
                 <mesh position={[0, BRIDGE.y, BRIDGE.z]}>
                   <boxGeometry args={[BRIDGE.width, 0.0035, 0.003]} />
                   <meshStandardMaterial
-                    color={MATERIALS.gadget}
-                    roughness={0.4}
+                    color={MATERIALS.ink}
+                    roughness={0.92}
                   />
                 </mesh>
               </group>

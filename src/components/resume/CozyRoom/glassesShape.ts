@@ -11,7 +11,7 @@
 export const LENS_RADIUS_X = 0.059;
 export const LENS_RADIUS_Y = 0.051;
 /** Wire thickness. Thin, but not so thin it aliases away across a room. */
-export const LENS_RIM = 0.0028;
+export const LENS_RIM = 0.0045;
 
 const STEPS = 64;
 
