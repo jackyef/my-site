@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect as baseExpect, type Page } from '@playwright/test';
 
 /**
  * The 3D room only renders where WebGL is available, and CI runners vary.
@@ -21,6 +21,12 @@ const chip = (page: Page, name: string) =>
   page.getByRole('button', { name, exact: true }).last();
 
 test.describe('Resume page', () => {
+  // Measure player movement in a stationary camera. On software WebGL,
+  // consecutive polls can see the same intro frame before the camera moves.
+  test.use({ contextOptions: { reducedMotion: 'reduce' } });
+  test.slow();
+  const expect = baseExpect.configure({ timeout: 15_000 });
+
   test.beforeEach(async ({ page }) => {
     await page.goto('/resume');
   });
@@ -114,7 +120,7 @@ test.describe('Resume page', () => {
     const room = page.getByRole('group', { name: /Interactive 3D room/i });
     const player = page.getByRole('button', { name: 'Open About me' });
     const desk = room.getByRole('button', { name: 'Projects', exact: true });
-    await expect(player).toBeVisible({ timeout: 15000 });
+    await expect(player).toBeVisible();
     await expect(desk).toBeVisible();
     await room.focus();
     const start = (await player.boundingBox())!;
@@ -139,23 +145,10 @@ test.describe('Resume page', () => {
   }) => {
     test.skip((await waitForResume(page)) !== 'room', 'needs WebGL');
     const player = page.getByRole('button', { name: 'Open About me' });
-    await expect(player).toBeVisible({ timeout: 15000 });
+    await expect(player).toBeVisible();
     await page.getByRole('group', { name: /Interactive 3D room/i }).focus();
     const height = async () => (await player.boundingBox())!.y;
-    // The label is visible before the camera finishes its intro flight.
-    let standing = await height();
-    let settled = 0;
-    await expect
-      .poll(
-        async () => {
-          const next = await height();
-          settled = Math.abs(next - standing) < 0.05 ? settled + 1 : 0;
-          standing = next;
-          return settled;
-        },
-        { intervals: [150] },
-      )
-      .toBeGreaterThanOrEqual(2);
+    const standing = await height();
     await page.keyboard.down('Control');
     try {
       await expect.poll(height).toBeGreaterThan(standing + 3);
@@ -171,7 +164,7 @@ test.describe('Resume page', () => {
   test('crouch walking works in either key order', async ({ page }) => {
     test.skip((await waitForResume(page)) !== 'room', 'needs WebGL');
     const player = page.getByRole('button', { name: 'Open About me' });
-    await expect(player).toBeVisible({ timeout: 15000 });
+    await expect(player).toBeVisible();
     const position = async () => (await player.boundingBox())!;
     await page.getByRole('button', { name: 'Reset position' }).click();
     const start = await position();
