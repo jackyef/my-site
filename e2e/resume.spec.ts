@@ -58,7 +58,9 @@ test.describe('Resume page', () => {
       await chip(page, section).click();
       const dialog = page.getByRole('dialog');
       await expect(dialog).toBeVisible();
-      await expect(dialog.getByRole('heading', { name: section })).toBeVisible();
+      await expect(
+        dialog.getByRole('heading', { name: section }),
+      ).toBeVisible();
       await page.keyboard.press('Escape');
       await expect(dialog).toBeHidden();
     }
@@ -103,6 +105,99 @@ test.describe('Resume page', () => {
     const room = page.getByRole('group', { name: /Interactive 3D room/i });
     await room.focus();
     await expect(room).toBeFocused();
+  });
+
+  test('walking moves the player, keeps the room fixed and resets', async ({
+    page,
+  }) => {
+    test.skip((await waitForResume(page)) !== 'room', 'needs WebGL');
+    const room = page.getByRole('group', { name: /Interactive 3D room/i });
+    const player = page.getByRole('button', { name: 'Open About me' });
+    const desk = room.getByRole('button', { name: 'Projects', exact: true });
+    await expect(player).toBeVisible({ timeout: 15000 });
+    await expect(desk).toBeVisible();
+    await room.focus();
+    const start = (await player.boundingBox())!;
+    const fixed = (await desk.boundingBox())!;
+    await page.keyboard.down('ArrowLeft');
+    try {
+      await expect
+        .poll(async () => (await player.boundingBox())?.x)
+        .toBeLessThan(start.x - 15);
+    } finally {
+      await page.keyboard.up('ArrowLeft');
+    }
+    expect((await desk.boundingBox())!.x).toBeCloseTo(fixed.x, 0);
+    await page.getByRole('button', { name: 'Reset position' }).click();
+    await expect
+      .poll(async () => (await player.boundingBox())?.x)
+      .toBeCloseTo(start.x, 0);
+  });
+
+  test('crouching lowers the player and jumping returns to the floor', async ({
+    page,
+  }) => {
+    test.skip((await waitForResume(page)) !== 'room', 'needs WebGL');
+    const player = page.getByRole('button', { name: 'Open About me' });
+    await expect(player).toBeVisible({ timeout: 15000 });
+    await page.getByRole('group', { name: /Interactive 3D room/i }).focus();
+    const height = async () => (await player.boundingBox())!.y;
+    // The label is visible before the camera finishes its intro flight.
+    let standing = await height();
+    let settled = 0;
+    await expect
+      .poll(
+        async () => {
+          const next = await height();
+          settled = Math.abs(next - standing) < 0.05 ? settled + 1 : 0;
+          standing = next;
+          return settled;
+        },
+        { intervals: [150] },
+      )
+      .toBeGreaterThanOrEqual(2);
+    await page.keyboard.down('Control');
+    try {
+      await expect.poll(height).toBeGreaterThan(standing + 3);
+    } finally {
+      await page.keyboard.up('Control');
+    }
+    await expect.poll(height).toBeCloseTo(standing, 0);
+    await page.keyboard.press('Space');
+    await expect.poll(height, { intervals: [40] }).toBeLessThan(standing - 8);
+    await expect.poll(height).toBeCloseTo(standing, 0);
+  });
+
+  test('crouch walking works in either key order', async ({ page }) => {
+    test.skip((await waitForResume(page)) !== 'room', 'needs WebGL');
+    const player = page.getByRole('button', { name: 'Open About me' });
+    await expect(player).toBeVisible({ timeout: 15000 });
+    const position = async () => (await player.boundingBox())!;
+    await page.getByRole('button', { name: 'Reset position' }).click();
+    const start = await position();
+    await page.keyboard.down('Control');
+    try {
+      await page.keyboard.down('a');
+      await expect
+        .poll(async () => (await position()).x)
+        .toBeLessThan(start.x - 12);
+      await page.keyboard.up('a');
+      await page.keyboard.up('Control');
+      await page.keyboard.down('d');
+      await page.keyboard.down('Control');
+      await expect
+        .poll(async () => (await position()).y)
+        .toBeGreaterThan(start.y + 3);
+      const crouched = await position();
+      await expect
+        .poll(async () => (await position()).x)
+        .toBeGreaterThan(crouched.x + 12);
+      expect((await position()).y).toBeGreaterThan(start.y + 3);
+    } finally {
+      await page.keyboard.up('a');
+      await page.keyboard.up('d');
+      await page.keyboard.up('Control');
+    }
   });
 
   test('prints the resume rather than the room', async ({ page }) => {

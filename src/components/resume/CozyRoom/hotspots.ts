@@ -9,7 +9,7 @@ type CameraView = {
 
 // Desktop views frame the object together with its in-scene panel
 export const CAMERA_VIEWS: Record<ViewId, CameraView> = {
-  overview: { position: [7.0, 5.0, 8.6], target: [0.3, 0.85, 0] },
+  overview: { position: [8.2, 7.3, 10.3], target: [-0.2, 1.1, 0.2] },
   projects: { position: [1.55, 1.95, -0.1], target: [1.6, 1.5, -3.5] },
   career: { position: [2.2, 2.25, -1.0], target: [2.2, 2.12, -4.1] },
   writing: { position: [-0.3, 1.8, 0.75], target: [-3.75, 1.5, 0.75] },
@@ -24,7 +24,7 @@ export const CAMERA_VIEWS_MOBILE: Record<ViewId, CameraView> = {
   // A portrait frame is far taller than the room's silhouette, so the
   // phone overview looks down from higher up: the floor opens out, the
   // room reads as a diorama, and the empty bands top and bottom shrink.
-  overview: { position: [7.0, 7.9, 8.6], target: [0.3, 0.85, 0] },
+  overview: { position: [7.0, 7.9, 8.6], target: [-0.24, 1, 0.24] },
   projects: { position: [1.3, 1.8, -0.8], target: [1.3, 0.85, -3.55] },
   career: { position: [3.0, 2.6, 0.35], target: [2.95, 1.75, -4.1] },
   writing: { position: [-0.7, 1.6, 1.5], target: [-3.8, 0.65, 1.5] },

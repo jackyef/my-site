@@ -8,10 +8,10 @@
  * Import-free on purpose, so the shape can be previewed on its own.
  */
 
-export const LENS_RADIUS_X = 0.053;
-export const LENS_RADIUS_Y = 0.0425;
+export const LENS_RADIUS_X = 0.059;
+export const LENS_RADIUS_Y = 0.051;
 /** Wire thickness. Thin, but not so thin it aliases away across a room. */
-export const LENS_RIM = 0.0055;
+export const LENS_RIM = 0.0028;
 
 const STEPS = 64;
 
@@ -58,15 +58,15 @@ export const lensAperture = () =>
  * is angled outward and stood off along the surface normal, which clears
  * the face at the nose and lets the outer edge fall back toward the ear.
  */
-export const LENS_CENTER: [number, number, number] = [0.0744, 0.013, 0.1696];
-export const LENS_YAW = 0.4;
+export const LENS_CENTER: [number, number, number] = [0.0776, -0.009, 0.176];
+export const LENS_YAW = 0.145;
 
 /** A thin bar between the two rims, high on the lens like the real pair. */
-export const BRIDGE = { width: 0.062, y: 0.03, z: 0.1875 };
+export const BRIDGE = { width: 0.0442, y: 0.015, z: 0.186 };
 
 /** From the outer edge of each rim back to the ear. */
 export const TEMPLE = {
-  position: [0.1431, 0.01, 0.0795] as [number, number, number],
-  yaw: 0.278,
-  length: 0.145,
+  position: [0.1523, 0.009, 0.086] as [number, number, number],
+  yaw: 0.2173,
+  length: 0.1727,
 };

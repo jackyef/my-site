@@ -8,6 +8,8 @@ import type { Theme } from '@/hooks/useTheme';
  * reach them. Keep every scene color in this file.
  */
 
+export const SUN_TARGET = [1.5, 0.2, 0.5] as const;
+
 export const MATERIALS = {
   // Ash-grey SPC flooring, white walls
   floor: '#9b9ba1',
@@ -28,8 +30,13 @@ export const MATERIALS = {
   pot: '#b35d3f',
   // The avatar
   skin: '#e2ab84',
-  hair: '#26221f',
+  hair: '#241e24',
   hoodie: '#3b4a63',
+  ribbing: '#303d55',
+  iris: '#352632',
+  irisAccent: '#825747',
+  fringe: '#332a2d',
+  lips: '#944d43',
   shorts: '#565660',
   sock: '#e8e6e0',
   clockFace: '#f7f2e7',
@@ -97,7 +104,7 @@ export const SCENE_PALETTES: Record<Theme, ScenePalette> = {
     lampIntensity: 4,
     screenIntensity: 0.75,
     fairyIntensity: 0.15,
-    shaftOpacity: 0.1,
+    shaftOpacity: 0.19,
     cloudOpacity: 0.9,
     starOpacity: 0,
   },
@@ -115,7 +122,7 @@ export const SCENE_PALETTES: Record<Theme, ScenePalette> = {
     lampIntensity: 14,
     screenIntensity: 1.1,
     fairyIntensity: 1.0,
-    shaftOpacity: 0.22,
+    shaftOpacity: 0.29,
     cloudOpacity: 0.45,
     starOpacity: 0.25,
   },

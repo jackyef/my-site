@@ -1,13 +1,13 @@
 import { Vector3 } from 'three';
 
 /**
- * The wandering avatar's live world position, written by the Avatar each
+ * The player's live world position, written by the Avatar each
  * frame. The camera rig and the About panel read it so they can frame him
  * wherever he happens to be standing when you click.
  */
 export const avatarPosition = new Vector3(1.2, 0, 1.9);
 
-/** Where he stands when motion is reduced (he doesn't wander then). */
+/** Spawn point on the rug, also used by Reset position. */
 export const AVATAR_REST_SPOT = new Vector3(1.2, 0, 1.9);
 
 const scratchDir = new Vector3();

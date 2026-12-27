@@ -1,3 +1,4 @@
+import { ACESFilmicToneMapping } from 'three';
 import { useEffect, useState, type RefObject } from 'react';
 import { Canvas } from '@react-three/fiber';
 
@@ -5,12 +6,13 @@ import type { WritingItem } from '@/blog/types';
 
 import type { Theme } from '@/hooks/useTheme';
 
+import { StudioLighting } from './Surfaces';
 import { CameraRig } from './CameraRig';
 import { INTRO_CAMERA_POSITION, SectionId, ViewId } from './hotspots';
 import { PaletteProvider } from './livePalette';
 import { Room } from './Room';
 import { HtmlPortalProvider } from './SceneHtml';
-import { bindSceneCursor, setSceneCursor } from './sceneCursor';
+import { bindSceneCursor } from './sceneCursor';
 
 const BLEED_FADE = (bleed: number) =>
   `linear-gradient(to bottom, transparent 0, #000 ${bleed}px, #000 calc(100% - ${bleed}px), transparent 100%)`;
@@ -19,13 +21,13 @@ type CozyRoomSceneProps = {
   view: ViewId;
   theme: Theme | null;
   reduceMotion: boolean;
-  // Desktop: orbit controls + in-scene 3D content panels.
+  // Desktop: in-scene 3D content panels.
   // Mobile: page-scroll-friendly touch, content in a bottom sheet.
   desktop: boolean;
   writings: WritingItem[];
-  // Incremented by the "Reset view" button
+  // Incremented by the "Reset position" button
   resetSignal: number;
-  // Focus lives inside the scene, so arrow keys may pan
+  // Focus lives inside the scene, so arrow keys move the player
   keyboardFocus: boolean;
   onSelect: (id: SectionId) => void;
   onClose: () => void;
@@ -72,41 +74,13 @@ export function CozyRoomScene({
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    setSceneCursor('locked', view !== 'overview');
-  }, [view]);
-
-  // The drag can end anywhere — outside the canvas, or on a window that
-  // lost focus mid-gesture
-  useEffect(() => {
-    const release = () => setSceneCursor('drag', false);
-    window.addEventListener('pointerup', release);
-    window.addEventListener('pointercancel', release);
-    window.addEventListener('blur', release);
-    return () => {
-      window.removeEventListener('pointerup', release);
-      window.removeEventListener('pointercancel', release);
-      window.removeEventListener('blur', release);
-    };
-  }, []);
-
-  // r3f drops the canvas out of hit testing once it is fed from an
-  // eventSource, so the cursor and the press that starts a drag belong on
-  // that element rather than on the canvas
-  useEffect(() => {
-    const element = eventSource.current;
-    if (!element) return;
-    const grab = () => setSceneCursor('drag', true);
-    bindSceneCursor(element);
-    element.addEventListener('pointerdown', grab);
-    return () => {
-      element.removeEventListener('pointerdown', grab);
-      bindSceneCursor(null);
-    };
+    bindSceneCursor(eventSource.current);
+    return () => bindSceneCursor(null);
   }, [eventSource]);
 
   return (
     <Canvas
-      shadows
+      shadows="percentage"
       frameloop={active ? 'always' : 'never'}
       dpr={[1, 1.75]}
       camera={{
@@ -138,6 +112,7 @@ export function CozyRoomScene({
       }}
       onCreated={(state) => {
         const { gl } = state;
+        gl.toneMapping = ACESFilmicToneMapping;
         // Events arrive from the slot, which no longer shares an origin with
         // the canvas — so measure the pointer against the canvas itself
         state.setEvents({
@@ -165,15 +140,17 @@ export function CozyRoomScene({
     >
       <HtmlPortalProvider value={htmlPortal}>
         <PaletteProvider theme={theme} reduceMotion={reduceMotion}>
+          <StudioLighting />
           <CameraRig
             view={view}
             reduceMotion={reduceMotion}
             desktop={desktop}
-            resetSignal={resetSignal}
-            keyboardFocus={keyboardFocus}
             bleed={bleed}
           />
           <Room
+            resetSignal={resetSignal}
+            keyboardFocus={keyboardFocus}
+            active={active}
             reduceMotion={reduceMotion}
             view={view}
             hovered={hovered}

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { XIcon } from 'lucide-react';
 import { motion } from 'motion/react';
@@ -17,6 +17,9 @@ import { ResumeSectionContent, SECTION_TITLES } from '../sections';
 import { CHESS_POSITION_FEN } from '../data';
 import { ScrollArea } from '../ScrollArea';
 
+import { usePlayer } from './usePlayer';
+import { RoomEffects } from './RoomEffects';
+import { Furniture, PaperReveal, useWorkshop } from './Workshop';
 import { aboutPanelAnchor } from './avatarState';
 import {
   HOTSPOTS,
@@ -26,44 +29,38 @@ import {
   SectionId,
   ViewId,
 } from './hotspots';
+import { SUN_TARGET } from './palette';
 import { useLivePalette } from './livePalette';
 import { SceneHtml } from './SceneHtml';
 import {
   Avatar,
-  Bookshelf,
   ChessTable,
-  Chair,
   Corkboard,
   CornerShelf,
-  Desk,
   DeskFan,
   DeskLamp,
   DustMotes,
   Envelopes,
-  FloorBooks,
-  FloorCushion,
   GameController,
   HotspotGroup,
   IntroPop,
   Keyboard,
-  LightShaft,
   MicArm,
   Monitor,
   MouseAndPad,
   Mug,
   Notebook,
-  PcTower,
   PictureFrames,
-  Plant,
   Poster,
-  RoomShell,
-  Rug,
   Speakers,
   StringLights,
   WallClock,
   WallWindow,
 } from './objects';
 type RoomProps = {
+  resetSignal: number;
+  keyboardFocus: boolean;
+  active: boolean;
   reduceMotion: boolean;
   view: ViewId;
   hovered: SectionId | null;
@@ -84,6 +81,19 @@ const clamp = (value: number, min: number, max: number) =>
 
 const projected = new Vector3();
 
+// Drei mounts the HTML portal asynchronously. Focus the actual button
+// when it attaches, even if the model was still loading on activation.
+function focusPanel(button: HTMLButtonElement | null) {
+  if (!button) return;
+  const opener = document.activeElement;
+  button.focus({ preventScroll: true });
+  return () => {
+    if (opener instanceof HTMLElement && opener.isConnected) {
+      opener.focus({ preventScroll: true });
+    }
+  };
+}
+
 function ScenePanel({
   section,
   writings,
@@ -98,20 +108,9 @@ function ScenePanel({
   const placement = PANEL_PLACEMENTS[section];
   const camera = useThree((state) => state.camera);
   const headingId = `scene-panel-${section}`;
-  const closeRef = useRef<HTMLButtonElement>(null);
   const anchorRef = useRef<Group>(null);
   const cardRef = useRef<HTMLDivElement>(null);
 
-  // Send focus into the panel when it opens, and hand it back to the
-  // element that opened it once it closes
-  useEffect(() => {
-    const opener = document.activeElement as HTMLElement | null;
-    const focusTimer = window.setTimeout(() => closeRef.current?.focus(), 60);
-    return () => {
-      window.clearTimeout(focusTimer);
-      if (opener && document.contains(opener)) opener.focus();
-    };
-  }, []);
   // He stops wherever he was, so About's panel is placed relative to him
   // at the moment it opens rather than at a fixed spot in the room
   const anchor = useMemo(
@@ -185,7 +184,7 @@ function ScenePanel({
                   {SECTION_TITLES[section]}
                 </Heading>
                 <button
-                  ref={closeRef}
+                  ref={focusPanel}
                   type="button"
                   aria-label={`Close ${SECTION_TITLES[section]}`}
                   onClick={onClose}
@@ -216,7 +215,7 @@ function Lighting() {
   const sunRef = useRef<DirectionalLight>(null);
   const sunTarget = useMemo(() => {
     const target = new Object3D();
-    target.position.set(1.5, 0.2, 0.5);
+    target.position.set(...SUN_TARGET);
     return target;
   }, []);
 
@@ -225,7 +224,7 @@ function Lighting() {
     const ambient = ambientRef.current;
     if (ambient) {
       ambient.color.copy(palette.ambientColor);
-      ambient.intensity = palette.ambientIntensity;
+      ambient.intensity = palette.ambientIntensity * 0.83;
     }
     const sun = sunRef.current;
     if (sun) {
@@ -252,7 +251,8 @@ function Lighting() {
         shadow-camera-near={1}
         shadow-camera-far={40}
         shadow-bias={-0.00005}
-        shadow-normalBias={0.06}
+        shadow-normalBias={0.04}
+        shadow-radius={5}
       />
       <primitive object={sunTarget} />
     </>
@@ -260,6 +260,9 @@ function Lighting() {
 }
 
 export function Room({
+  resetSignal,
+  keyboardFocus,
+  active,
   reduceMotion,
   view,
   hovered,
@@ -271,6 +274,16 @@ export function Room({
   onClose,
   onCycleTheme,
 }: RoomProps) {
+  const meshes = useWorkshop();
+  const headRef = useRef<Group>(null);
+  const [raised, setRaised] = useState(reduceMotion || view !== 'overview');
+  const exploring = active && raised && view === 'overview';
+  const { player, walkTo, near, goal } = usePlayer({
+    enabled: exploring,
+    keyboardFocus,
+    resetSignal,
+    onSelect,
+  });
   const hotspotProps = (
     id: SectionId,
     introDelay: number,
@@ -288,106 +301,120 @@ export function Room({
   return (
     <>
       <Lighting />
-
-      <RoomShell />
-      <IntroPop delay={0.06} reduceMotion={reduceMotion}>
-        <Rug />
-      </IntroPop>
-      <IntroPop delay={0.16} reduceMotion={reduceMotion}>
-        <Desk />
-      </IntroPop>
-      <IntroPop delay={0.24} reduceMotion={reduceMotion}>
-        <Chair />
-      </IntroPop>
-      <IntroPop delay={0.2} reduceMotion={reduceMotion}>
-        <WallWindow reduceMotion={reduceMotion} />
-      </IntroPop>
-      <IntroPop delay={0.38} reduceMotion={reduceMotion}>
-        <Keyboard />
-      </IntroPop>
-      <IntroPop delay={0.4} reduceMotion={reduceMotion}>
-        <MouseAndPad />
-      </IntroPop>
-      <IntroPop delay={0.5} reduceMotion={reduceMotion}>
-        <MicArm />
-      </IntroPop>
-      <IntroPop delay={0.44} reduceMotion={reduceMotion}>
-        <Speakers />
-      </IntroPop>
-      <IntroPop delay={0.46} reduceMotion={reduceMotion}>
-        <DeskFan />
-      </IntroPop>
-      <IntroPop delay={0.52} reduceMotion={reduceMotion}>
-        <GameController />
-      </IntroPop>
-      <IntroPop delay={0.34} reduceMotion={reduceMotion}>
-        <PcTower />
-      </IntroPop>
-      <IntroPop delay={0.4} reduceMotion={reduceMotion}>
-        <CornerShelf />
-      </IntroPop>
-      <IntroPop delay={0.44} reduceMotion={reduceMotion}>
-        <Notebook />
-      </IntroPop>
-      <IntroPop delay={0.42} reduceMotion={reduceMotion}>
-        <Mug reduceMotion={reduceMotion} />
-      </IntroPop>
-      <IntroPop delay={0.46} reduceMotion={reduceMotion}>
-        <DeskLamp onCycleTheme={onCycleTheme} />
-      </IntroPop>
-      <IntroPop delay={0.42} reduceMotion={reduceMotion}>
-        <Plant />
-      </IntroPop>
-      <IntroPop delay={0.28} reduceMotion={reduceMotion}>
-        <Poster />
-      </IntroPop>
-      <IntroPop delay={0.32} reduceMotion={reduceMotion}>
-        <PictureFrames />
-      </IntroPop>
-      <IntroPop delay={0.36} reduceMotion={reduceMotion}>
-        <WallClock />
-      </IntroPop>
-      <IntroPop delay={0.48} reduceMotion={reduceMotion}>
-        <StringLights />
-      </IntroPop>
-      <IntroPop delay={0.46} reduceMotion={reduceMotion}>
-        <FloorBooks />
-      </IntroPop>
-      <IntroPop delay={0.5} reduceMotion={reduceMotion}>
-        <FloorCushion />
-      </IntroPop>
-      <IntroPop delay={0.56} reduceMotion={reduceMotion}>
-        <ChessTable fen={CHESS_POSITION_FEN} />
-      </IntroPop>
-
-      <HotspotGroup {...hotspotProps('projects', 0.34, [1.3, 1.55, -3.55])}>
-        <Monitor reduceMotion={reduceMotion} />
-      </HotspotGroup>
-      <HotspotGroup {...hotspotProps('career', 0.38, [2.95, 2.2, -4.14])}>
-        <Corkboard hovered={hovered === 'career'} reduceMotion={reduceMotion} />
-      </HotspotGroup>
-      <HotspotGroup {...hotspotProps('writing', 0.3, [-3.8, 1.15, 1.5])}>
-        <Bookshelf
-          hovered={hovered === 'writing'}
-          reduceMotion={reduceMotion}
-        />
-      </HotspotGroup>
-      {/* He wanders on his own, so he carries his own hover/click
-          handling and label rather than sitting in a static hotspot */}
-      <Avatar
-        hovered={hovered === 'about'}
-        active={view === 'about'}
-        showLabel={view === 'overview'}
+      <RoomEffects
+        headRef={view === 'overview' || view === 'about' ? headRef : null}
+        desktop={panel3d}
+        raised={raised}
         reduceMotion={reduceMotion}
-        onHover={onHover}
-        onSelect={onSelect}
       />
-      <HotspotGroup {...hotspotProps('contact', 0.48, [-0.38, 1.15, -2.32])}>
-        <Envelopes />
-      </HotspotGroup>
 
-      <LightShaft />
-      <DustMotes reduceMotion={reduceMotion} />
+      <PaperReveal
+        onRaised={() => setRaised(true)}
+        instant={reduceMotion || view !== 'overview'}
+      >
+        <Furniture meshes={meshes} />
+        {exploring && (
+          <mesh
+            rotation={[-Math.PI / 2, 0, 0]}
+            position={[0, 0.05, 0]}
+            onClick={(event) => {
+              if (event.delta > 6) return;
+              event.stopPropagation();
+              walkTo(event.point);
+            }}
+          >
+            <planeGeometry args={[8.4, 8.4]} />
+            <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+          </mesh>
+        )}
+        {goal && exploring && (
+          <mesh
+            position={[goal.x, 0.058, goal.z]}
+            rotation={[-Math.PI / 2, 0, 0]}
+          >
+            <ringGeometry args={[0.14, 0.19, 32]} />
+            <meshBasicMaterial color="#fff1cf" toneMapped={false} />
+          </mesh>
+        )}
+        <IntroPop delay={0.2} reduceMotion={reduceMotion}>
+          <WallWindow reduceMotion={reduceMotion} />
+        </IntroPop>
+        <IntroPop delay={0.38} reduceMotion={reduceMotion}>
+          <Keyboard />
+        </IntroPop>
+        <IntroPop delay={0.4} reduceMotion={reduceMotion}>
+          <MouseAndPad />
+        </IntroPop>
+        <IntroPop delay={0.5} reduceMotion={reduceMotion}>
+          <MicArm />
+        </IntroPop>
+        <IntroPop delay={0.44} reduceMotion={reduceMotion}>
+          <Speakers />
+        </IntroPop>
+        <IntroPop delay={0.46} reduceMotion={reduceMotion}>
+          <DeskFan />
+        </IntroPop>
+        <IntroPop delay={0.52} reduceMotion={reduceMotion}>
+          <GameController />
+        </IntroPop>
+        <IntroPop delay={0.4} reduceMotion={reduceMotion}>
+          <CornerShelf />
+        </IntroPop>
+        <IntroPop delay={0.44} reduceMotion={reduceMotion}>
+          <Notebook />
+        </IntroPop>
+        <IntroPop delay={0.42} reduceMotion={reduceMotion}>
+          <Mug reduceMotion={reduceMotion} />
+        </IntroPop>
+        <IntroPop delay={0.46} reduceMotion={reduceMotion}>
+          <DeskLamp onCycleTheme={onCycleTheme} />
+        </IntroPop>
+        <IntroPop delay={0.28} reduceMotion={reduceMotion}>
+          <Poster />
+        </IntroPop>
+        <IntroPop delay={0.32} reduceMotion={reduceMotion}>
+          <PictureFrames />
+        </IntroPop>
+        <IntroPop delay={0.36} reduceMotion={reduceMotion}>
+          <WallClock />
+        </IntroPop>
+        <IntroPop delay={0.48} reduceMotion={reduceMotion}>
+          <StringLights />
+        </IntroPop>
+        <IntroPop delay={0.56} reduceMotion={reduceMotion}>
+          <ChessTable fen={CHESS_POSITION_FEN} />
+        </IntroPop>
+
+        <HotspotGroup {...hotspotProps('projects', 0.34, [1.3, 1.55, -3.55])}>
+          <Monitor reduceMotion={reduceMotion} />
+        </HotspotGroup>
+        <HotspotGroup {...hotspotProps('career', 0.38, [2.95, 2.2, -4.14])}>
+          <Corkboard
+            hovered={hovered === 'career'}
+            reduceMotion={reduceMotion}
+          />
+        </HotspotGroup>
+        <HotspotGroup {...hotspotProps('writing', 0.3, [-3.8, 1.15, 1.5])}>
+          <Furniture meshes={meshes} library />
+        </HotspotGroup>
+        <group visible={view === 'overview' || view === 'about'}>
+          <Avatar
+            headRef={headRef}
+            player={player}
+            hovered={hovered === 'about'}
+            active={view === 'about'}
+            showLabel={raised && !near && view === 'overview'}
+            reduceMotion={reduceMotion}
+            onHover={onHover}
+            onSelect={onSelect}
+          />
+        </group>
+        <HotspotGroup {...hotspotProps('contact', 0.48, [-0.38, 1.15, -2.32])}>
+          <Envelopes />
+        </HotspotGroup>
+
+        <DustMotes reduceMotion={reduceMotion} />
+      </PaperReveal>
 
       {panel3d && view !== 'overview' && (
         <ScenePanel
@@ -399,11 +426,16 @@ export function Room({
         />
       )}
 
-      {view === 'overview' &&
+      {raised &&
+        view === 'overview' &&
         HOTSPOTS.filter((hotspot) => hotspot.id !== 'about').map(
           (hotspot, i) => (
             <group key={hotspot.id} position={hotspot.labelPosition}>
-              <SceneHtml center distanceFactor={10} zIndexRange={[40, 0]}>
+              <SceneHtml
+                center
+                distanceFactor={panel3d ? 13 : 14}
+                zIndexRange={[40, 0]}
+              >
                 <motion.button
                   type="button"
                   initial={reduceMotion ? { opacity: 1 } : { opacity: 0, y: 6 }}
@@ -412,7 +444,7 @@ export function Room({
                     y: 0,
                     // Delay only the entrance — hover/tap stay instant
                     transition: {
-                      delay: reduceMotion ? 0 : 0.75 + i * 0.07,
+                      delay: reduceMotion ? 0 : i * 0.07,
                       duration: 0.25,
                       ease: 'easeOut',
                     },
@@ -442,6 +474,11 @@ export function Room({
                     onSelect(hotspot.id);
                   }}
                 >
+                  {near === hotspot.id && panel3d && (
+                    <kbd className="mr-1 rounded-sm bg-(--color-accent) px-1 text-white">
+                      E
+                    </kbd>
+                  )}
                   {hotspot.label}
                 </motion.button>
               </SceneHtml>

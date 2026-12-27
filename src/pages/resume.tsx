@@ -211,28 +211,27 @@ export default function Resume({ featuredWritings }: Props) {
             />
             {/* Keep the scene the star on small screens — one short line */}
             <Text variant="body-sm" className="print-hide md:hidden">
-              This room is my resume — tap things to explore, two fingers to
-              look around.
+              Tap the floor to walk. Tap a label to explore my resume.
             </Text>
             <Text
               variant="body-sm"
               className="print-hide hidden max-w-xl md:block"
             >
-              Welcome to my corner of the internet; drag, scroll, WASD, and
-              click around to explore!
+              Walk with WASD or click the floor. Hold Shift to sprint, Ctrl to
+              crouch. Press Space to jump or E to explore nearby.
             </Text>
           </div>
 
           {/* Full-bleed so the room gets all the space it deserves, and
               stacked above the copy either side of it so a room that has been
-              zoomed or panned spills over the page instead of being cropped.
+              framed a section stays visible throughout the camera transition.
               Focusable so keyboard users can step into the room and move
               with the arrow keys. */}
           <div
             ref={sceneRef}
             tabIndex={webglOk ? 0 : -1}
             role="group"
-            aria-label="Interactive 3D room. Use W A S D or the arrow keys to move the camera."
+            aria-label="Interactive 3D room. Use W A S D or the arrow keys to walk. Hold Shift to sprint or Control to crouch. Press Space to jump and E to open a nearby section."
             onFocus={() => setSceneFocused(true)}
             onBlur={() => setSceneFocused(false)}
             className="print-hide relative z-10 mt-2 h-[76vh] min-h-[min(500px,88vh)] w-full rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus-ring) md:mt-4 md:h-[80vh]"
@@ -240,18 +239,14 @@ export default function Resume({ featuredWritings }: Props) {
             {/* The room's hit area. It stops at the slot even though the canvas
                 does not, which is what keeps the copy underneath the overhang
                 selectable. Declared before the canvas so its ref is attached by
-                the time the scene wires itself up; the canvas is inert, so
-                painting over it costs nothing.
-                touch-action is forced because OrbitControls otherwise writes
-                `none` here on connect, which would eat one-finger scrolling. */}
+                the time the scene wires itself up; the canvas is inert. */}
             {webglOk && (
               <div
                 ref={sceneHitRef}
-                onPointerDown={() => sceneRef.current?.focus()}
-                className={cn(
-                  'absolute inset-0',
-                  isDesktop ? '[touch-action:none]!' : '[touch-action:pan-y]!',
-                )}
+                onPointerDown={() =>
+                  sceneRef.current?.focus({ preventScroll: true })
+                }
+                className="absolute inset-0 touch-pan-y"
               />
             )}
             {/* Where the scene's HTML overlays mount. It tracks the canvas box
@@ -294,7 +289,7 @@ export default function Resume({ featuredWritings }: Props) {
                 className="absolute top-3 right-3 z-20 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-(--color-border-hi) bg-(--color-bg-panel) px-3 py-[7px] pointer-coarse:py-[15px] text-[12px] leading-none font-medium text-(--color-ink-2) shadow-(--shadow-md) transition-[color,border-color,transform] duration-150 hover:-translate-y-px hover:border-(--color-accent) hover:text-(--color-accent-text) active:scale-[0.96]"
               >
                 <RotateCcwIcon size={13} aria-hidden="true" />
-                Reset view
+                Reset position
               </button>
             )}
             {!isDesktop && (

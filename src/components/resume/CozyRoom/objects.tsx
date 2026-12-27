@@ -2,10 +2,8 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { ThreeElements } from '@react-three/fiber';
 import {
-  AdditiveBlending,
   BufferAttribute,
   BufferGeometry,
-  CatmullRomCurve3,
   Color,
   Group,
   Mesh,
@@ -19,7 +17,9 @@ import {
   Vector3,
 } from 'three';
 
-import { AVATAR_REST_SPOT, avatarPosition } from './avatarState';
+import { Expression, Face, Fringe, Hoodie } from './AvatarDetails';
+import { STRIDE, WalkingLeg } from './WalkingLeg';
+import type { usePlayer } from './usePlayer';
 import {
   BRIDGE,
   LENS_CENTER,
@@ -147,15 +147,15 @@ export function HotspotGroup({
         onPointerOver={(event) => {
           event.stopPropagation();
           onHover(id);
-          setSceneCursor('hover', true);
+          setSceneCursor(true);
         }}
         onPointerOut={() => {
           onHover(null);
-          setSceneCursor('hover', false);
+          setSceneCursor(false);
         }}
         onClick={(event) => {
           event.stopPropagation();
-          setSceneCursor('hover', false);
+          setSceneCursor(false);
           onSelect(id);
         }}
         {...groupProps}
@@ -164,249 +164,6 @@ export function HotspotGroup({
           {children}
         </group>
       </group>
-    </group>
-  );
-}
-
-/**
- * Floor + the two visible walls, with an opening for the window.
- */
-export function RoomShell() {
-  return (
-    <group>
-      {/* Floor */}
-      <mesh position={[0, -0.075, 0]} receiveShadow>
-        <boxGeometry args={[8.4, 0.15, 8.4]} />
-        <meshStandardMaterial color={MATERIALS.floor} roughness={0.9} />
-      </mesh>
-
-      {/* Back wall */}
-      <mesh position={[0, 1.7, -4.26]} castShadow receiveShadow>
-        <boxGeometry args={[8.64, 3.4, 0.12]} />
-        <meshStandardMaterial color={MATERIALS.wall} roughness={0.95} />
-      </mesh>
-
-      {/* Left wall, in segments around the window opening — these cast
-          shadow so sunlight genuinely pools in through the window */}
-      <mesh position={[-4.26, 1.7, -3.26]} castShadow receiveShadow>
-        <boxGeometry args={[0.12, 3.4, 2.12]} />
-        <meshStandardMaterial color={MATERIALS.wall} roughness={0.95} />
-      </mesh>
-      <mesh position={[-4.26, 1.7, 1.66]} castShadow receiveShadow>
-        <boxGeometry args={[0.12, 3.4, 5.32]} />
-        <meshStandardMaterial color={MATERIALS.wall} roughness={0.95} />
-      </mesh>
-      <mesh position={[-4.26, 3.15, -1.6]} castShadow receiveShadow>
-        <boxGeometry args={[0.12, 0.5, 1.2]} />
-        <meshStandardMaterial color={MATERIALS.wall} roughness={0.95} />
-      </mesh>
-      <mesh position={[-4.26, 0.75, -1.6]} castShadow receiveShadow>
-        <boxGeometry args={[0.12, 1.5, 1.2]} />
-        <meshStandardMaterial color={MATERIALS.wall} roughness={0.95} />
-      </mesh>
-
-      {/* Plank grooves across the floor */}
-      {[-3.15, -2.1, -1.05, 0, 1.05, 2.1, 3.15].map((z) => (
-        <mesh key={z} position={[0, 0.002, z]}>
-          <boxGeometry args={[8.4, 0.008, 0.022]} />
-          <meshStandardMaterial color={MATERIALS.floorGroove} roughness={1} />
-        </mesh>
-      ))}
-
-      {/* Baseboards */}
-      <mesh position={[0, 0.09, -4.19]}>
-        <boxGeometry args={[8.64, 0.18, 0.04]} />
-        <meshStandardMaterial color={MATERIALS.wallTrim} roughness={0.9} />
-      </mesh>
-      <mesh position={[-4.19, 0.09, 0]}>
-        <boxGeometry args={[0.04, 0.18, 8.64]} />
-        <meshStandardMaterial color={MATERIALS.wallTrim} roughness={0.9} />
-      </mesh>
-    </group>
-  );
-}
-
-const SHAFT_INDICES = new Uint16Array([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7]);
-// Window opening corners (world space), on the inner wall face
-const SHAFT_SOURCES: Array<[number, number, number]> = [
-  [-4.14, 2.9, -2.2],
-  [-4.14, 2.9, -1.0],
-  [-4.14, 1.5, -2.2],
-  [-4.14, 1.5, -1.0],
-];
-const SUN_AIM = new Vector3(1.5, 0.2, 0.5);
-
-/**
- * A soft volumetric shaft of light falling from the window to the floor,
- * rebuilt each frame from the live sun position so it always matches the
- * real shadows.
- */
-export function LightShaft() {
-  const live = useLivePalette();
-  const positionRef = useRef<BufferAttribute>(null);
-  const materialRef = useRef<MeshBasicMaterial>(null);
-  const positions = useMemo(() => new Float32Array(8 * 3), []);
-  const direction = useMemo(() => new Vector3(), []);
-
-  useFrame(() => {
-    const palette = live.current;
-    direction.copy(SUN_AIM).sub(palette.sunPosition).normalize();
-
-    const write = (index: number, x: number, y: number, z: number) => {
-      positions[index * 3] = x;
-      positions[index * 3 + 1] = y;
-      positions[index * 3 + 2] = z;
-    };
-    // Stop the beam at the floor, but never past the room's edge
-    const travelFor = (x: number, y: number) => {
-      const toFloor = (y - 0.03) / -direction.y;
-      const toEdge =
-        direction.x > 0 ? (4.15 - x) / direction.x : Number.POSITIVE_INFINITY;
-      return Math.min(toFloor, toEdge);
-    };
-    // Top edge + its floor projection, then bottom edge + projection
-    [0, 1].forEach((i) => {
-      const [x, y, z] = SHAFT_SOURCES[i];
-      const travel = travelFor(x, y);
-      write(i, x, y, z);
-      write(
-        3 - i,
-        x + direction.x * travel,
-        y + direction.y * travel,
-        z + direction.z * travel,
-      );
-    });
-    [2, 3].forEach((i) => {
-      const [x, y, z] = SHAFT_SOURCES[i];
-      const travel = travelFor(x, y);
-      write(i + 2, x, y, z);
-      write(
-        7 - (i - 2),
-        x + direction.x * travel,
-        y + direction.y * travel,
-        z + direction.z * travel,
-      );
-    });
-
-    if (positionRef.current) positionRef.current.needsUpdate = true;
-    const material = materialRef.current;
-    if (material) {
-      material.opacity = palette.shaftOpacity;
-      material.color.copy(palette.sunColor);
-    }
-  });
-
-  return (
-    <mesh frustumCulled={false}>
-      <bufferGeometry>
-        <bufferAttribute
-          ref={positionRef}
-          attach="attributes-position"
-          args={[positions, 3]}
-        />
-        <bufferAttribute attach="index" args={[SHAFT_INDICES, 1]} />
-      </bufferGeometry>
-      <meshBasicMaterial
-        ref={materialRef}
-        transparent
-        opacity={0.1}
-        depthWrite={false}
-        blending={AdditiveBlending}
-        side={2}
-      />
-    </mesh>
-  );
-}
-
-export function Rug() {
-  return (
-    <group position={[0.7, 0, 0.9]}>
-      <mesh position={[0, 0.012, 0]} receiveShadow>
-        <cylinderGeometry args={[2.2, 2.2, 0.024, 48]} />
-        <meshStandardMaterial color={MATERIALS.rug} roughness={1} />
-      </mesh>
-      <mesh position={[0, 0.026, 0]} receiveShadow>
-        <cylinderGeometry args={[1.5, 1.5, 0.01, 48]} />
-        <meshStandardMaterial color={MATERIALS.rugInner} roughness={1} />
-      </mesh>
-    </group>
-  );
-}
-
-export function Desk() {
-  return (
-    <group>
-      {/* Main top along the back wall */}
-      <mesh position={[0.775, 1.03, -3.5]} castShadow receiveShadow>
-        <boxGeometry args={[3.35, 0.06, 1.0]} />
-        <meshStandardMaterial color={MATERIALS.deskTop} roughness={0.7} />
-      </mesh>
-      {/* L-return on the left */}
-      <mesh position={[-0.4, 1.03, -2.4]} castShadow receiveShadow>
-        <boxGeometry args={[1.0, 0.06, 1.2]} />
-        <meshStandardMaterial color={MATERIALS.deskTop} roughness={0.7} />
-      </mesh>
-      {/* White standing-desk T-legs */}
-      {[
-        [-0.7, -3.5],
-        [2.25, -3.5],
-      ].map(([x, z]) => (
-        <group key={`${x}:${z}`} position={[x, 0, z]}>
-          <mesh position={[0, 0.51, 0]} castShadow>
-            <boxGeometry args={[0.09, 0.98, 0.12]} />
-            <meshStandardMaterial color={MATERIALS.deskLeg} roughness={0.6} />
-          </mesh>
-          <mesh position={[0, 0.025, 0]} castShadow>
-            <boxGeometry args={[0.14, 0.05, 0.78]} />
-            <meshStandardMaterial color={MATERIALS.deskLeg} roughness={0.6} />
-          </mesh>
-        </group>
-      ))}
-      {/* Return leg */}
-      <group position={[-0.4, 0, -1.95]}>
-        <mesh position={[0, 0.51, 0]} castShadow>
-          <boxGeometry args={[0.12, 0.98, 0.09]} />
-          <meshStandardMaterial color={MATERIALS.deskLeg} roughness={0.6} />
-        </mesh>
-        <mesh position={[0, 0.025, 0]} castShadow>
-          <boxGeometry args={[0.78, 0.05, 0.14]} />
-          <meshStandardMaterial color={MATERIALS.deskLeg} roughness={0.6} />
-        </mesh>
-      </group>
-    </group>
-  );
-}
-
-export function Chair() {
-  return (
-    <group position={[1.35, 0, -2.35]} rotation={[0, -0.45, 0]}>
-      {/* Base + column */}
-      <mesh position={[0, 0.03, 0]} castShadow>
-        <cylinderGeometry args={[0.32, 0.36, 0.05, 10]} />
-        <meshStandardMaterial color={MATERIALS.gadget} roughness={0.6} />
-      </mesh>
-      <mesh position={[0, 0.28, 0]} castShadow>
-        <cylinderGeometry args={[0.035, 0.035, 0.5, 10]} />
-        <meshStandardMaterial color={MATERIALS.gadgetLight} roughness={0.5} />
-      </mesh>
-      {/* Seat + back */}
-      <mesh position={[0, 0.58, 0]} castShadow>
-        <boxGeometry args={[0.56, 0.09, 0.52]} />
-        <meshStandardMaterial color={MATERIALS.fabric} roughness={0.95} />
-      </mesh>
-      <mesh position={[0, 1.0, 0.26]} rotation={[0.08, 0, 0]} castShadow>
-        <boxGeometry args={[0.54, 0.72, 0.07]} />
-        <meshStandardMaterial color={MATERIALS.fabric} roughness={0.95} />
-      </mesh>
-      {/* Armrests */}
-      <mesh position={[-0.3, 0.76, 0.02]} castShadow>
-        <boxGeometry args={[0.05, 0.05, 0.3]} />
-        <meshStandardMaterial color={MATERIALS.gadget} roughness={0.6} />
-      </mesh>
-      <mesh position={[0.3, 0.76, 0.02]} castShadow>
-        <boxGeometry args={[0.05, 0.05, 0.3]} />
-        <meshStandardMaterial color={MATERIALS.gadget} roughness={0.6} />
-      </mesh>
     </group>
   );
 }
@@ -696,7 +453,12 @@ export function Mug({ reduceMotion }: { reduceMotion: boolean }) {
     <group position={[-0.62, 1.06, -2.7]}>
       <mesh position={[0, 0.1, 0]} castShadow>
         <cylinderGeometry args={[0.055, 0.05, 0.2, 20]} />
-        <meshStandardMaterial color={MATERIALS.mug} roughness={0.5} />
+        <meshPhysicalMaterial
+          color={MATERIALS.mug}
+          roughness={0.3}
+          clearcoat={0.85}
+          clearcoatRoughness={0.14}
+        />
       </mesh>
       {/* Lid */}
       <mesh position={[0, 0.21, 0]} castShadow>
@@ -736,11 +498,11 @@ export function DeskLamp({ onCycleTheme }: { onCycleTheme: () => void }) {
       onPointerOver={(event) => {
         event.stopPropagation();
         setHovered(true);
-        setSceneCursor('hover', true);
+        setSceneCursor(true);
       }}
       onPointerOut={() => {
         setHovered(false);
-        setSceneCursor('hover', false);
+        setSceneCursor(false);
       }}
       onClick={(event) => {
         event.stopPropagation();
@@ -768,11 +530,19 @@ export function DeskLamp({ onCycleTheme }: { onCycleTheme: () => void }) {
       </mesh>
       <mesh position={[0, 0.02, 0]} castShadow>
         <cylinderGeometry args={[0.11, 0.13, 0.04, 20]} />
-        <meshStandardMaterial color={MATERIALS.metal} roughness={0.5} />
+        <meshStandardMaterial
+          color={MATERIALS.metal}
+          metalness={0.78}
+          roughness={0.32}
+        />
       </mesh>
       <mesh position={[-0.06, 0.24, 0]} rotation={[0, 0, 0.5]} castShadow>
         <cylinderGeometry args={[0.015, 0.015, 0.45, 10]} />
-        <meshStandardMaterial color={MATERIALS.metal} roughness={0.5} />
+        <meshStandardMaterial
+          color={MATERIALS.metal}
+          metalness={0.78}
+          roughness={0.32}
+        />
       </mesh>
       <mesh position={[-0.2, 0.44, 0]} rotation={[0, 0, 2.2]} castShadow>
         <coneGeometry args={[0.09, 0.14, 20, 1, true]} />
@@ -1042,27 +812,27 @@ export function WallWindow({ reduceMotion }: { reduceMotion: boolean }) {
       ))}
 
       {/* Frame + cross bars — powder-coated gray */}
-      <mesh position={[0, 0.72, 0.02]}>
+      <mesh castShadow position={[0, 0.72, 0.02]}>
         <boxGeometry args={[1.34, 0.08, 0.1]} />
         <meshStandardMaterial color={MATERIALS.windowFrame} roughness={0.6} />
       </mesh>
-      <mesh position={[0, -0.72, 0.02]}>
+      <mesh castShadow position={[0, -0.72, 0.02]}>
         <boxGeometry args={[1.34, 0.08, 0.1]} />
         <meshStandardMaterial color={MATERIALS.windowFrame} roughness={0.6} />
       </mesh>
-      <mesh position={[-0.63, 0, 0.02]}>
+      <mesh castShadow position={[-0.63, 0, 0.02]}>
         <boxGeometry args={[0.08, 1.52, 0.1]} />
         <meshStandardMaterial color={MATERIALS.windowFrame} roughness={0.6} />
       </mesh>
-      <mesh position={[0.63, 0, 0.02]}>
+      <mesh castShadow position={[0.63, 0, 0.02]}>
         <boxGeometry args={[0.08, 1.52, 0.1]} />
         <meshStandardMaterial color={MATERIALS.windowFrame} roughness={0.6} />
       </mesh>
-      <mesh position={[0, 0, 0.02]}>
+      <mesh castShadow position={[0, 0, 0.02]}>
         <boxGeometry args={[0.05, 1.44, 0.06]} />
         <meshStandardMaterial color={MATERIALS.windowFrame} roughness={0.6} />
       </mesh>
-      <mesh position={[0, 0, 0.02]}>
+      <mesh castShadow position={[0, 0, 0.02]}>
         <boxGeometry args={[1.28, 0.05, 0.06]} />
         <meshStandardMaterial color={MATERIALS.windowFrame} roughness={0.6} />
       </mesh>
@@ -1265,29 +1035,6 @@ export function GameController() {
       <mesh position={[0.07, 0.02, 0.04]} castShadow>
         <sphereGeometry args={[0.035, 10, 10]} />
         <meshStandardMaterial color={MATERIALS.gadget} roughness={0.6} />
-      </mesh>
-    </group>
-  );
-}
-
-/**
- * The PC tower on its caster stand, tucked under the desk.
- */
-export function PcTower() {
-  return (
-    <group position={[2.05, 0, -3.15]}>
-      <mesh position={[0, 0.045, 0]} castShadow>
-        <boxGeometry args={[0.5, 0.05, 0.5]} />
-        <meshStandardMaterial color={MATERIALS.gadgetLight} roughness={0.6} />
-      </mesh>
-      <mesh position={[0, 0.5, 0]} castShadow>
-        <boxGeometry args={[0.4, 0.82, 0.44]} />
-        <meshStandardMaterial color={MATERIALS.gadget} roughness={0.6} />
-      </mesh>
-      {/* Power LED */}
-      <mesh position={[0.12, 0.82, 0.222]}>
-        <circleGeometry args={[0.012, 8]} />
-        <meshBasicMaterial color="#7fd1c0" />
       </mesh>
     </group>
   );
@@ -1501,191 +1248,6 @@ export function StringLights() {
   );
 }
 
-const BOOKS_PER_SHELF = 9;
-
-function BookRow({
-  shelfY,
-  salt,
-  peekIndex,
-  hovered,
-}: {
-  shelfY: number;
-  salt: number;
-  peekIndex: number;
-  hovered: boolean;
-}) {
-  const peekRef = useRef<Mesh>(null);
-  const peekOffset = useRef(0);
-
-  const books = useMemo(
-    () =>
-      Array.from({ length: BOOKS_PER_SHELF }, (_, i) => ({
-        height: 0.26 + seeded(i, salt) * 0.1,
-        color: MATERIALS.books[(i + salt) % MATERIALS.books.length],
-        tilt: i === BOOKS_PER_SHELF - 2 ? 0.16 : 0,
-        gap: i > BOOKS_PER_SHELF - 3 ? 0.03 : 0,
-      })),
-    [salt],
-  );
-
-  useFrame((_, delta) => {
-    // One book slides out of the row when the shelf is hovered
-    peekOffset.current = expDamp(
-      peekOffset.current,
-      hovered ? 0.09 : 0,
-      10,
-      Math.min(delta, 0.066),
-    );
-    if (peekRef.current) peekRef.current.position.z = peekOffset.current;
-  });
-
-  return (
-    <group position={[0, shelfY, 0]}>
-      {books.map((book, i) => (
-        <mesh
-          key={i}
-          ref={i === peekIndex ? peekRef : undefined}
-          position={[-0.68 + i * 0.115 + book.gap, book.height / 2, 0]}
-          rotation={[0, 0, book.tilt]}
-          castShadow
-        >
-          <boxGeometry args={[0.085, book.height, 0.22]} />
-          <meshStandardMaterial color={book.color} roughness={0.85} />
-        </mesh>
-      ))}
-    </group>
-  );
-}
-
-export function Bookshelf({
-  hovered,
-  reduceMotion,
-}: {
-  hovered: boolean;
-  reduceMotion: boolean;
-}) {
-  const animateHover = hovered && !reduceMotion;
-
-  return (
-    <group position={[-3.8, 0, 1.5]} rotation={[0, Math.PI / 2, 0]}>
-      {/* Sides */}
-      <mesh position={[-0.85, 1.15, 0]} castShadow>
-        <boxGeometry args={[0.05, 2.3, 0.32]} />
-        <meshStandardMaterial color={MATERIALS.wood} roughness={0.7} />
-      </mesh>
-      <mesh position={[0.85, 1.15, 0]} castShadow>
-        <boxGeometry args={[0.05, 2.3, 0.32]} />
-        <meshStandardMaterial color={MATERIALS.wood} roughness={0.7} />
-      </mesh>
-      {/* Back panel */}
-      <mesh position={[0, 1.15, -0.15]}>
-        <boxGeometry args={[1.7, 2.3, 0.02]} />
-        <meshStandardMaterial color={MATERIALS.woodDark} roughness={0.85} />
-      </mesh>
-      {/* Shelves */}
-      {[0.06, 0.72, 1.38, 2.04].map((y) => (
-        <mesh key={y} position={[0, y, 0]} castShadow>
-          <boxGeometry args={[1.7, 0.045, 0.32]} />
-          <meshStandardMaterial color={MATERIALS.wood} roughness={0.7} />
-        </mesh>
-      ))}
-
-      <BookRow shelfY={0.085} salt={1} peekIndex={3} hovered={animateHover} />
-      <BookRow shelfY={0.745} salt={3} peekIndex={6} hovered={animateHover} />
-
-      {/* A lazy horizontal stack on the top shelf */}
-      <group position={[-0.35, 1.4, 0]}>
-        {[0, 1, 2].map((i) => (
-          <mesh key={i} position={[0, 0.035 + i * 0.07, 0]} castShadow>
-            <boxGeometry args={[0.34 - i * 0.03, 0.06, 0.24]} />
-            <meshStandardMaterial
-              color={MATERIALS.books[(i + 2) % MATERIALS.books.length]}
-              roughness={0.85}
-            />
-          </mesh>
-        ))}
-      </group>
-      {/* Tiny plant on the top shelf */}
-      <group position={[0.45, 1.42, 0]}>
-        <mesh position={[0, 0.05, 0]} castShadow>
-          <cylinderGeometry args={[0.06, 0.045, 0.1, 14]} />
-          <meshStandardMaterial color={MATERIALS.pot} roughness={0.8} />
-        </mesh>
-        <mesh position={[0, 0.16, 0]}>
-          <sphereGeometry args={[0.08, 12, 12]} />
-          <meshStandardMaterial color={MATERIALS.leaf} roughness={0.9} />
-        </mesh>
-      </group>
-    </group>
-  );
-}
-
-/**
- * A stack of books that didn't fit the shelf, on the floor next to it.
- */
-export function FloorBooks() {
-  return (
-    <group position={[-3.7, 0, 3.0]} rotation={[0, 0.4, 0]}>
-      {[0, 1, 2, 3].map((i) => (
-        <mesh
-          key={i}
-          position={[0, 0.04 + i * 0.075, 0]}
-          rotation={[0, seeded(i, 11) * 0.6 - 0.3, 0]}
-          castShadow
-        >
-          <boxGeometry args={[0.36 - i * 0.02, 0.07, 0.27]} />
-          <meshStandardMaterial
-            color={MATERIALS.books[(i * 2 + 1) % MATERIALS.books.length]}
-            roughness={0.85}
-          />
-        </mesh>
-      ))}
-    </group>
-  );
-}
-
-export function Plant() {
-  return (
-    <group position={[-3.6, 0, -3.5]}>
-      <mesh position={[0, 0.17, 0]} castShadow>
-        <cylinderGeometry args={[0.22, 0.16, 0.35, 20]} />
-        <meshStandardMaterial color={MATERIALS.pot} roughness={0.8} />
-      </mesh>
-      <mesh position={[0, 0.45, 0]} castShadow>
-        <cylinderGeometry args={[0.03, 0.04, 0.35, 8]} />
-        <meshStandardMaterial color={MATERIALS.woodDark} roughness={0.9} />
-      </mesh>
-      <mesh position={[0, 0.78, 0]} castShadow>
-        <sphereGeometry args={[0.32, 14, 14]} />
-        <meshStandardMaterial color={MATERIALS.leaf} roughness={0.9} />
-      </mesh>
-      <mesh position={[0.22, 1.0, 0.08]} castShadow>
-        <sphereGeometry args={[0.22, 14, 14]} />
-        <meshStandardMaterial color={MATERIALS.leafDark} roughness={0.9} />
-      </mesh>
-      <mesh position={[-0.2, 1.02, -0.06]} castShadow>
-        <sphereGeometry args={[0.2, 14, 14]} />
-        <meshStandardMaterial color={MATERIALS.leaf} roughness={0.9} />
-      </mesh>
-    </group>
-  );
-}
-
-export function FloorCushion() {
-  return (
-    <group position={[-1.4, 0, 2.7]}>
-      <mesh position={[0, 0.09, 0]} castShadow>
-        <sphereGeometry args={[0.42, 20, 20]} />
-        <meshStandardMaterial color={MATERIALS.rugInner} roughness={1} />
-      </mesh>
-      <mesh position={[0, 0.24, 0]}>
-        <sphereGeometry args={[0.05, 10, 10]} />
-        <meshStandardMaterial color={MATERIALS.rug} roughness={1} />
-      </mesh>
-    </group>
-  );
-}
-
 const shapeFrom = (points: Array<[number, number]>) => {
   const shape = new Shape();
   points.forEach(([x, y], i) =>
@@ -1702,7 +1264,7 @@ const LENS_FRAME_SHAPE = (() => {
   return rim;
 })();
 
-const LENS_EXTRUDE = { depth: 0.012, bevelEnabled: false, curveSegments: 8 };
+const LENS_EXTRUDE = { depth: 0.003, bevelEnabled: false, curveSegments: 8 };
 
 /**
  * The avatar's hair. The shape itself lives in `hairGeometry.ts`; here it
@@ -1740,6 +1302,8 @@ function Hair() {
 }
 
 type AvatarProps = {
+  headRef: React.RefObject<Group | null>;
+  player: ReturnType<typeof usePlayer>['player'];
   hovered: boolean;
   active: boolean;
   showLabel: boolean;
@@ -1748,21 +1312,8 @@ type AvatarProps = {
   onSelect: (id: SectionId) => void;
 };
 
-// A gentle loop through the open floor, threading between the furniture
-const WALK_PATH: Array<[number, number]> = [
-  [1.5, 2.0],
-  [-0.6, 2.7],
-  [-2.5, 1.7],
-  [-2.7, -0.6],
-  [-1.5, -1.7],
-  [0.5, -1.5],
-  [2.5, -0.7],
-  [3.0, 1.1],
-];
-
-// He was chibi-small beside a standing desk; this brings him up to a
-// believable adult height for the room without changing his proportions
-const AVATAR_SCALE = 1.42;
+// Keep the taller hair silhouette inside the About camera framing.
+const AVATAR_SCALE = 1.25;
 // At rest the upper arm is held a little off the torso and the forearm
 // angles back toward vertical. Leaving the shoulder straight down instead
 // pins the arm to the body and then kicks the hand out at the elbow.
@@ -1770,19 +1321,15 @@ const ARM_REST_SPLAY = 0.18;
 const ARM_REST_TUCK = 0.09;
 const WAVE_SHOULDER = 1.62;
 const WAVE_ELBOW = 1.15;
-const WALK_SPEED = 0.62 * AVATAR_SCALE;
+
 const TAU = Math.PI * 2;
 
 const wrapAngle = (angle: number) =>
   ((((angle + Math.PI) % TAU) + TAU) % TAU) - Math.PI;
 
-/**
- * A tiny low-poly me, wandering the room in a long-sleeve shirt, shorts
- * and a watch. Stops, turns to face the camera and waves whenever you
- * hover or open the About section — and keeps facing the camera as you
- * orbit around the room.
- */
 export function Avatar({
+  headRef,
+  player,
   hovered,
   active,
   showLabel,
@@ -1793,35 +1340,18 @@ export function Avatar({
   const rootRef = useRef<Group>(null);
   const scaleRef = useRef<Group>(null);
   const bodyRef = useRef<Group>(null);
+  const spineRef = useRef<Group>(null);
   const torsoRef = useRef<Group>(null);
-  const headRef = useRef<Group>(null);
   const leftArmRef = useRef<Group>(null);
   const rightArmRef = useRef<Group>(null);
+  const leftElbowRef = useRef<Group>(null);
   const rightElbowRef = useRef<Group>(null);
-  const leftLegRef = useRef<Group>(null);
-  const rightLegRef = useRef<Group>(null);
-
-  const curve = useMemo(
-    () =>
-      new CatmullRomCurve3(
-        WALK_PATH.map(([x, z]) => new Vector3(x, 0, z)),
-        true,
-        'catmullrom',
-        0.5,
-      ),
+  const gait = useMemo(
+    () => ({ phase: 0, weight: 0, dip: 0, tuck: 0, run: 0, stride: STRIDE }),
     [],
   );
-  const curveLength = useMemo(() => curve.getLength(), [curve]);
-
-  const walkParam = useRef(0);
-  const position = useMemo(() => curve.getPointAt(0), [curve]);
-  const desired = useMemo(() => new Vector3(), []);
-  const previous = useMemo(() => new Vector3(), []);
-  const yaw = useRef(0);
+  const yaw = useRef(player.heading);
   const waveAmount = useRef(0);
-  const strideAmount = useRef(0);
-  const walkPhase = useRef(0);
-  const hoverScale = useRef(1);
 
   useFrame((state, delta) => {
     const root = rootRef.current;
@@ -1830,95 +1360,88 @@ export function Avatar({
 
     const dt = Math.min(delta, 0.066);
     const t = state.clock.getElapsedTime();
-    // Hovering or having the section open both hold him in place
-    const greeting = hovered || active;
-
-    // He simply stops where he is when greeting — the camera comes to
-    // him rather than the other way round
-    if (reduceMotion) {
-      desired.copy(AVATAR_REST_SPOT);
-    } else {
-      if (!greeting) {
-        walkParam.current =
-          (walkParam.current + (WALK_SPEED * dt) / curveLength) % 1;
-      }
-      curve.getPointAt(walkParam.current, desired);
-    }
-
-    previous.copy(position);
-    position.lerp(desired, reduceMotion ? 1 : 1 - Math.exp(-4.5 * dt));
-    const moved = position.distanceTo(previous);
-    const walking = moved / dt > 0.09;
-    // Publish for the camera rig and the About panel
-    avatarPosition.copy(position);
-
-    // Walk bounce only ever lifts, so his feet never sink into the floor
-    // Longer legs cover more ground per stride
-    walkPhase.current += (moved * 7.2) / AVATAR_SCALE;
-    strideAmount.current = expDamp(
-      strideAmount.current,
-      walking && !reduceMotion ? 1 : 0,
-      8,
+    const { position, step, heading, jump, crouch, sprinting } = player;
+    const walking = step > 0.0001;
+    const greeting = (hovered || active) && !walking && !jump && crouch < 0.1;
+    const compression = reduceMotion ? 0 : player.compression;
+    gait.run = expDamp(
+      gait.run,
+      walking && sprinting && !reduceMotion ? 1 : 0,
+      11,
       dt,
     );
-    const swing = Math.sin(walkPhase.current) * strideAmount.current;
-    const bounce =
-      Math.abs(Math.sin(walkPhase.current)) *
-      0.02 *
-      AVATAR_SCALE *
-      strideAmount.current;
-    root.position.set(position.x, position.y + bounce, position.z);
+    gait.tuck = reduceMotion ? 0 : jump;
+    gait.stride = STRIDE + 0.41 * gait.run - 0.24 * crouch;
+    // Carry the stride through transitions without cycling midair.
+    if (!jump)
+      gait.phase = (gait.phase + step / (gait.stride * AVATAR_SCALE)) % 1;
+    gait.weight = reduceMotion
+      ? 0
+      : expDamp(gait.weight, walking && !jump ? 1 : 0, 18, dt);
+    const phase = TAU * gait.phase;
+    const swing = Math.cos(phase) * gait.weight;
+    const contact = Math.sin(phase + Math.PI * 0.16);
+    const runDip = (0.065 * contact * contact - 0.012) * gait.weight;
+    const walkDip = 0.036 * swing * swing * (1 - gait.run) + runDip * gait.run;
+    const crouchDip = 0.165 * crouch + compression;
+    gait.dip = walkDip + crouchDip;
+    const rug = clamp01(
+      (2.44 - Math.hypot(position.x, position.z - 0.64)) / 0.18,
+    );
+    root.position.set(
+      position.x,
+      rug * 0.044 + 0.74 * jump - crouchDip * AVATAR_SCALE,
+      position.z,
+    );
+    body.position.y = -walkDip;
+    const sway = 0.014 * Math.sin(TAU * gait.phase) * gait.weight;
+    body.position.x = sway * Math.cos(yaw.current);
+    body.position.z = -sway * Math.sin(yaw.current);
 
     const intro = reduceMotion ? 1 : easeOutBack(clamp01((t - 0.55) / 0.5));
-    hoverScale.current = expDamp(
-      hoverScale.current,
-      hovered ? 1.06 : 1,
-      14,
-      dt,
-    );
-    scaleRef.current?.scale.setScalar(
-      Math.max(0.0001, intro * hoverScale.current * AVATAR_SCALE),
-    );
+    scaleRef.current?.scale.setScalar(Math.max(0.0001, intro * AVATAR_SCALE));
 
-    // Face where he is heading; once stopped to greet, face the camera —
-    // wherever it happens to be, so he tracks you as you orbit
-    let targetYaw = yaw.current;
-    if (walking) {
-      targetYaw = Math.atan2(position.x - previous.x, position.z - previous.z);
-    } else if (greeting) {
-      targetYaw = Math.atan2(
-        state.camera.position.x - position.x,
-        state.camera.position.z - position.z,
-      );
-    }
+    const targetYaw = greeting
+      ? Math.atan2(
+          state.camera.position.x - position.x,
+          state.camera.position.z - position.z,
+        )
+      : heading;
     yaw.current +=
       wrapAngle(targetYaw - yaw.current) *
-      (reduceMotion ? 1 : 1 - Math.exp(-9 * dt));
+      (reduceMotion ? 1 : 1 - Math.exp(-15 * dt));
     body.rotation.y = yaw.current;
 
     // He only waves once he has actually come to a stop
-    waveAmount.current = expDamp(
-      waveAmount.current,
-      greeting && !walking ? 1 : 0,
-      9,
-      dt,
-    );
+    waveAmount.current = expDamp(waveAmount.current, greeting ? 1 : 0, 9, dt);
     const wiggle = reduceMotion
       ? 0
       : Math.sin(t * 7) * 0.42 * waveAmount.current;
 
-    if (leftLegRef.current) leftLegRef.current.rotation.x = swing * 0.55;
-    if (rightLegRef.current) rightLegRef.current.rotation.x = -swing * 0.55;
-    if (leftArmRef.current) leftArmRef.current.rotation.x = -swing * 0.45;
+    const armSwing =
+      Math.cos(phase - 0.18) *
+      gait.weight *
+      (0.4 + 0.42 * gait.run - 0.16 * crouch);
+    const reach = 1.22 * gait.tuck - 3.6 * compression + 0.21 * crouch;
+    const bend = 0.94 * gait.run + 0.56 * crouch + 0.47 * gait.tuck;
+    if (leftElbowRef.current) leftElbowRef.current.rotation.x = -bend;
+    if (leftArmRef.current) {
+      leftArmRef.current.rotation.x = -armSwing + 0.42 * bend - reach;
+      leftArmRef.current.rotation.z = -ARM_REST_SPLAY - 1.15 * gait.tuck;
+    }
     if (rightArmRef.current) {
       const settled = 1 - waveAmount.current;
-      rightArmRef.current.rotation.x = swing * 0.45 * settled;
+      rightArmRef.current.rotation.x =
+        (armSwing + 0.42 * bend) * settled - reach;
       // Upper arm out to the side, forearm folded up from the elbow —
       // swinging one straight capsule out instead reads as a plank
       rightArmRef.current.rotation.z =
-        ARM_REST_SPLAY + waveAmount.current * (WAVE_SHOULDER - ARM_REST_SPLAY);
+        ARM_REST_SPLAY +
+        0.91 * gait.tuck +
+        waveAmount.current * (WAVE_SHOULDER - ARM_REST_SPLAY);
     }
     if (rightElbowRef.current) {
+      rightElbowRef.current.rotation.x = -bend * (1 - waveAmount.current);
       rightElbowRef.current.rotation.z =
         -ARM_REST_TUCK +
         waveAmount.current * (WAVE_ELBOW + ARM_REST_TUCK) +
@@ -1927,12 +1450,22 @@ export function Avatar({
         wiggle;
     }
 
-    const still = 1 - strideAmount.current;
-    if (torsoRef.current && !reduceMotion) {
-      torsoRef.current.scale.y = 1 + Math.sin(t * 1.6) * 0.015 * still;
+    const still = reduceMotion ? 0 : 1 - gait.weight;
+    const lean =
+      0.2 * gait.run + 0.32 * crouch + 1.65 * compression + 0.07 * gait.tuck;
+    if (spineRef.current) {
+      spineRef.current.rotation.x = lean;
+      spineRef.current.rotation.y = swing * (0.09 + 0.09 * gait.run);
+      spineRef.current.rotation.z = 0.035 * gait.weight * Math.sin(phase);
     }
-    if (headRef.current && !reduceMotion) {
-      headRef.current.rotation.z = Math.sin(t * 0.9) * 0.035 * still;
+    if (torsoRef.current) {
+      torsoRef.current.scale.y = 1 + Math.sin(t * 1.6) * 0.009 * still;
+    }
+    if (headRef.current) {
+      headRef.current.rotation.z =
+        Math.sin(t * 1.5) * 0.025 * still + 0.025 * swing;
+      headRef.current.rotation.x = -0.045 - 0.8 * lean + 0.025 * swing;
+      headRef.current.rotation.y = -0.08 * swing;
     }
   });
 
@@ -1943,7 +1476,7 @@ export function Avatar({
       {showLabel && (
         <SceneHtml
           center
-          position={[0, 1.52 * AVATAR_SCALE, 0]}
+          position={[0, 1.86 * AVATAR_SCALE, 0]}
           zIndexRange={[40, 0]}
         >
           <button
@@ -1970,251 +1503,250 @@ export function Avatar({
           onPointerOver={(event) => {
             event.stopPropagation();
             onHover('about');
-            setSceneCursor('hover', true);
+            setSceneCursor(true);
           }}
           onPointerOut={() => {
             onHover(null);
-            setSceneCursor('hover', false);
+            setSceneCursor(false);
           }}
           onClick={(event) => {
             event.stopPropagation();
-            setSceneCursor('hover', false);
+            setSceneCursor(false);
             onSelect('about');
           }}
         >
           {/* Generous invisible hit target — he is small and moving */}
-          <mesh position={[0, 0.72, 0]}>
+          <mesh position={[0, 0.6, 0]}>
             <capsuleGeometry args={[0.32, 0.85, 4, 8]} />
             <meshBasicMaterial transparent opacity={0} depthWrite={false} />
           </mesh>
 
-          {/* Legs, pivoting at the hips */}
-          {[-1, 1].map((side) => (
-            <group
-              key={side}
-              ref={side === -1 ? leftLegRef : rightLegRef}
-              position={[side * 0.085, 0.5, 0]}
-            >
-              <mesh position={[0, -0.197, 0]} castShadow>
-                <capsuleGeometry args={[0.052, 0.29, 4, 10]} />
-                <meshStandardMaterial color={MATERIALS.skin} roughness={0.85} />
-              </mesh>
-              {/* Short leg over the thigh, hem cut straight */}
-              <mesh
-                position={[0, -0.05, 0]}
-                rotation={[0, 0, side * -0.05]}
-                scale={[1, 1, 0.92]}
-                castShadow
-              >
-                <cylinderGeometry args={[0.082, 0.09, 0.18, 14, 1, true]} />
-                <meshStandardMaterial
-                  color={MATERIALS.shorts}
-                  roughness={0.9}
-                  side={2}
-                />
-              </mesh>
-              <mesh
-                position={[0, -0.45, 0.03]}
-                scale={[0.95, 0.72, 1.35]}
-                castShadow
-              >
-                <sphereGeometry args={[0.062, 12, 12]} />
-                <meshStandardMaterial color={MATERIALS.sock} roughness={0.9} />
-              </mesh>
-            </group>
-          ))}
-
+          <WalkingLeg side={-1} gait={gait} />
+          <WalkingLeg side={1} gait={gait} />
           {/* Shorts: a tapered waist over the hips, legs on the thighs */}
-          <mesh position={[0, 0.57, 0]} scale={[1, 1, 0.84]} castShadow>
-            <cylinderGeometry args={[0.15, 0.178, 0.2, 16]} />
+          <mesh position={[0, 0.57, 0]} scale={[1, 1, 0.75]} castShadow>
+            <cylinderGeometry args={[0.137, 0.171, 0.2, 32]} />
             <meshStandardMaterial color={MATERIALS.shorts} roughness={0.9} />
           </mesh>
-          {/* Waistband */}
-          <mesh position={[0, 0.66, 0]} scale={[1, 1, 0.84]}>
-            <cylinderGeometry args={[0.153, 0.153, 0.035, 16]} />
-            <meshStandardMaterial color="#4a4a54" roughness={0.9} />
-          </mesh>
+          {/* Pivot the head, shoulders and arms together at the waist. */}
+          <group ref={spineRef} position={[0, 0.61, 0]}>
+            <group position={[0, -0.61, 0]}>
+              <group ref={torsoRef}>
+                <Hoodie />
+              </group>
 
-          {/* Long-sleeve shirt */}
-          <group ref={torsoRef}>
-            <mesh position={[0, 0.8, 0]} scale={[1.05, 1, 0.75]} castShadow>
-              <capsuleGeometry args={[0.15, 0.26, 6, 16]} />
-              <meshStandardMaterial color={MATERIALS.hoodie} roughness={0.9} />
-            </mesh>
-            <mesh position={[0, 1.055, 0]} rotation={[Math.PI / 2, 0, 0]}>
-              <torusGeometry args={[0.072, 0.016, 8, 18]} />
-              <meshStandardMaterial color="#33415a" roughness={0.9} />
-            </mesh>
-          </group>
-
-          {/* Arms: a ball at each joint so the shoulder and elbow stay
+              {/* Arms: a ball at each joint so the shoulder and elbow stay
             closed at any angle, and a hinged forearm so the wave bends */}
-          <group
-            ref={leftArmRef}
-            position={[-0.158, 0.95, 0]}
-            rotation={[0, 0, -ARM_REST_SPLAY]}
-          >
-            <mesh castShadow>
-              <sphereGeometry args={[0.055, 10, 10]} />
-              <meshStandardMaterial color={MATERIALS.hoodie} roughness={0.9} />
-            </mesh>
-            <mesh position={[0, -0.09, 0]} castShadow>
-              <capsuleGeometry args={[0.047, 0.16, 4, 10]} />
-              <meshStandardMaterial color={MATERIALS.hoodie} roughness={0.9} />
-            </mesh>
-            <group position={[0, -0.185, 0]} rotation={[0, 0, ARM_REST_TUCK]}>
-              <mesh>
-                <sphereGeometry args={[0.048, 10, 10]} />
-                <meshStandardMaterial
-                  color={MATERIALS.hoodie}
-                  roughness={0.9}
-                />
-              </mesh>
-              <mesh position={[0, -0.075, 0]} castShadow>
-                <capsuleGeometry args={[0.045, 0.13, 4, 10]} />
-                <meshStandardMaterial
-                  color={MATERIALS.hoodie}
-                  roughness={0.9}
-                />
-              </mesh>
-              {/* Sleeve cuff, then the watch on the wrist */}
-              <mesh position={[0, -0.148, 0]}>
-                <cylinderGeometry args={[0.05, 0.05, 0.03, 12]} />
-                <meshStandardMaterial color="#33415a" roughness={0.9} />
-              </mesh>
-              <mesh position={[0, -0.178, 0]} castShadow>
-                <cylinderGeometry args={[0.043, 0.043, 0.032, 12]} />
-                <meshStandardMaterial
-                  color={MATERIALS.gadget}
-                  roughness={0.5}
-                />
-              </mesh>
-              <mesh
-                position={[-0.042, -0.178, 0]}
-                rotation={[0, 0, Math.PI / 2]}
+              <group
+                ref={leftArmRef}
+                position={[-0.173, 0.95, 0]}
+                rotation={[0, 0, -ARM_REST_SPLAY]}
               >
-                <circleGeometry args={[0.022, 12]} />
-                <meshStandardMaterial
-                  color="#cfd6dd"
-                  roughness={0.3}
-                  metalness={0.2}
-                />
-              </mesh>
-              <mesh position={[0, -0.222, 0]} castShadow>
-                <sphereGeometry args={[0.05, 10, 10]} />
-                <meshStandardMaterial color={MATERIALS.skin} roughness={0.85} />
-              </mesh>
-            </group>
-          </group>
-          <group
-            ref={rightArmRef}
-            position={[0.158, 0.95, 0]}
-            rotation={[0, 0, ARM_REST_SPLAY]}
-          >
-            <mesh castShadow>
-              <sphereGeometry args={[0.055, 10, 10]} />
-              <meshStandardMaterial color={MATERIALS.hoodie} roughness={0.9} />
-            </mesh>
-            <mesh position={[0, -0.09, 0]} castShadow>
-              <capsuleGeometry args={[0.047, 0.16, 4, 10]} />
-              <meshStandardMaterial color={MATERIALS.hoodie} roughness={0.9} />
-            </mesh>
-            <group
-              ref={rightElbowRef}
-              position={[0, -0.185, 0]}
-              rotation={[0, 0, -ARM_REST_TUCK]}
-            >
-              <mesh>
-                <sphereGeometry args={[0.048, 10, 10]} />
-                <meshStandardMaterial
-                  color={MATERIALS.hoodie}
-                  roughness={0.9}
-                />
-              </mesh>
-              <mesh position={[0, -0.075, 0]} castShadow>
-                <capsuleGeometry args={[0.045, 0.13, 4, 10]} />
-                <meshStandardMaterial
-                  color={MATERIALS.hoodie}
-                  roughness={0.9}
-                />
-              </mesh>
-              <mesh position={[0, -0.148, 0]}>
-                <cylinderGeometry args={[0.05, 0.05, 0.03, 12]} />
-                <meshStandardMaterial color="#33415a" roughness={0.9} />
-              </mesh>
-              <mesh position={[0, -0.208, 0]} castShadow>
-                <sphereGeometry args={[0.05, 10, 10]} />
-                <meshStandardMaterial color={MATERIALS.skin} roughness={0.85} />
-              </mesh>
-            </group>
-          </group>
+                <mesh castShadow>
+                  <sphereGeometry args={[0.063, 14, 12]} />
+                  <meshStandardMaterial
+                    color={MATERIALS.hoodie}
+                    roughness={0.9}
+                  />
+                </mesh>
+                <mesh position={[0, -0.09, 0]} castShadow>
+                  <capsuleGeometry args={[0.061, 0.16, 5, 14]} />
+                  <meshStandardMaterial
+                    color={MATERIALS.hoodie}
+                    roughness={0.9}
+                  />
+                </mesh>
+                <group
+                  ref={leftElbowRef}
+                  position={[0, -0.185, 0]}
+                  rotation={[0, 0, ARM_REST_TUCK]}
+                >
+                  <mesh>
+                    <sphereGeometry args={[0.048, 10, 10]} />
+                    <meshStandardMaterial
+                      color={MATERIALS.hoodie}
+                      roughness={0.9}
+                    />
+                  </mesh>
+                  <mesh position={[0, -0.075, 0]} castShadow>
+                    <capsuleGeometry args={[0.056, 0.13, 5, 14]} />
+                    <meshStandardMaterial
+                      color={MATERIALS.hoodie}
+                      roughness={0.9}
+                    />
+                  </mesh>
+                  {/* Sleeve cuff, then the watch on the wrist */}
+                  <mesh position={[0, -0.148, 0]}>
+                    <cylinderGeometry args={[0.059, 0.059, 0.03, 16]} />
+                    <meshStandardMaterial
+                      color={MATERIALS.ribbing}
+                      roughness={0.9}
+                    />
+                  </mesh>
+                  <mesh position={[0, -0.178, 0]} castShadow>
+                    <cylinderGeometry args={[0.043, 0.043, 0.032, 12]} />
+                    <meshStandardMaterial
+                      color={MATERIALS.gadget}
+                      roughness={0.5}
+                    />
+                  </mesh>
+                  <mesh
+                    position={[-0.042, -0.178, 0]}
+                    rotation={[0, 0, Math.PI / 2]}
+                  >
+                    <circleGeometry args={[0.022, 12]} />
+                    <meshStandardMaterial
+                      color="#cfd6dd"
+                      roughness={0.3}
+                      metalness={0.2}
+                    />
+                  </mesh>
+                  <mesh position={[0, -0.206, 0.047]}>
+                    <sphereGeometry args={[0.021, 12, 10]} />
+                    <meshStandardMaterial color={MATERIALS.skin} />
+                  </mesh>
+                  <mesh position={[0, -0.222, 0]} castShadow>
+                    <sphereGeometry args={[0.047, 16, 12]} />
+                    <meshStandardMaterial
+                      color={MATERIALS.skin}
+                      roughness={0.85}
+                    />
+                  </mesh>
+                </group>
+              </group>
+              <group
+                ref={rightArmRef}
+                position={[0.173, 0.95, 0]}
+                rotation={[0, 0, ARM_REST_SPLAY]}
+              >
+                <mesh castShadow>
+                  <sphereGeometry args={[0.063, 14, 12]} />
+                  <meshStandardMaterial
+                    color={MATERIALS.hoodie}
+                    roughness={0.9}
+                  />
+                </mesh>
+                <mesh position={[0, -0.09, 0]} castShadow>
+                  <capsuleGeometry args={[0.061, 0.16, 5, 14]} />
+                  <meshStandardMaterial
+                    color={MATERIALS.hoodie}
+                    roughness={0.9}
+                  />
+                </mesh>
+                <group
+                  ref={rightElbowRef}
+                  position={[0, -0.185, 0]}
+                  rotation={[0, 0, -ARM_REST_TUCK]}
+                >
+                  <mesh>
+                    <sphereGeometry args={[0.048, 10, 10]} />
+                    <meshStandardMaterial
+                      color={MATERIALS.hoodie}
+                      roughness={0.9}
+                    />
+                  </mesh>
+                  <mesh position={[0, -0.075, 0]} castShadow>
+                    <capsuleGeometry args={[0.056, 0.13, 5, 14]} />
+                    <meshStandardMaterial
+                      color={MATERIALS.hoodie}
+                      roughness={0.9}
+                    />
+                  </mesh>
+                  <mesh position={[0, -0.148, 0]}>
+                    <cylinderGeometry args={[0.059, 0.059, 0.03, 16]} />
+                    <meshStandardMaterial
+                      color={MATERIALS.ribbing}
+                      roughness={0.9}
+                    />
+                  </mesh>
+                  <mesh position={[0, -0.192, 0.047]}>
+                    <sphereGeometry args={[0.021, 12, 10]} />
+                    <meshStandardMaterial color={MATERIALS.skin} />
+                  </mesh>
+                  <mesh position={[0, -0.208, 0]} castShadow>
+                    <sphereGeometry args={[0.047, 16, 12]} />
+                    <meshStandardMaterial
+                      color={MATERIALS.skin}
+                      roughness={0.85}
+                    />
+                  </mesh>
+                </group>
+              </group>
 
-          {/* Head */}
-          <group ref={headRef} position={[0, 1.22, 0]}>
-            <mesh castShadow>
-              <sphereGeometry args={[0.17, 18, 18]} />
-              <meshStandardMaterial color={MATERIALS.skin} roughness={0.8} />
-            </mesh>
-            {/* Ears */}
-            <mesh position={[-0.165, -0.01, 0]}>
-              <sphereGeometry args={[0.035, 8, 8]} />
-              <meshStandardMaterial color={MATERIALS.skin} roughness={0.8} />
-            </mesh>
-            <mesh position={[0.165, -0.01, 0]}>
-              <sphereGeometry args={[0.035, 8, 8]} />
-              <meshStandardMaterial color={MATERIALS.skin} roughness={0.8} />
-            </mesh>
-            <Hair />
-            {/* Glasses — thin round panto rims, angled outward so they
+              {/* Head */}
+              <group
+                ref={headRef}
+                position={[0, 1.315, 0]}
+                scale={[1.684, 1.78, 1.9]}
+              >
+                <Face />
+                {/* Ears */}
+                <mesh position={[-0.16, -0.035, 0]} scale={[0.82, 1.53, 0.7]}>
+                  <sphereGeometry args={[0.028, 14, 12]} />
+                  <meshStandardMaterial
+                    color={MATERIALS.skin}
+                    emissive={MATERIALS.skin}
+                    emissiveIntensity={0.105}
+                    roughness={0.8}
+                  />
+                </mesh>
+                <mesh position={[0.16, -0.035, 0]} scale={[0.82, 1.53, 0.7]}>
+                  <sphereGeometry args={[0.028, 14, 12]} />
+                  <meshStandardMaterial
+                    color={MATERIALS.skin}
+                    emissive={MATERIALS.skin}
+                    emissiveIntensity={0.105}
+                    roughness={0.8}
+                  />
+                </mesh>
+                <Hair />
+                <Fringe />
+                <Expression reduceMotion={reduceMotion} />
+                {/* Glasses — thin round panto rims, angled outward so they
               wrap the face instead of sinking into it */}
-            {[-1, 1].map((side) => (
-              <group key={side}>
-                <mesh
-                  position={[
-                    side * LENS_CENTER[0],
-                    LENS_CENTER[1],
-                    LENS_CENTER[2],
-                  ]}
-                  rotation={[0, side * LENS_YAW, 0]}
-                >
-                  <extrudeGeometry args={[LENS_FRAME_SHAPE, LENS_EXTRUDE]} />
+                {[-1, 1].map((side) => (
+                  <group key={side}>
+                    <mesh
+                      position={[
+                        side * LENS_CENTER[0],
+                        LENS_CENTER[1],
+                        LENS_CENTER[2],
+                      ]}
+                      rotation={[0, side * LENS_YAW, 0]}
+                    >
+                      <extrudeGeometry
+                        args={[LENS_FRAME_SHAPE, LENS_EXTRUDE]}
+                      />
+                      <meshStandardMaterial
+                        color={MATERIALS.gadget}
+                        roughness={0.4}
+                      />
+                    </mesh>
+                    <mesh
+                      position={[
+                        side * TEMPLE.position[0],
+                        TEMPLE.position[1],
+                        TEMPLE.position[2],
+                      ]}
+                      rotation={[0, -side * TEMPLE.yaw, 0]}
+                    >
+                      <boxGeometry args={[0.004, 0.005, TEMPLE.length]} />
+                      <meshStandardMaterial
+                        color={MATERIALS.gadget}
+                        roughness={0.4}
+                      />
+                    </mesh>
+                  </group>
+                ))}
+                <mesh position={[0, BRIDGE.y, BRIDGE.z]}>
+                  <boxGeometry args={[BRIDGE.width, 0.0035, 0.003]} />
                   <meshStandardMaterial
                     color={MATERIALS.gadget}
-                    roughness={0.4}
-                  />
-                </mesh>
-                <mesh
-                  position={[
-                    side * TEMPLE.position[0],
-                    TEMPLE.position[1],
-                    TEMPLE.position[2],
-                  ]}
-                  rotation={[0, -side * TEMPLE.yaw, 0]}
-                >
-                  <boxGeometry args={[0.007, 0.006, TEMPLE.length]} />
-                  <meshStandardMaterial
-                    color={MATERIALS.gadget}
-                    roughness={0.4}
-                  />
-                </mesh>
-                {/* Eye, sitting behind the lens */}
-                <mesh position={[side * 0.068, 0.012, 0.152]}>
-                  <sphereGeometry args={[0.016, 8, 8]} />
-                  <meshStandardMaterial
-                    color={MATERIALS.hair}
                     roughness={0.4}
                   />
                 </mesh>
               </group>
-            ))}
-            <mesh position={[0, BRIDGE.y, BRIDGE.z]}>
-              <boxGeometry args={[BRIDGE.width, 0.005, 0.008]} />
-              <meshStandardMaterial color={MATERIALS.gadget} roughness={0.4} />
-            </mesh>
-            <mesh position={[0, -0.065, 0.15]} rotation={[0.35, 0, Math.PI]}>
-              <torusGeometry args={[0.038, 0.007, 6, 12, Math.PI * 0.75]} />
-              <meshStandardMaterial color="#8a5c48" roughness={0.7} />
-            </mesh>
+            </group>
           </group>
         </group>
       </group>

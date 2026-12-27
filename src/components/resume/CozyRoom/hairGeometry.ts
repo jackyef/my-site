@@ -11,12 +11,12 @@
 
 export const HEAD_RADIUS = 0.17;
 
-// Azimuth of the part, measured from straight ahead. Negative turns
-// toward his right; the sweep falls across the other way.
-const PART_AZIMUTH = -0.36;
+// Azimuth of the part, measured from straight ahead. The part sits on the viewer’s
+// right, with the longer fringe sweeping left.
+const PART_AZIMUTH = 0.48;
 
 const RINGS = 26;
-const SEGMENTS = 88;
+const SEGMENTS = 144;
 
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 
@@ -96,12 +96,12 @@ const hairLift = (azimuth: number, t: number) => {
   // to nothing at t=0: the crown is a single vertex at a fixed radius, so
   // any volume left in the ring around it shows up as a dimple.
   const sweep =
-    gaussian(azimuth, 0.4, 0.8) *
+    gaussian(azimuth, -0.4, 0.8) *
     smoothstep(0.06, 0.36, t) *
     smoothstep(0.98, 0.6, t);
   // The fringe stands a little proud of the forehead
   const overhang = 0.007 * frontness * smoothstep(0.45, 0.95, t);
-  return (0.012 + 0.017 * sweep + overhang) * hem;
+  return (0.012 + 0.027 * sweep + overhang) * hem;
 };
 
 export type HairSurface = {
@@ -123,12 +123,15 @@ export function buildHairSurface(): HairSurface {
     const t = ring / RINGS;
     for (let segment = 0; segment < SEGMENTS; segment++) {
       const azimuth = (segment / SEGMENTS) * Math.PI * 2 - Math.PI;
-      const polar = t * hairlineAt(azimuth);
+      // Small variations around the ears and nape break the cap silhouette.
+      const flow = azimuth + 0.19 * (1 - t);
+      const ridge = Math.sin(21 * flow) + 0.5 * Math.sin(37 * flow);
+      const polar = t * hairlineAt(-azimuth) + 0.027 * ridge * t ** 4;
       // The last ring slips just under the skin, closing the edge
       const radius =
         ring === RINGS
           ? HEAD_RADIUS - 0.006
-          : HEAD_RADIUS + hairLift(azimuth, t);
+          : HEAD_RADIUS + hairLift(azimuth, t) + 0.002 * ridge * t;
 
       positions.push(
         Math.sin(polar) * Math.sin(azimuth) * radius,
@@ -138,12 +141,13 @@ export function buildHairSurface(): HairSurface {
 
       // Faded taper over the sides and nape; the fringe keeps its edge
       fade.push(
-        0.34 *
+        0.12 *
           smoothstep(0.88, 1, t) *
           smoothstep(0.95, 1.6, Math.abs(azimuth)),
       );
       shade.push(
-        1 -
+        1 +
+          0.17 * ridge * t -
           0.4 *
             gaussian(azimuth, PART_AZIMUTH, 0.16) *
             smoothstep(0, 0.3, t) *
