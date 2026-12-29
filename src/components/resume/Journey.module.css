@@ -1,0 +1,202 @@
+.trip {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #111d30;
+  color: #fffaeb;
+  font: 16px/1.55 system-ui;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  isolation: isolate;
+}
+.scene,
+.trip:before {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+}
+.trip:before {
+  content: '';
+  z-index: -1;
+  background:
+    linear-gradient(90deg, #101a30fa, #101a30cd 29%, transparent 65%),
+    linear-gradient(#091427c9, transparent 23%, transparent 65%, #081324fa);
+  pointer-events: none;
+}
+.trip header,
+.trip footer,
+.trip header span,
+.trip header a,
+.trip footer div,
+.trip footer button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.trip header,
+.trip footer {
+  padding: 4vh 5vw;
+  justify-content: space-between;
+  gap: 4vw;
+}
+.trip header span {
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  font-size: 20px;
+}
+.trip header a,
+.trip button {
+  font: 600 14px system-ui;
+  color: inherit;
+  cursor: pointer;
+}
+.trip button:hover,
+.trip a:hover {
+  color: #ffcb77;
+}
+.trip section {
+  margin: 3vh 5vw;
+  width: min(43vw, 510px);
+}
+.trip small {
+  color: #ffd794;
+  font: bold 12px monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.trip h1,
+.trip h2 {
+  font:
+    normal clamp(36px, 4.7vw, 78px)/1.01 Georgia,
+    serif;
+  letter-spacing: -0.044em;
+  margin: 18px 0;
+  text-wrap: balance;
+}
+.trip strong {
+  color: #ffd794;
+  font-size: 20px;
+}
+.trip p {
+  margin: 16px 0;
+  max-width: 44ch;
+  text-wrap: pretty;
+}
+.trip section button {
+  padding: 7px 0;
+  border-bottom: 1px solid #ffffff77;
+}
+.trip nav {
+  display: flex;
+  flex: 1;
+}
+.trip nav button {
+  flex: 1;
+  height: 44px;
+  position: relative;
+  justify-content: center;
+  background: linear-gradient(#ffffff60, #ffffff60) center/100% 2px no-repeat;
+}
+.trip nav button:after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  background: #647082;
+  border: 2px solid #fcf4db;
+  border-radius: 50%;
+}
+.trip nav button[data-past='true']:after,
+.trip nav button:hover:after,
+.trip nav button[aria-current]:after {
+  background: #ffd08a;
+  border-color: #ffd08a;
+}
+.trip nav button[aria-current]:after {
+  outline: 1px solid #ffd08a;
+  outline-offset: 5px;
+}
+.trip footer div button {
+  border: 1px solid #ffffff70;
+  border-radius: 32px;
+  padding: 13px;
+}
+.trip footer div button:last-child {
+  background: #ffd08a;
+  color: #142034;
+  padding-inline: 22px;
+  border: none;
+}
+.trip button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.trip dialog {
+  margin: auto;
+  width: min(92vw, 620px);
+  max-height: 80dvh;
+  padding: 30px;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  border-radius: 16px;
+}
+.trip dialog::backdrop {
+  background: #081326bc;
+}
+.trip dialog button {
+  float: right;
+}
+.trip dialog h2 {
+  font-size: 34px;
+}
+@media (max-aspect-ratio: 1.12), (max-width: 700px) {
+  .scene {
+    bottom: 37%;
+  }
+  .trip:before {
+    background: linear-gradient(
+      #081324de,
+      transparent 15%,
+      transparent 29%,
+      #111d30 56%
+    );
+  }
+  .trip header {
+    padding: 18px 5vw;
+    flex-wrap: wrap;
+  }
+  .trip header span {
+    font-size: 16px;
+    gap: 6px;
+  }
+  .trip header a {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .trip section {
+    margin: 34svh 6vw 0;
+    width: auto;
+  }
+  .trip h1 {
+    font-size: clamp(30px, 6vw, 46px);
+    margin: 9px 0;
+  }
+  .trip p {
+    font-size: 14px;
+    margin: 8px 0;
+  }
+  .trip footer {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px;
+    padding: 10px 6vw 22px;
+  }
+  .trip footer div {
+    justify-self: end;
+  }
+  .trip nav {
+    grid-row: 1;
+    grid-column: span 2;
+  }
+}

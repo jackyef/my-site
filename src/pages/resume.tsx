@@ -7,6 +7,7 @@ import {
   MonitorIcon,
   RotateCcwIcon,
 } from 'lucide-react';
+import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import type { GetStaticProps } from 'next/types';
 
@@ -209,6 +210,12 @@ export default function Resume({ featuredWritings }: Props) {
               }
               titleSpacing="mb-2 md:mb-4"
             />
+            <Link
+              href="/resume/journey"
+              className="inline-flex mb-4 rounded-full bg-(--color-ink) text-(--color-bg) px-5 py-3"
+            >
+              Ride the career train →
+            </Link>
             {/* Keep the scene the star on small screens — one short line */}
             <Text variant="body-sm" className="print-hide md:hidden">
               Tap the floor to walk. Tap a label to explore my resume.

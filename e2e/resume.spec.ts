@@ -213,3 +213,24 @@ test.describe('Resume page', () => {
     await expect(page.getByText('Sticker Mule').first()).toBeVisible();
   });
 });
+
+test('career train visits each milestone and returns to the start', async ({
+  page,
+}) => {
+  await page.goto('/resume/journey');
+  const stops = page
+    .getByRole('navigation', { name: 'Career stops' })
+    .getByRole('button');
+  await expect(stops).toHaveCount(11);
+  await expect(
+    page.getByRole('button', { name: 'Previous stop' }),
+  ).toBeDisabled();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('heading', { name: 'Programmer' })).toBeVisible();
+  await page.getByText('Read the full story').click();
+  await expect(page.getByRole('dialog')).toContainText('probation');
+  await page.keyboard.press('Escape');
+  await stops.last().click();
+  await page.getByRole('button', { name: 'Ride again' }).click();
+  await expect(stops.first()).toHaveAttribute('aria-current', 'step');
+});

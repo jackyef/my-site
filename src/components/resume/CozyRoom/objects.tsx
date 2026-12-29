@@ -1618,72 +1618,7 @@ export function Avatar({
                 position={[0, 1.315, 0]}
                 scale={[1.83, 1.78, 1.9]}
               >
-                <Face />
-                {/* Ears */}
-                <mesh position={[-0.16, -0.035, 0]} scale={[0.82, 1.53, 0.7]}>
-                  <sphereGeometry args={[0.028, 14, 12]} />
-                  <meshStandardMaterial
-                    color={MATERIALS.skin}
-                    emissive={MATERIALS.skin}
-                    emissiveIntensity={0.4}
-                    roughness={0.8}
-                  />
-                </mesh>
-                <mesh position={[0.16, -0.035, 0]} scale={[0.82, 1.53, 0.7]}>
-                  <sphereGeometry args={[0.028, 14, 12]} />
-                  <meshStandardMaterial
-                    color={MATERIALS.skin}
-                    emissive={MATERIALS.skin}
-                    emissiveIntensity={0.4}
-                    roughness={0.8}
-                  />
-                </mesh>
-                <Hair />
-                <Fringe />
-                <Expression reduceMotion={reduceMotion} />
-                {/* Glasses — thin round panto rims, angled outward so they
-              wrap the face instead of sinking into it */}
-                {[-1, 1].map((side) => (
-                  <group key={side}>
-                    <mesh
-                      position={[
-                        side * LENS_CENTER[0],
-                        LENS_CENTER[1],
-                        LENS_CENTER[2],
-                      ]}
-                      rotation={[0, side * LENS_YAW, 0]}
-                    >
-                      <extrudeGeometry
-                        args={[LENS_FRAME_SHAPE, LENS_EXTRUDE]}
-                      />
-                      <meshStandardMaterial
-                        color={MATERIALS.ink}
-                        roughness={0.92}
-                      />
-                    </mesh>
-                    <mesh
-                      position={[
-                        side * TEMPLE.position[0],
-                        TEMPLE.position[1],
-                        TEMPLE.position[2],
-                      ]}
-                      rotation={[0, -side * TEMPLE.yaw, 0]}
-                    >
-                      <boxGeometry args={[0.004, 0.005, TEMPLE.length]} />
-                      <meshStandardMaterial
-                        color={MATERIALS.ink}
-                        roughness={0.92}
-                      />
-                    </mesh>
-                  </group>
-                ))}
-                <mesh position={[0, BRIDGE.y, BRIDGE.z]}>
-                  <boxGeometry args={[BRIDGE.width, 0.0035, 0.003]} />
-                  <meshStandardMaterial
-                    color={MATERIALS.ink}
-                    roughness={0.92}
-                  />
-                </mesh>
+                <AvatarHead reduceMotion={reduceMotion} />
               </group>
             </group>
           </group>
@@ -1936,5 +1871,63 @@ export function DustMotes({ reduceMotion }: { reduceMotion: boolean }) {
         />
       </points>
     </group>
+  );
+}
+
+export function AvatarHead({ reduceMotion }: { reduceMotion: boolean }) {
+  return (
+    <>
+      <Face />
+      {/* Ears */}
+      <mesh position={[-0.16, -0.035, 0]} scale={[0.82, 1.53, 0.7]}>
+        <sphereGeometry args={[0.028, 14, 12]} />
+        <meshStandardMaterial
+          color={MATERIALS.skin}
+          emissive={MATERIALS.skin}
+          emissiveIntensity={0.4}
+          roughness={0.8}
+        />
+      </mesh>
+      <mesh position={[0.16, -0.035, 0]} scale={[0.82, 1.53, 0.7]}>
+        <sphereGeometry args={[0.028, 14, 12]} />
+        <meshStandardMaterial
+          color={MATERIALS.skin}
+          emissive={MATERIALS.skin}
+          emissiveIntensity={0.4}
+          roughness={0.8}
+        />
+      </mesh>
+      <Hair />
+      <Fringe />
+      <Expression reduceMotion={reduceMotion} />
+      {/* Glasses — thin round panto rims, angled outward so they
+              wrap the face instead of sinking into it */}
+      {[-1, 1].map((side) => (
+        <group key={side}>
+          <mesh
+            position={[side * LENS_CENTER[0], LENS_CENTER[1], LENS_CENTER[2]]}
+            rotation={[0, side * LENS_YAW, 0]}
+          >
+            <extrudeGeometry args={[LENS_FRAME_SHAPE, LENS_EXTRUDE]} />
+            <meshStandardMaterial color={MATERIALS.ink} roughness={0.92} />
+          </mesh>
+          <mesh
+            position={[
+              side * TEMPLE.position[0],
+              TEMPLE.position[1],
+              TEMPLE.position[2],
+            ]}
+            rotation={[0, -side * TEMPLE.yaw, 0]}
+          >
+            <boxGeometry args={[0.004, 0.005, TEMPLE.length]} />
+            <meshStandardMaterial color={MATERIALS.ink} roughness={0.92} />
+          </mesh>
+        </group>
+      ))}
+      <mesh position={[0, BRIDGE.y, BRIDGE.z]}>
+        <boxGeometry args={[BRIDGE.width, 0.0035, 0.003]} />
+        <meshStandardMaterial color={MATERIALS.ink} roughness={0.92} />
+      </mesh>
+    </>
   );
 }
