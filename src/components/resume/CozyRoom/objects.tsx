@@ -1620,24 +1620,20 @@ export function Avatar({
               >
                 <Face />
                 {/* Ears */}
-                <mesh position={[-0.16, -0.035, 0]} scale={[0.82, 1.53, 0.7]}>
-                  <sphereGeometry args={[0.028, 14, 12]} />
-                  <meshStandardMaterial
-                    color={MATERIALS.skin}
-                    emissive={MATERIALS.skin}
-                    emissiveIntensity={0.4}
-                    roughness={0.8}
-                  />
-                </mesh>
-                <mesh position={[0.16, -0.035, 0]} scale={[0.82, 1.53, 0.7]}>
-                  <sphereGeometry args={[0.028, 14, 12]} />
-                  <meshStandardMaterial
-                    color={MATERIALS.skin}
-                    emissive={MATERIALS.skin}
-                    emissiveIntensity={0.4}
-                    roughness={0.8}
-                  />
-                </mesh>
+                {[-1, 1].map((side) => (
+                  <mesh
+                    key={side}
+                    receiveShadow
+                    position={[side * 0.16, -0.035, 0]}
+                    scale={[0.82, 1.53, 0.7]}
+                  >
+                    <sphereGeometry args={[0.028, 14, 12]} />
+                    <meshStandardMaterial
+                      color={MATERIALS.skin}
+                      roughness={0.9}
+                    />
+                  </mesh>
+                ))}
                 <Hair />
                 <Fringe />
                 <Expression reduceMotion={reduceMotion} />
