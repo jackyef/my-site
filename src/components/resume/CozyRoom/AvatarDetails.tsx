@@ -269,8 +269,8 @@ export function Fringe() {
   return (
     <>
       {waves.map((g) => (
-        <mesh key={g.uuid} geometry={g}>
-          <meshBasicMaterial vertexColors toneMapped={false} />
+        <mesh key={g.uuid} geometry={g} receiveShadow>
+          <meshStandardMaterial vertexColors roughness={0.8} />
         </mesh>
       ))}
     </>

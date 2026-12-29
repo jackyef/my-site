@@ -1304,8 +1304,8 @@ function Hair() {
   }, []);
 
   return (
-    <mesh geometry={geometry} castShadow>
-      <meshBasicMaterial vertexColors toneMapped={false} />
+    <mesh geometry={geometry} castShadow receiveShadow>
+      <meshStandardMaterial vertexColors roughness={0.8} />
     </mesh>
   );
 }
