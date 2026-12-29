@@ -1,12 +1,6 @@
-export const formatNumber = (number: number): string => {
-  return String(Math.abs(number))
-    .split('')
-    .reverse()
-    .reduce((acc, v, index) => {
-      if ((index + 1) % 4 === 0) {
-        return `${v},${acc}`;
-      }
+const formatter = new Intl.NumberFormat('en-US', {
+  maximumFractionDigits: 20,
+});
 
-      return `${v}${acc}`;
-    });
-};
+export const formatNumber = (number: number): string =>
+  formatter.format(Math.abs(number));

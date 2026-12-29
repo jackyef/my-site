@@ -25,6 +25,11 @@
     "link": "/posts/building-an-audio-loop-player-on-the-web"
   },
   {
+    "title": "Leveraging AI for the rest of us",
+    "description": "Everyday AI for ICs tired of one-shot demos, multi-plan FOMO, and losing their own taste.",
+    "link": "/posts/leveraging-ai-for-the-rest-of-us"
+  },
+  {
     "title": "Tech folks, take care of yourself 🏃‍♂️",
     "description": "Recent life events served as a wake-up call for me. It was an expensive learning experience that I wished someone would warn me about before.",
     "link": "/posts/tech-folks-take-care-of-yourself"
@@ -38,6 +43,11 @@
     "title": "Web security implications of 3rd party resources 🕵️‍♂️",
     "description": "Understand what you are opening your site up to when using 3rd party resources.",
     "link": "/posts/web-security-implications-of-3rd-party-resources"
+  },
+  {
+    "title": "What makes a senior in the AI-driven era",
+    "description": "Thinking out loud on seniority in the age of AI.",
+    "link": "/posts/what-makes-a-senior-in-the-ai-driven-era"
   },
   {
     "title": "Writing Your Own CSS-in-JS Library",
