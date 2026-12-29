@@ -46,8 +46,6 @@ export const BallisticSlider = ({
   const handleValueChange = async (newValue: number) => {
     const paths = pathRef.current;
 
-    if (!paths) return;
-
     const distance = (newValue / 100) * maxDistanceRef.current;
     const yOffset = PROJECTILE_SIZE / 2;
     const xOffset = PROJECTILE_SIZE / 2;
@@ -148,7 +146,7 @@ export const BallisticSlider = ({
       const angleDegree =
         Math.atan2(y - buttonOriginY, x - buttonOriginX) * -(180 / Math.PI);
       const vy = initialVelocity * Math.sin(angleDegree * (Math.PI / 180));
-      const timeInAir = angleDegree < 0 ? 0 : (2 * vy) / 4;
+      const timeInAir = angleDegree < 0 ? 0 : (2 * vy) / g;
 
       const projectedDistance = clamp(
         0,

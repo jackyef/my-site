@@ -1,6 +1,4 @@
 export const secondsToMMSS = (seconds: number) => {
-  const minutes = Math.floor(seconds / 60) || 0;
-  const secondsLeft = seconds % 60 || 0;
-
-  return `${minutes}:${secondsLeft < 10 ? '0' : ''}${secondsLeft}`;
+  const whole = Number.isFinite(seconds) ? Math.max(0, Math.floor(seconds)) : 0;
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
 };
