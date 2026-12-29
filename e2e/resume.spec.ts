@@ -26,7 +26,7 @@ test.describe('Resume page', () => {
   // Keep camera flights out of screen-coordinate assertions. The player
   // still walks, crouches and jumps with reduced motion enabled.
   test.use({
-    reducedMotion: 'reduce',
+    contextOptions: { reducedMotion: 'reduce' },
     // Stay above the desktop breakpoint while limiting software rasterization.
     viewport: { width: 900, height: 600 },
   });
