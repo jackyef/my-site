@@ -110,6 +110,15 @@ export default function About({ featuredWritings }: Props) {
     section.focus({ preventScroll: true });
   }, []);
 
+  // A deep link can arrive before the career chart above Projects has its
+  // final height. Use the same alignment and focus as the section tabs.
+  useEffect(() => {
+    const id = location.hash.slice(1);
+    if (!TABS.some((tab) => tab.id === id)) return;
+    const frame = requestAnimationFrame(() => handleTabClick(id));
+    return () => cancelAnimationFrame(frame);
+  }, [handleTabClick]);
+
   // Track which section is in view on scroll
   // The actual scroll container is ContentArea (<main>), not our inner div
   useEffect(() => {
