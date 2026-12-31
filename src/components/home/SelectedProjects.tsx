@@ -61,11 +61,20 @@ export function SelectedProjects() {
             <a
               key={name}
               href={project.url}
-              className="group rounded-xl no-underline"
+              className="project-link group rounded-xl no-underline"
+              onPointerMove={(event) => {
+                if (event.pointerType !== 'mouse') return;
+                const link = event.currentTarget;
+                const box = link.getBoundingClientRect();
+                const x = (event.clientX - box.left) / box.width - 0.5;
+                const y = (event.clientY - box.top) / box.height - 0.5;
+                link.style.setProperty('--tilt-x', -y * 5 + 'deg');
+                link.style.setProperty('--tilt-y', x * 5 + 'deg');
+              }}
               target="_blank"
               rel="noopener noreferrer"
             >
-              <Card hover className="overflow-hidden h-full">
+              <Card className="overflow-hidden h-full">
                 <ProjectCover src={project.coverImage} Icon={Icon} />
                 <div className="px-4 py-3">
                   <h3 className="flex items-center justify-between gap-3 font-semibold text-[15px] text-(--color-ink) group-hover:text-(--color-accent-text)">

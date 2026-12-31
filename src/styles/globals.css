@@ -1388,3 +1388,51 @@ h2 em {
   object-position: top center;
   height: 100%;
 }
+
+/* Anchor both grids to the stationary pane, even as the hero scrolls. */
+.hero-grid {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .hero-grid {
+    --grid-primary: color-mix(in oklab, var(--color-accent) 27%, transparent);
+    --grid-faint: color-mix(in oklab, var(--color-accent) 12%, transparent);
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    mask-image: radial-gradient(
+      circle 155px at var(--pointer-x, -200px) var(--pointer-y, -200px),
+      black, transparent
+    );
+    opacity: 0;
+    transition: opacity 240ms ease-out;
+  }
+  .hero-pad:hover .hero-grid {
+    opacity: 1;
+  }
+
+  .project-link > .card {
+    transition: transform 240ms ease-out, box-shadow 200ms ease-out;
+  }
+  .project-link:hover > .card {
+    transform: perspective(900px) rotateX(var(--tilt-x, 0deg))
+      rotateY(var(--tilt-y, 0deg)) translateZ(5px);
+    transition-duration: 120ms;
+    box-shadow: var(--shadow-md);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .copy-confirmation path {
+    stroke-dasharray: 24;
+    animation: draw-check 200ms ease-out both;
+  }
+}
+
+@keyframes draw-check {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
+}

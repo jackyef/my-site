@@ -147,7 +147,7 @@ export function ContentArea({ children, keyboard }: ContentAreaProps) {
   }, [children, pathname, displayed, asPath, keyboard]);
 
   return (
-    <div className="blueprint-bg min-w-0 flex-1">
+    <div className="blueprint-bg relative isolate min-w-0 flex-1">
       <main
         id="main-content"
         ref={ref}

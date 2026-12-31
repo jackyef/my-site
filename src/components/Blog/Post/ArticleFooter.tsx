@@ -42,11 +42,11 @@ export function ArticleFooter({ post }: { post: Post }) {
   return (
     <footer className="mt-8 border-t border-(--color-border) pt-3 print:hidden">
       <div className="flex items-center flex-wrap gap-1 -mx-3">
-        <button className={action} onClick={copy}>
+        <button className={action + ' min-w-26'} onClick={copy}>
           {status === 'copied' ? (
-            <CheckIcon size={15} />
+            <CheckIcon size={15} className="copy-confirmation" aria-hidden />
           ) : (
-            <LinkIcon size={15} />
+            <LinkIcon size={15} aria-hidden />
           )}
           <span aria-live="polite">
             {status === 'copied' ? 'Copied' : 'Copy link'}
