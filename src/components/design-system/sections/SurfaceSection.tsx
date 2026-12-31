@@ -38,17 +38,12 @@ export function SurfaceSection() {
   return (
     <Section
       id="surfaces"
-      eyebrow="Foundations"
-      title={
-        <>
-          Elevation, shape and <em>motion</em>
-        </>
-      }
-      intro="Four shadows, five radii, and a small set of durations. The shadows are theme-aware — they get deeper and more opaque as the background darkens, because the same rgba would disappear against dark."
+      title="Surfaces and motion"
+      intro="A card casts a small shadow. A menu needs a deeper one so you can see where it overlaps the page."
     >
       <Block
         title="Elevation"
-        description="Rendered on a real Surface, on the page background, in the theme you are in. Surface takes these by name via its elevation prop."
+        description="Switch the site theme to compare shadows on a different background."
       >
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {SHADOW_TOKENS.map((s) => (
@@ -59,7 +54,7 @@ export function SurfaceSection() {
 
       <Block
         title="Surface elevations"
-        description="The same four steps as the Surface primitive exposes them."
+        description="Set the elevation prop on Surface to choose a shadow."
       >
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {(['none', 'sm', 'md', 'lg'] as const).map((elevation) => (
@@ -79,7 +74,7 @@ export function SurfaceSection() {
 
       <Block
         title="Radius"
-        description="Surface and Card expose sm through xl; full is for pills — buttons, chips and the status dot."
+        description="Cards use rounded corners. Buttons use the full radius."
       >
         <div className="flex flex-wrap gap-5">
           {RADIUS_STEPS.map((r) => (
@@ -105,7 +100,7 @@ export function SurfaceSection() {
 
       <Block
         title="Borders"
-        description="Two weights, plus the rule about where they belong: the content area carries the blueprint grid, so section dividers inside it clash. Borders live on panels, on the sidebar, and on controls."
+        description="Use a stronger border to make an input easier to spot."
       >
         <div className="grid gap-4 sm:grid-cols-2">
           {[
@@ -128,7 +123,7 @@ export function SurfaceSection() {
 
       <Block
         title="Motion"
-        description="Durations are literals in the components rather than custom properties. They are listed here so new code reaches for one of these speeds instead of inventing a sixth."
+        description="Replay restarts the dot and caret animations."
         aside={
           <button
             type="button"
@@ -187,9 +182,8 @@ export function SurfaceSection() {
         </div>
 
         <Text variant="caption" color="ink-3" className="mt-4 max-w-[68ch]">
-          All of it collapses to 0.01ms under{' '}
-          <code className="font-mono">prefers-reduced-motion</code>, which is
-          handled once in globals.css rather than per component.
+          With reduced motion enabled, the site skips page transitions and
+          shortens CSS animations.
         </Text>
       </Block>
     </Section>

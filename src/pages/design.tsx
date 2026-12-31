@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import {
+  CheckIcon,
   BlocksIcon,
   PaletteIcon,
   RulerIcon,
@@ -21,10 +22,12 @@ import { TypographySection } from '@/components/design-system/sections/Typograph
 import { PageNav } from '@/components/design-system/PageNav';
 import { usePageOutline } from '@/components/design-system/usePageOutline';
 import {
-  COLOR_GROUPS,
+  THEMES,
   SECTIONS,
   type SectionId,
 } from '@/components/design-system/constants';
+
+import { useTheme } from '@/hooks/useTheme';
 
 import { createOgImageUrl } from '@/utils/createOgImageUrl';
 
@@ -45,18 +48,59 @@ const TABS: Tab[] = SECTIONS.map((section) => ({
   icon: SECTION_ICONS[section.id],
 }));
 
-const TOKEN_COUNT = COLOR_GROUPS.reduce((n, g) => n + g.tokens.length, 0);
-
-const STATS = [
-  { value: `${TOKEN_COUNT}`, label: 'Colour tokens' },
-  { value: '3', label: 'Themes' },
-  { value: '6', label: 'Type pairings' },
-  { value: '16', label: 'Primitives' },
-];
-
 const title = 'Design system';
 const description =
-  'The tokens, type and components this site is built from — measured live, in every theme.';
+  'Compare the themes, try a reading font and inspect the components I use on jackyef.com.';
+
+function ThemeSamples() {
+  const { theme, setTheme } = useTheme();
+  return (
+    <div
+      role="group"
+      aria-label="Site theme"
+      className="grid grid-cols-3 gap-2 sm:gap-4 mb-10"
+    >
+      {THEMES.map((name) => (
+        <button
+          key={name}
+          type="button"
+          aria-pressed={theme === name}
+          onClick={() => {
+            if (name !== theme) setTheme(name);
+          }}
+          className="cursor-pointer rounded-xl text-left border border-(--color-border-hi) aria-pressed:ring-2 ring-(--color-accent-text) ring-offset-2 ring-offset-(--color-bg) transition-transform motion-safe:active:scale-[.98]"
+        >
+          <span
+            data-theme={name}
+            className="block rounded-[11px] overflow-hidden bg-(--color-bg) text-(--color-ink)"
+          >
+            <span className="flex justify-between items-center px-2 sm:px-4 pt-3 text-sm capitalize">
+              {name}
+              {theme === name && <CheckIcon size={16} aria-hidden />}
+            </span>
+            <span
+              aria-hidden
+              className="block px-2 sm:px-4 py-3 sm:py-5 font-serif text-3xl sm:text-5xl font-bold tracking-tight"
+            >
+              Aa<em className="text-(--color-accent-text)">.</em>
+            </span>
+            <span aria-hidden className="flex h-4 sm:h-6">
+              {['ink', 'ink-2', 'ink-3', 'accent', 'accent-l', 'bg-active'].map(
+                (token) => (
+                  <span
+                    key={token}
+                    className="flex-1"
+                    style={{ backgroundColor: 'var(--color-' + token + ')' }}
+                  />
+                ),
+              )}
+            </span>
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+}
 
 export default function DesignSystemPage() {
   const scopeRef = useRef<HTMLDivElement>(null);
@@ -118,48 +162,12 @@ export default function DesignSystemPage() {
             rendered at its intended 776 below 1332. */}
         <div className="flex items-start justify-center w-[1104px] max-w-full min-w-0 mx-auto flex-1">
           <div ref={scopeRef} className="page-pad min-w-0 isolate">
-            <PageHeader
-              eyebrow="Design system"
-              title={
-                <>
-                  What this site is <em>made of</em>
-                </>
-              }
-              titleSpacing="mb-4"
-            />
-
-            <Text variant="lead" color="ink-3" className="max-w-[62ch] mb-7">
-              One accent, four inks, three themes and sixteen primitives. Every
-              value on this page is read out of the live stylesheet rather than
-              copied into it, so this is a measurement of the system rather than
-              a description of it.
+            <PageHeader title={title} titleSpacing="mb-3" />
+            <Text color="ink-2" className="mb-6 max-w-[60ch]">
+              I use this page to check how the site looks in different themes.
+              Pick one to try it across the site.
             </Text>
-
-            <dl className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
-              {STATS.map((stat) => (
-                <div
-                  key={stat.label}
-                  className="rounded-lg border border-(--color-border) bg-(--color-bg-panel) px-3 py-[10px]"
-                >
-                  <dt className="text-[11px] font-semibold tracking-[0.08em] uppercase text-(--color-ink-3)">
-                    {stat.label}
-                  </dt>
-                  <dd className="text-2xl font-bold font-serif text-(--color-ink) tabular-nums leading-tight">
-                    {stat.value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-
-            <Text variant="caption" color="ink-3" className="mb-2 max-w-[66ch]">
-              Tokens live in{' '}
-              <code className="font-mono">src/styles/globals.css</code>;
-              primitives in{' '}
-              <code className="font-mono">src/components/common/</code>. This
-              page is the live spec — it reads those files, it does not copy
-              them.
-            </Text>
-
+            <ThemeSamples />
             <div className="space-y-4 pb-16">
               <ColorSection />
               <ContrastSection />

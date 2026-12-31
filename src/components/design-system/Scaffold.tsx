@@ -10,30 +10,45 @@ import type { SnippetLanguage } from '@/lib/prism';
 
 import { cn } from '@/utils/styles/classNames';
 
+import { SECTIONS, type SectionId } from './constants';
+
+export async function copyWithFeedback(
+  value: string,
+  message = `Copied ${value}`,
+) {
+  try {
+    await copy(value);
+    toast({ text: message });
+  } catch {
+    toast({ text: 'Couldn’t copy to the clipboard.' });
+  }
+}
+
 /** A top-level band of the page. The `id` is what SectionTabs scroll-spies on. */
 export function Section({
   id,
-  eyebrow,
   title,
   intro,
   children,
 }: {
-  id: string;
-  eyebrow: string;
+  id: SectionId;
   title: React.ReactNode;
   intro?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} className="scroll-mt-16 pt-10 first:pt-2">
+    <section id={id} className="scroll-mt-16 pt-12 first:pt-0">
       <SectionLabel className="mb-[10px] text-(--color-accent-text)">
-        {eyebrow}
+        {String(
+          SECTIONS.findIndex((section) => section.id === id) + 1,
+        ).padStart(2, '0')}{' '}
+        / {String(SECTIONS.length).padStart(2, '0')}
       </SectionLabel>
       <Heading level={2} className="mb-3">
         {title}
       </Heading>
       {intro && (
-        <Text variant="body" color="ink-3" className="max-w-[62ch] mb-8">
+        <Text variant="body" color="ink-2" className="max-w-[62ch] mb-6">
           {intro}
         </Text>
       )}
@@ -96,17 +111,14 @@ export function CopyChip({
   return (
     <button
       type="button"
-      onClick={() => {
-        copy(value);
-        toast({ text: `Copied ${value}` });
-      }}
+      onClick={() => copyWithFeedback(value)}
       title={`Copy ${value}`}
       className={cn(
         'group/copy inline-flex items-center gap-[5px] cursor-pointer',
         // These sit in dense token tables where a 21px row is right under a
         // cursor; on touch the same row is a coin toss. Coarse pointers get
         // the padding, fine ones keep the density.
-        'font-mono text-[11px] leading-none px-[6px] py-[4px] pointer-coarse:py-[16px] rounded-md',
+        'font-mono text-[12px] leading-none px-[6px] py-[4px] pointer-coarse:py-[16px] rounded-md',
         'border border-transparent bg-transparent text-(--color-ink-3)',
         'decoration-dotted underline underline-offset-[3px] decoration-(--color-ink-4)',
         'transition-[background,border-color,color] duration-[130ms]',
@@ -147,29 +159,25 @@ export function Snippet({
         className,
       )}
     >
+      <div className="flex items-center justify-between pl-4 pr-1 border-b border-(--color-border)">
+        <span className="text-[11px] uppercase font-mono text-(--code-base)">
+          {lang}
+        </span>
+        <button
+          type="button"
+          onClick={() => copyWithFeedback(code, 'Snippet copied')}
+          aria-label="Copy snippet"
+          className="inline-flex items-center gap-1.5 px-3 min-h-9 pointer-coarse:min-h-11 text-xs rounded-md text-(--code-base) hover:underline cursor-pointer"
+        >
+          <CopyIcon size={13} aria-hidden />
+          Copy
+        </button>
+      </div>
       <pre className="overflow-x-auto px-4 py-3 m-0">
         <code className="font-mono text-[12px] leading-[1.65] text-(--code-base) whitespace-pre">
           {highlight(code, lang)}
         </code>
       </pre>
-      <button
-        type="button"
-        onClick={() => {
-          copy(code);
-          toast({ text: 'Snippet copied' });
-        }}
-        aria-label="Copy snippet"
-        className={cn(
-          'absolute top-2 right-2 px-[8px] py-[3px] rounded-md cursor-pointer',
-          'text-[11px] font-medium border border-(--color-border)',
-          'bg-(--color-bg-panel) text-(--color-ink-3)',
-          'opacity-0 group-hover:opacity-100 focus-visible:opacity-100',
-          'transition-[opacity,color] duration-[130ms] hover:text-(--color-accent-text)',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-focus-ring)',
-        )}
-      >
-        Copy
-      </button>
     </div>
   );
 }
@@ -184,7 +192,27 @@ export interface PropRow {
 export function PropTable({ rows }: { rows: PropRow[] }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-left border-collapse">
+      <dl className="lg:hidden divide-y divide-(--color-border)">
+        {rows.map((row) => (
+          <div key={row.name} className="py-3">
+            <dt className="font-mono text-sm font-semibold text-(--color-ink)">
+              {row.name}
+            </dt>
+            <dd className="mt-1 text-[13px] text-(--color-ink-2)">
+              <code className="block text-xs text-(--color-accent-text) [overflow-wrap:anywhere] mb-1">
+                {row.type}
+              </code>
+              {row.description}
+              {row.defaultValue && (
+                <span className="block text-(--color-ink-3) mt-1">
+                  Default <code>{row.defaultValue}</code>
+                </span>
+              )}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <table className="hidden lg:table w-full text-left border-collapse">
         <thead>
           <tr className="border-b border-(--color-border)">
             {['Prop', 'Type', 'Default', 'Notes'].map((h) => (

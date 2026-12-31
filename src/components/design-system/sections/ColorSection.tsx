@@ -1,5 +1,3 @@
-import { useMemo } from 'react';
-
 import { Text } from '@/components/common/Text';
 
 import { cn } from '@/utils/styles/classNames';
@@ -7,7 +5,7 @@ import { cn } from '@/utils/styles/classNames';
 import { COLOR_GROUPS, THEMES, type TokenSpec } from '../constants';
 import { toHex } from '../color';
 import { useResolvedTokens } from '../useResolvedTokens';
-import { Block, CopyChip, Section } from '../Scaffold';
+import { Block, CopyChip, Section, copyWithFeedback } from '../Scaffold';
 
 const ALL_COLOR_TOKENS = COLOR_GROUPS.flatMap((g) =>
   g.tokens.map((t) => t.token),
@@ -20,29 +18,30 @@ function SwatchCell({
   value: string | undefined;
   theme: string;
 }) {
+  const hex = value ? toHex(value) : '';
   return (
-    <div className="flex flex-col items-stretch gap-[5px] min-w-0">
-      {/* The swatch sits inside its own theme scope so the chequerboard behind
-          a translucent token, and the hairline around a near-white one, both
-          come from the theme being shown rather than the one in the tab. */}
-      <div
+    <button
+      type="button"
+      disabled={!hex}
+      aria-label={`Copy ${theme} ${hex}`}
+      title={`Copy ${hex}`}
+      onClick={() => copyWithFeedback(hex)}
+      className="flex flex-col items-stretch gap-[5px] min-w-0 rounded-md text-left cursor-pointer hover:underline underline-offset-2"
+    >
+      <span
         data-theme={theme}
-        className="h-11 rounded-md border border-(--color-border) bg-(--color-bg) p-[3px]"
-      >
-        <div
-          className="w-full h-full rounded-[3px]"
-          style={{ background: value ?? 'transparent' }}
-        />
-      </div>
-      <span className="font-mono text-[10px] leading-none text-(--color-ink-3) tabular-nums truncate">
+        className="h-9 rounded-md border border-(--color-border)"
+        style={{ backgroundColor: value }}
+      />
+      <span className="font-mono text-[11px] leading-none text-(--color-ink-3) tabular-nums truncate">
         {/* The column headers are desktop-only, so each swatch names its own
             theme once the grid stacks. */}
-        <span className="md:hidden uppercase tracking-[0.06em] mr-[6px]">
+        <span className="block mb-1 md:hidden uppercase tracking-[0.06em]">
           {theme}
         </span>
-        {value ? toHex(value) : '—'}
+        {hex || '—'}
       </span>
-    </div>
+    </button>
   );
 }
 
@@ -54,10 +53,10 @@ function TokenRow({
   values: Record<string, Record<string, string>>;
 }) {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_repeat(3,minmax(72px,110px))] gap-x-4 gap-y-2 items-start py-3 border-b border-(--color-border) last:border-0">
-      <div className="min-w-0">
+    <div className="grid grid-cols-3 md:grid-cols-[minmax(0,1fr)_repeat(3,minmax(72px,110px))] gap-x-2 md:gap-x-4 gap-y-2 items-start py-3 border-b border-(--color-border) last:border-0">
+      <div className="min-w-0 col-span-3 md:col-span-1">
         <CopyChip value={spec.token} className="-ml-[6px]" />
-        <Text variant="caption" color="ink-3" className="px-[6px] mt-[1px]">
+        <Text variant="caption" color="ink-3" className="mt-[1px]">
           {spec.usage}
         </Text>
       </div>
@@ -74,20 +73,14 @@ function TokenRow({
 
 export function ColorSection() {
   const resolved = useResolvedTokens(ALL_COLOR_TOKENS);
-  const groups = useMemo(() => COLOR_GROUPS, []);
 
   return (
     <Section
       id="color"
-      eyebrow="Foundations"
-      title={
-        <>
-          Colour, in <em>every theme at once</em>
-        </>
-      }
-      intro="Each token is resolved live out of the DOM in all three themes, so what you see is what globals.css currently says — not a copy of it. Click any name to copy it."
+      title="Colour"
+      intro="Select a name to copy the CSS variable or a swatch to copy its hex value."
     >
-      {groups.map((group) => (
+      {COLOR_GROUPS.map((group) => (
         <Block
           key={group.id}
           title={group.title}
@@ -115,8 +108,8 @@ export function ColorSection() {
       ))}
 
       <Block
-        title="Using them"
-        description="Tailwind v4's parenthesis shorthand takes a custom property directly. There is no colour scale in the Tailwind config to go through — the tokens are the scale."
+        title="Tailwind classes"
+        description="Use the variable directly in a Tailwind class."
       >
         <div className="grid gap-3 sm:grid-cols-2">
           {[
@@ -128,7 +121,7 @@ export function ColorSection() {
             <div
               key={cls}
               className={cn(
-                'flex items-center justify-between gap-3 rounded-lg px-3 py-[10px]',
+                'flex flex-wrap items-center justify-between gap-2 rounded-lg px-3 py-[10px]',
                 'border border-(--color-border) bg-(--color-bg-panel)',
               )}
             >

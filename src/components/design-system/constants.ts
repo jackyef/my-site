@@ -47,12 +47,11 @@ export const COLOR_GROUPS: TokenGroup[] = [
   {
     id: 'surfaces',
     title: 'Surfaces',
-    description:
-      'The background ladder. Every plane on the site is one of these five — there is no sixth, and no ad-hoc tint.',
+    description: 'The sidebar and cards each have their own background.',
     tokens: [
       { token: '--color-bg', usage: 'Page background' },
       { token: '--color-bg-panel', usage: 'Cards, dialogs, anything raised' },
-      { token: '--color-bg-sidebar', usage: 'Sidebar, recessed chrome' },
+      { token: '--color-bg-sidebar', usage: 'Sidebar' },
       { token: '--color-bg-hover', usage: 'Hover fill' },
       { token: '--color-bg-active', usage: 'Selected / active fill' },
     ],
@@ -60,10 +59,10 @@ export const COLOR_GROUPS: TokenGroup[] = [
   {
     id: 'borders',
     title: 'Borders',
-    description:
-      'Two weights. The high-contrast one is for element boundaries you need to see; the default is for everything else.',
+    description: 'Use the stronger border when a control needs a clear edge.',
     tokens: [
       { token: '--color-border', usage: 'Default hairline' },
+      { token: '--color-focus-ring', usage: 'Keyboard focus' },
       { token: '--color-border-hi', usage: 'Controls, scrollbar thumb' },
     ],
   },
@@ -71,21 +70,21 @@ export const COLOR_GROUPS: TokenGroup[] = [
     id: 'ink',
     title: 'Ink',
     description:
-      'A four-step text ramp, tuned per theme. The contrast grid below shows where each step actually lands.',
+      'Use ink for titles and ink-2 for paragraphs. Check smaller text in the contrast table.',
     tokens: [
       { token: '--color-ink', usage: 'Headings, primary text' },
       { token: '--color-ink-2', usage: 'Body copy' },
       { token: '--color-ink-3', usage: 'Secondary / meta text' },
-      { token: '--color-ink-4', usage: 'Decorative, placeholder' },
+      { token: '--color-ink-4', usage: 'Decorative marks' },
     ],
   },
   {
     id: 'accent',
     title: 'Accent',
     description:
-      'Teal, in five weights. `accent` fills, `accent-text` sits on backgrounds — they differ because the fill would fail contrast as text in the dark themes.',
+      'I use teal for links and selected controls. The text and fill colours differ by theme.',
     tokens: [
-      { token: '--color-accent', usage: 'Fills, indicators, focus ring' },
+      { token: '--color-accent', usage: 'Fills and indicators' },
       { token: '--color-accent-2', usage: 'Secondary accent' },
       { token: '--color-accent-text', usage: 'Links, accent text and icons' },
       { token: '--color-accent-l', usage: 'Tinted fill' },
@@ -94,10 +93,19 @@ export const COLOR_GROUPS: TokenGroup[] = [
     ],
   },
   {
-    id: 'semantic',
-    title: 'Semantic',
+    id: 'selection',
+    title: 'Text selection',
     description:
-      'Each status ships as a foreground/background pair, so a Panel never has to derive its own tint.',
+      'Drag across this sentence to see the selection colours together.',
+    tokens: [
+      { token: '--color-selection-bg', usage: 'Selection background' },
+      { token: '--color-selection-text', usage: 'Selected text' },
+    ],
+  },
+  {
+    id: 'semantic',
+    title: 'Status colours',
+    description: 'Each status pairs a marker with a tinted background.',
     tokens: [
       { token: '--color-success', usage: 'Success foreground' },
       { token: '--color-success-bg', usage: 'Success fill' },
@@ -112,18 +120,17 @@ export const COLOR_GROUPS: TokenGroup[] = [
   {
     id: 'code',
     title: 'Code',
-    description:
-      'The syntax palette. Light theme uses a high-contrast set; dim and dark share a softer one.',
+    description: 'These colours also apply to the code samples on this page.',
     tokens: [
       { token: '--code-bg', usage: 'Code block background' },
-      { token: '--code-base', usage: 'Plain text' },
+      { token: '--code-base', usage: 'Plain text and punctuation' },
       { token: '--code-comment', usage: 'Comments' },
-      { token: '--code-red', usage: 'Keywords, tags' },
-      { token: '--code-blue', usage: 'Functions, attributes' },
+      { token: '--code-red', usage: 'Tags and booleans' },
+      { token: '--code-blue', usage: 'Functions and variables' },
       { token: '--code-green', usage: 'Strings' },
-      { token: '--code-purple', usage: 'Constants, numbers' },
-      { token: '--code-yellow', usage: 'Operators, punctuation' },
-      { token: '--code-teal', usage: 'Types' },
+      { token: '--code-purple', usage: 'Keywords and numbers' },
+      { token: '--code-yellow', usage: 'Operators, classes and attributes' },
+      { token: '--code-teal', usage: 'Properties and methods' },
     ],
   },
 ];
@@ -155,7 +162,7 @@ export const SHADOW_TOKENS: ShadowSpec[] = [
   { token: '--shadow-sm', usage: 'Resting cards, the default Surface' },
   { token: '--shadow-md', usage: 'Hover lift, toasts, code playgrounds' },
   { token: '--shadow-lg', usage: 'Dialogs, popovers, the font menu' },
-  { token: '--shadow-inset', usage: 'Recessed wells — SegmentedControl' },
+  { token: '--shadow-inset', usage: 'Segmented control track' },
 ];
 
 export const RADIUS_STEPS = [
@@ -172,23 +179,24 @@ export const RADIUS_STEPS = [
  * new code reaching for an existing speed instead of inventing one.
  */
 export const MOTION_STEPS = [
-  { label: '130ms', usage: 'Nav items, segmented control, font picker' },
-  { label: '150ms', usage: 'Table-of-contents links, dialogs' },
-  { label: '180ms', usage: 'Buttons' },
+  { label: '130ms', usage: 'Segmented control text colour' },
+  { label: '180ms', usage: 'Button feedback and command palette entrance' },
   { label: '200ms', usage: 'Card lift' },
-  { label: '220ms', usage: 'Theme change (background, border, colour)' },
+  { label: '210ms', usage: 'Article title scale' },
+  { label: '240ms', usage: 'Segmented control selection pill' },
+  { label: '340ms', usage: 'Lab preview transition' },
 ];
 
 export const KEYFRAMES = [
   {
     name: 'status-pulse',
     className: 'animate-status-pulse',
-    usage: 'Live indicator dots — StatusDot',
+    usage: 'Live indicator dots',
   },
   {
     name: 'cursor-blink',
     className: 'animate-cursor-blink',
-    usage: 'Typewriter caret — TypewriterText',
+    usage: 'Typewriter caret',
   },
 ];
 
@@ -201,7 +209,7 @@ export interface LayoutUtility {
 export const LAYOUT_UTILITIES: LayoutUtility[] = [
   {
     name: 'page-pad',
-    usage: 'Standard content pages — About, Uses, this page',
+    usage: 'About, Lab and this page',
     spec: '880px column · 24/20px padding → 40/52px at md',
   },
   {
@@ -230,12 +238,11 @@ export const EFFECT_UTILITIES = [
   {
     name: 'blueprint-bg',
     usage:
-      'The grid behind the content area. Two layers — 96px primary over 32px faint — offset so the lines land off-centre.',
+      'The grid behind the content area. Major lines every 96px, minor lines every 32px.',
   },
   {
     name: 'card-hover',
-    usage:
-      'Interactive card lift: 1px translate plus --shadow-md, in CSS rather than JS mouse handlers.',
+    usage: 'Lifts a card by 1px on hover and applies --shadow-md.',
   },
   {
     name: 'fancy-link',
@@ -244,7 +251,6 @@ export const EFFECT_UTILITIES = [
   },
   {
     name: 'no-animation',
-    usage:
-      'Escape hatch that freezes transitions, transforms and animations in a subtree.',
+    usage: 'Disables motion inside a container.',
   },
 ];
