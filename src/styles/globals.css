@@ -1413,16 +1413,6 @@ h2 em {
   .hero-pad:hover .hero-grid {
     opacity: 1;
   }
-
-  .project-link > .card {
-    transition: transform 240ms ease-out, box-shadow 200ms ease-out;
-  }
-  .project-link:hover > .card {
-    transform: perspective(900px) rotateX(var(--tilt-x, 0deg))
-      rotateY(var(--tilt-y, 0deg)) translateZ(5px);
-    transition-duration: 120ms;
-    box-shadow: var(--shadow-md);
-  }
 }
 
 @media (prefers-reduced-motion: no-preference) {

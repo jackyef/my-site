@@ -6,7 +6,6 @@ import { getFeaturedWritings } from '@/blog/featured';
 import { mergeWritings } from '@/blog/writings';
 import { PostRow } from '@/components/Blog/PostRow';
 import { TextLink } from '@/components/common/TextLink';
-import { SelectedProjects } from '@/components/home/SelectedProjects';
 import { HeroSection } from '@/components/home/HeroSection';
 import { BlogStats, WidgetGrid } from '@/components/home/WidgetGrid';
 import { PageMetaTags } from '@/components/Seo/PageMetaTags';
@@ -44,7 +43,6 @@ export default function Home({ featuredWritings, blogStats }: Props) {
           </div>
         </div>
 
-        <SelectedProjects />
         <WidgetGrid blogStats={blogStats} />
       </div>
     </>
