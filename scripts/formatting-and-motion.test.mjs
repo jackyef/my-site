@@ -2,7 +2,10 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 import { secondsToMMSS } from '../src/components/Audio/helpers.ts';
-import { calculateProjectilePath } from '../src/components/experiments/BallisticSlider/helpers.ts';
+import {
+  trajectory,
+  width,
+} from '../src/components/experiments/BallisticSlider/helpers.ts';
 import {
   formatDate,
   formatMonth,
@@ -38,27 +41,36 @@ describe('number grouping', () => {
 });
 
 describe('ballistic slider', () => {
-  const path = calculateProjectilePath(10, 30, 5, 2);
-  test('zero flight stays at origin', () =>
-    assert.deepEqual(calculateProjectilePath(10, 0, 5, 0), [{ x: 0, y: 0 }]));
+  const shot = trajectory(30);
+  const path = Array.from({ length: 33 }, (_, i) => shot.positionAt(i / 32));
+  test('zero flight stays at origin', () => {
+    const zero = trajectory(0);
+    assert.equal(zero.duration, 0);
+    assert.deepEqual(zero.positionAt(1), { x: 0, y: 0 });
+  });
   test('invalid flight never emits NaN coordinates', () =>
-    assert.deepEqual(calculateProjectilePath(10, 30, 5, NaN), [
-      { x: 0, y: 0 },
-    ]));
-  test('sample from launch through landing', () =>
-    assert.equal(path.length, 33));
+    assert.deepEqual(trajectory(NaN).positionAt(0.5), { x: 0, y: 0 }));
+  test('the guide and animation agree at launch and landing', () => {
+    assert.deepEqual(path[0], { x: 0, y: 0 });
+    assert.deepEqual(path.at(-1), { x: shot.range, y: 0 });
+  });
   test('horizontal progress is strictly increasing', () => {
     for (let i = 1; i < path.length; i++) assert.ok(path[i].x > path[i - 1].x);
   });
-  test('apex follows gravity', () =>
-    assert.ok(Math.abs(Math.max(...path.map((p) => p.y)) - 2.5) < 1e-9));
+  test('apex follows gravity', () => {
+    assert.ok(Math.abs(Math.max(...path.map((p) => p.y)) - width / 8) < 1e-9);
+    assert.equal(path[16].y, shot.peak);
+  });
   test('range uses horizontal velocity', () =>
-    assert.ok(Math.abs(path.at(-1).x - 10 * Math.sqrt(3)) < 1e-9));
-  test('exactly representable landing is emitted once', () => {
-    const vertical = calculateProjectilePath(10, 90, 10, 2);
+    assert.ok(Math.abs(path.at(-1).x - (width * Math.sqrt(3)) / 2) < 1e-9));
+  test('vertical flight lands once at the origin', () => {
+    const vertical = trajectory(90);
+    const samples = Array.from({ length: 32 }, (_, i) =>
+      vertical.positionAt((i + 1) / 32),
+    );
     assert.deepEqual(
-      vertical.filter((p) => p.y === 0).map((p) => p.x),
-      [0, vertical.at(-1).x],
+      samples.filter((p) => p.y === 0),
+      [{ x: 0, y: 0 }],
     );
   });
 });

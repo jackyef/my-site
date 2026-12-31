@@ -13,24 +13,28 @@ test.describe('Blog page', () => {
     await expect(posts.first()).toBeVisible();
   });
 
-  test('tag filtering works', async ({ page }) => {
-    // Find and click a tag chip
-    const firstTag = page.locator('a[href^="/blog?tags="]').first();
-    const tagExists = (await firstTag.count()) > 0;
+  test('an unknown tag can be cleared', async ({ page }) => {
+    await page.goto('/blog?tags=nonexistent-test-tag');
+    await expect(page.getByText(/No posts with these tags/)).toBeVisible();
+    await page.getByRole('link', { name: /Clear filter/ }).click();
+    await expect(page.getByText('All writings.')).toBeVisible();
+    await expect(page.locator('main a[href^="/posts/"]').first()).toBeVisible();
+  });
 
-    if (tagExists) {
-      await firstTag.click();
-
-      // Title should change to indicate filtering
-      await expect(page.getByText('Posts tagged')).toBeVisible();
-
-      // Clear filter link should appear
-      const clearFilter = page.getByText('Clear filter');
-      await expect(clearFilter).toBeVisible();
-
-      // Click clear filter to go back
-      await clearFilter.click();
-      await expect(page.getByText('All writings.')).toBeVisible();
-    }
+  test('clearing an empty search restores the list and focus', async ({
+    page,
+  }) => {
+    const search = page.getByRole('searchbox', { name: /Search writings/ });
+    const posts = page.locator('main a[href^="/posts/"]');
+    await expect(posts.first()).toBeVisible();
+    const count = await posts.count();
+    await search.fill('nonexistent-test-title');
+    await expect(page.getByText(/No matches\. Try another/)).toBeVisible();
+    await expect(posts).toHaveCount(0);
+    await search.press('Tab');
+    await page.keyboard.press('Enter');
+    await expect(search).toBeFocused();
+    await expect(search).toHaveValue('');
+    await expect(posts).toHaveCount(count);
   });
 });

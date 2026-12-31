@@ -48,36 +48,76 @@ type Props = {
 export default function About({ featuredWritings }: Props) {
   const [activeTab, setActiveTab] = useState('bio');
   const scrollRef = useRef<HTMLDivElement>(null);
-  const isScrollingRef = useRef(false);
+  const pendingScroll = useRef<AbortController | null>(null);
+
+  useEffect(() => () => pendingScroll.current?.abort(), []);
 
   const handleTabClick = useCallback((id: string) => {
     const section = document.getElementById(id);
-    if (!section) return;
+    const container = scrollRef.current?.closest('main');
+    if (!section || !container) return;
 
-    isScrollingRef.current = true;
+    pendingScroll.current?.abort();
+    const controller = new AbortController();
+    pendingScroll.current = controller;
     setActiveTab(id);
 
     const prefersReducedMotion = window.matchMedia(
       '(prefers-reduced-motion: reduce)',
     ).matches;
 
-    section.scrollIntoView({
-      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+    // scrollIntoView also scrolls the document when the last section
+    // runs out of room, carrying the fixed-height sidebar out of reach.
+    const offset = parseFloat(getComputedStyle(section).scrollMarginTop);
+    const target = () =>
+      Math.max(
+        0,
+        container.scrollTop +
+          section.getBoundingClientRect().top -
+          container.getBoundingClientRect().top -
+          offset,
+      );
+    const top = target();
+    const finish = () => {
+      controller.abort();
+      pendingScroll.current = null;
+      // The career chart and fonts can finish laying out during the scroll.
+      // Only correct a completed jump, never one the reader interrupted.
+      if (
+        Math.abs(container.scrollTop - top) < 1 &&
+        Math.abs(target() - top) > 1
+      ) {
+        container.scrollTo({ top: target(), behavior: 'instant' });
+      }
+    };
+    container.addEventListener('scrollend', finish, {
+      signal: controller.signal,
+    });
+    // Same-position jumps and older browsers may not emit scrollend.
+    const timer = window.setTimeout(finish, prefersReducedMotion ? 0 : 1200);
+    controller.signal.addEventListener('abort', () =>
+      window.clearTimeout(timer),
+    );
+
+    container.scrollTo({
+      top,
+      behavior: prefersReducedMotion ? 'instant' : 'smooth',
     });
 
     // Following one of these links should land you *in* the section, the way
     // a real anchor would — otherwise the next Tab press resumes from the nav
     // and walks back through everything above it.
     section.focus({ preventScroll: true });
-
-    // Allow the scroll spy to take over again after the scroll settles
-    setTimeout(
-      () => {
-        isScrollingRef.current = false;
-      },
-      prefersReducedMotion ? 0 : 800,
-    );
   }, []);
+
+  // A deep link can arrive before the career chart above Projects has its
+  // final height. Use the same alignment and focus as the section tabs.
+  useEffect(() => {
+    const id = location.hash.slice(1);
+    if (!TABS.some((tab) => tab.id === id)) return;
+    const frame = requestAnimationFrame(() => handleTabClick(id));
+    return () => cancelAnimationFrame(frame);
+  }, [handleTabClick]);
 
   // Track which section is in view on scroll
   // The actual scroll container is ContentArea (<main>), not our inner div
@@ -89,7 +129,7 @@ export default function About({ featuredWritings }: Props) {
     const TAB_IDS = TABS.map((t) => t.id);
 
     const handleScroll = () => {
-      if (isScrollingRef.current) return;
+      if (pendingScroll.current) return;
 
       const containerRect = container.getBoundingClientRect();
       const threshold = containerRect.top + containerRect.height * 0.25;
@@ -153,7 +193,7 @@ export default function About({ featuredWritings }: Props) {
             id="writings"
             aria-label="Writing"
             tabIndex={-1}
-            className="scroll-mt-12 focus:outline-none"
+            className="min-h-[calc(100dvh-3rem)] scroll-mt-12 focus:outline-none"
           >
             <WritingView featuredWritings={featuredWritings} />
           </section>

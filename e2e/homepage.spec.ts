@@ -29,3 +29,9 @@ test.describe('Homepage', () => {
     await expect(page.getByText('All writings')).toBeVisible();
   });
 });
+
+test('the blueprint effect respects reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await expect(page.locator('.hero-grid')).toBeHidden();
+});

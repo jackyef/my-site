@@ -22,13 +22,28 @@ export function SegmentedControl<T extends string>({
   className,
   labelClassName,
 }: SegmentedControlProps<T>) {
+  const selected = options.findIndex((option) => option.value === value);
   return (
     <div
       className={cn(
-        'flex rounded-[10px] p-[3px] overflow-hidden bg-(--color-bg) shadow-(--shadow-inset)',
+        'relative isolate grid grid-flow-col auto-cols-fr rounded-[10px] p-[3px] overflow-hidden bg-(--color-bg) shadow-(--shadow-inset)',
         className,
       )}
     >
+      {selected >= 0 && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-[3px] -z-10"
+        >
+          <span
+            className="segment-pill block h-full rounded-[7px] bg-(--color-bg-panel) shadow-(--shadow-thumb)"
+            style={{
+              width: 100 / options.length + '%',
+              transform: `translateX(${selected * 100}%)`,
+            }}
+          />
+        </span>
+      )}
       {options.map((opt) => (
         <button
           key={opt.value}
@@ -41,9 +56,9 @@ export function SegmentedControl<T extends string>({
             // Keep the control compact and consistent across input devices.
             // `pointer: coarse` previously added 22px on real iPhones, while
             // Chrome's narrow responsive viewport stayed at the base height.
-            'flex-1 flex items-center justify-center gap-1 px-[9px] py-[5px] text-[11px] font-medium cursor-pointer border-none font-[inherit] rounded-[7px] transition-[background,color,box-shadow] duration-[130ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--color-focus-ring)',
+            'flex items-center justify-center gap-1 px-[9px] py-[5px] text-[11px] font-medium cursor-pointer border-none font-[inherit] rounded-[7px] transition-colors duration-[130ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--color-focus-ring)',
             value === opt.value
-              ? 'bg-(--color-bg-panel) text-(--color-accent-text) shadow-(--shadow-thumb)'
+              ? 'bg-transparent text-(--color-accent-text)'
               : // ink-3, not ink-4: the unselected segments are the ones you
                 // have to read to know what you would be switching to, and
                 // ink-4 is the decorative tier at roughly 2.5:1.

@@ -9,6 +9,8 @@ import Document, {
 import { extractCss } from 'goober';
 import { getSandpackCssText } from '@codesandbox/sandpack-react';
 
+import { settings } from '@/blog/readingSettings';
+
 import {
   DEFAULT_PAIRING_ID,
   FONT_ATTRIBUTE,
@@ -72,6 +74,10 @@ export default class MyDocument extends Document<Props> {
           dangerouslySetInnerHTML={{
             __html: [
               `try {`,
+              `${JSON.stringify(settings)}.forEach(function(setting) {`,
+              `  var value = localStorage.getItem('reading-' + setting.key);`,
+              `  if (setting.options.indexOf(value) >= 0) document.documentElement.style.setProperty('--reading-' + setting.key, value);`,
+              `});`,
               `var __ids = ${JSON.stringify(PAIRING_IDS)};`,
               `var __font = localStorage.getItem(${JSON.stringify(FONT_STORAGE_KEY)});`,
               `document.documentElement.setAttribute(${JSON.stringify(FONT_ATTRIBUTE)}, __ids.indexOf(__font) > -1 ? __font : ${JSON.stringify(DEFAULT_PAIRING_ID)});`,

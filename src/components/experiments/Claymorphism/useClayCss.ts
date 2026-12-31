@@ -37,10 +37,9 @@ export const useClayCss = ({
   const innerShadowDark = `rgba(${baseShadowColor}, 0.3)`;
   const outerShadow = `rgba(${baseShadowColor}, 0.6)`;
 
-  const boxShadowCss = `box-shadow: inset ${innerX1} ${innerY1} ${innerBlur} ${innerSpread} ${innerShadowLight},
+  const boxShadow = `inset ${innerX1} ${innerY1} ${innerBlur} ${innerSpread} ${innerShadowLight},
   inset ${innerX2} ${innerY2} ${innerBlur} ${innerSpread} ${innerShadowDark},
-  ${outerX} ${outerY} ${outerBlur} ${outerSpread} ${outerShadow};
-  `;
+  ${outerX} ${outerY} ${outerBlur} ${outerSpread} ${outerShadow}`;
 
-  return { boxShadowCss };
+  return { boxShadow, boxShadowCss: `box-shadow: ${boxShadow};` };
 };

@@ -62,6 +62,31 @@ function rrect(w: number, h: number, r: number) {
 // ────────────────────────────────────────────
 
 export function HeroCTA() {
+  const [reduceMotion, setReduceMotion] = useState(false);
+
+  useEffect(() => {
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setReduceMotion(preference.matches);
+    sync();
+    preference.addEventListener('change', sync);
+    return () => preference.removeEventListener('change', sync);
+  }, []);
+
+  if (reduceMotion) {
+    return (
+      <Link
+        href="/about"
+        className="inline-flex items-center gap-2 rounded-xl border border-(--color-accent) px-6 py-3 text-[14px] font-medium text-(--color-accent-text) no-underline hover:bg-(--color-bg-hover)"
+      >
+        {CTA_TEXT} <span aria-hidden="true">→</span>
+      </Link>
+    );
+  }
+
+  return <AnimatedHeroCTA />;
+}
+
+function AnimatedHeroCTA() {
   const maskId = useId();
   const [scope, animate] = useAnimate<HTMLDivElement>();
   const [dims, setDims] = useState({ w: 0, h: 0 });
@@ -161,9 +186,8 @@ export function HeroCTA() {
     <div
       ref={scope}
       className="group relative inline-block"
-      onPointerEnter={() => setHovered(true)}
+      onPointerEnter={(event) => setHovered(event.pointerType === 'mouse')}
       onPointerLeave={() => setHovered(false)}
-      style={{ willChange: phase < 6 ? 'transform' : undefined }}
     >
       {/* ── elevation shadow ── */}
       <motion.span
@@ -296,6 +320,7 @@ export function HeroCTA() {
       {/* ── link content ── */}
       <Link
         href="/about"
+        aria-label={CTA_TEXT}
         className="relative z-1 inline-flex items-center gap-2 px-6 py-3 text-[14px] font-medium text-(--color-accent-text) no-underline cursor-pointer"
       >
         {/* invisible spacer — reserves full width so the button never resizes */}

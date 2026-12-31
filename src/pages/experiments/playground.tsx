@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import * as LZString from 'lz-string';
 import { useEffect, useState } from 'react';
 
@@ -47,9 +48,16 @@ const PlaygroundPage = () => {
         image={meta.image}
         publishDate={formatPostDate(meta.date)}
       />
-      <PageHeader eyebrow="Lab" title={meta.title} />
-
-      {isInitialized && <CodePlayground initialCode={initialCode} />}
+      <Link
+        href="/experiments"
+        className="inline-flex min-h-11 items-center text-[13px] text-(--color-accent-text) hover:underline"
+      >
+        ← All experiments
+      </Link>
+      <PageHeader title={meta.title} />
+      <div className="min-h-80" data-lab={'/experiments/' + experiment.slug}>
+        {isInitialized && <CodePlayground initialCode={initialCode} />}
+      </div>
     </div>
   );
 };

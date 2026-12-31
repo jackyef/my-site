@@ -27,6 +27,28 @@ test.describe('About page', () => {
     }
   });
 
+  test('Writing scrolls only the content pane and Bio remains reachable', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await sectionNav(page).getByRole('link', { name: 'Writing' }).click();
+    await expect(page.locator('#writings')).toBeFocused();
+    await expect
+      .poll(() =>
+        page
+          .locator('#writings')
+          .evaluate((el) => Math.round(el.getBoundingClientRect().top)),
+      )
+      .toBe(48);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(page.locator('.sidebar')).toBeInViewport({ ratio: 1 });
+    await sectionNav(page).getByRole('link', { name: 'Bio' }).click();
+    await expect(page.locator('#main-content')).toHaveJSProperty(
+      'scrollTop',
+      0,
+    );
+  });
+
   test('every section is present and reachable', async ({ page }) => {
     const ids = ['bio', 'career', 'projects', 'writings'];
 

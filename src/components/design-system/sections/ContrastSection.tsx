@@ -38,23 +38,18 @@ export function ContrastSection() {
   return (
     <Section
       id="contrast"
-      eyebrow="Foundations"
-      title={
-        <>
-          Contrast, <em>measured</em>
-        </>
-      }
-      intro="Every ink token against every surface token, computed in the browser with the WCAG 2.1 formula. This grid is the reason the ink ramp has four steps rather than however many looked nice — and it will go red the moment a token drifts."
+      title="Contrast"
+      intro="I check small text here first. Switch themes in the table to compare the same pair without changing the rest of the page."
     >
       <Block
         title="Ink on surface"
-        description="AA is the 4.5:1 floor for body text; AAA is 7:1. “AA Large” marks the 3:1 tier — a pass for headings at 18pt+, for bold text at 14pt+, and for UI boundaries, but not for body copy."
+        description="Body text needs 4.5:1 for AA and 7:1 for AAA. For large text, AA starts at 3:1."
         aside={
           <SegmentedControl
             options={THEME_OPTIONS}
             value={active}
             onChange={setSelected}
-            className="w-auto"
+            className="w-auto h-10 pointer-coarse:h-12"
           />
         }
       >
@@ -129,14 +124,9 @@ export function ContrastSection() {
         {/* On ink-3, not ink-4 — a footnote saying "don't put readable text on
             ink-4" has to take its own advice. */}
         <Text variant="caption" color="ink-3" className="mt-3 max-w-[68ch]">
-          <code className="font-mono">ink-4</code> is expected to fail here — it
-          is a decorative tier, for separator marks, sparkline fills and icons
-          that repeat information an adjacent element already carries. Nothing
-          that has to be read on its own should use it. Every other row is held
-          above the AA line by{' '}
-          <code className="font-mono">e2e/contrast.spec.ts</code>, which
-          resolves these same tokens in a browser and fails the build if one
-          drifts under.
+          I reserve <code className="font-mono">ink-4</code> for decoration. A
+          separator can fade into the background. A date still needs to be
+          readable.
         </Text>
       </Block>
     </Section>

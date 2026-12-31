@@ -9,17 +9,12 @@ export function PatternsSection() {
   return (
     <Section
       id="patterns"
-      eyebrow="Patterns"
-      title={
-        <>
-          Layout and <em>conventions</em>
-        </>
-      }
-      intro="The rules that are not components: where padding comes from, when a border is allowed, and the handful of CSS utilities that exist because three or more places needed the same rule set."
+      title="Layout patterns"
+      intro="The homepage has room for a grid of widgets. Articles use a narrower column with space for a table of contents."
     >
       <Block
         title="Page padding"
-        description="Every page picks one of these rather than writing its own padding. They all share the same 20 → 52px horizontal rhythm; what differs is the column width and the vertical space."
+        description="Side padding grows from 20px to 52px at 768px."
       >
         <div className="rounded-xl border border-(--color-border) bg-(--color-bg-panel) divide-y divide-(--color-border)">
           {LAYOUT_UTILITIES.map((u) => (
@@ -45,7 +40,7 @@ export function PatternsSection() {
 
       <Block
         title="Effects"
-        description="Cross-component CSS in globals.css. The bar for adding one is three or more components sharing the same rule set — below that it stays a Tailwind string at the call site."
+        description="Copy a class name to reuse the effect."
       >
         <div className="grid gap-3 sm:grid-cols-2">
           {EFFECT_UTILITIES.map((u) => (
@@ -64,14 +59,14 @@ export function PatternsSection() {
 
       <Block
         title="Blueprint grid"
-        description="The content area's background. Two line layers at different scales, offset from the origin so the grid does not line up with the content edge — which is what stops it reading as a table."
+        description="Every third line on the page background is a little stronger."
       >
         <div className="blueprint-bg h-32 rounded-xl border border-(--color-border)" />
       </Block>
 
       <Block
         title="Borders and dividers"
-        description="Because that grid is already drawing horizontal lines, a border-b inside the content area competes with it. The rule: separate sections with space, and keep borders for surfaces that have their own solid background."
+        description="I use spacing between sections so the background grid stays visible."
       >
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="rounded-lg border border-(--color-border) bg-(--color-bg-panel) px-4 py-4">
@@ -80,11 +75,10 @@ export function PatternsSection() {
               color="ink-2"
               className="font-semibold mb-1"
             >
-              Borders belong here
+              Cards and controls
             </Text>
             <Text variant="caption">
-              Panels and cards, the sidebar, and interactive controls — anywhere
-              the border marks an element boundary against a solid fill.
+              A border separates a card from its background.
             </Text>
           </div>
           <div className="rounded-lg border border-dashed border-(--color-border) px-4 py-4">
@@ -93,11 +87,10 @@ export function PatternsSection() {
               color="ink-2"
               className="font-semibold mb-1"
             >
-              Not here
+              Page sections
             </Text>
             <Text variant="caption">
-              Section dividers in the content area. Use gap, py or my instead —
-              the grid behind is already doing that job.
+              Leave space between sections with gap or padding.
             </Text>
           </div>
         </div>
@@ -105,7 +98,7 @@ export function PatternsSection() {
 
       <Block
         title="Focus and selection"
-        description="Both are set once, globally. Focus rings are never removed per component — where a control needs a different ring, it overrides the colour, not the visibility."
+        description="Press Tab to see the focus ring, then select a few words."
       >
         <div className="flex flex-wrap items-center gap-4">
           <button
@@ -125,7 +118,7 @@ export function PatternsSection() {
           lang="css"
           className="mt-4"
           code={`*:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-focus-ring);
   outline-offset: 2px;
 }
 
@@ -138,26 +131,23 @@ export function PatternsSection() {
 
       <Block
         title="Styling hierarchy"
-        description="In priority order. Each step down needs a reason the step above could not carry."
+        description="Here’s where I put styles for this site."
       >
         <ol role="list" className="list-none p-0 m-0 space-y-2">
           {[
             [
               'Tailwind utilities',
-              'First choice for all layout, spacing, type and colour. Use the v4 shorthand: text-(--color-ink), not the legacy bracket-var form.',
+              'I use utilities for layout and colour, including text-(--color-ink).',
             ],
             [
               'globals.css utility class',
-              'When three or more components share a rule set that Tailwind cannot express cleanly.',
+              'Shared layout rules like page-pad live here.',
             ],
             [
-              'goober css``',
-              'Only where pseudo-selectors or complex selectors are genuinely required.',
+              'Goober',
+              'Some older components use Goober for nested selectors.',
             ],
-            [
-              'Inline style',
-              'Motion values, and runtime values with no Tailwind equivalent. Never for static colour, spacing or type.',
-            ],
+            ['Inline style', 'The swatches above get their colour at runtime.'],
           ].map(([title, body], i) => (
             <li
               key={title}

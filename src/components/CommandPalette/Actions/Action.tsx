@@ -1,5 +1,6 @@
 import {
   ArrowUpRightIcon,
+  ArrowRightIcon,
   CircleDotIcon,
   MoonIcon,
   SunIcon,
@@ -60,6 +61,8 @@ export const Action = ({
     <CircleDotIcon size={14} aria-hidden="true" />
   ) : fontPairingId ? (
     <TypeIcon size={14} aria-hidden="true" />
+  ) : type === 'navigation' ? (
+    <ArrowRightIcon size={14} aria-hidden />
   ) : (
     <ArrowUpRightIcon size={14} aria-hidden="true" />
   );
@@ -125,7 +128,7 @@ export const Action = ({
         'rounded-md',
         'mx-1.5',
         'px-3',
-        'py-1.5',
+        'py-1.5 min-h-11 shrink-0 cursor-pointer',
         'text-left',
         'text-sm',
         'hover:bg-(--color-bg-hover)',

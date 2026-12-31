@@ -646,10 +646,35 @@ img {
    change, at different speeds and with different easing. Suppressed for the
    duration of the swap so exactly one of them plays. */
 html[data-theme-swapping],
-html[data-theme-swapping] *,
+html[data-theme-swapping] *:not(.segment-pill),
 html[data-theme-swapping] *::before,
 html[data-theme-swapping] *::after {
   transition: none !important;
+}
+
+/* Show the live theme control throughout the page crossfade. */
+html[data-theme-swapping] .theme-control {
+  view-transition-name: theme-control;
+}
+
+::view-transition-old(theme-control) {
+  display: none;
+}
+
+::view-transition-new(theme-control) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .segment-pill {
+    transition-property: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .segment-pill {
+    transition: transform 240ms cubic-bezier(0.32, 0.08, 0.24, 1);
+  }
 }
 
 body,
@@ -958,6 +983,11 @@ h2 em {
   font-size: var(--type-body-size);
 }
 
+.prose[data-reader] {
+  font-size: var(--reading-size, var(--type-body-size));
+  line-height: var(--reading-spacing, 1.75);
+}
+
 /* ── Hash-link anchors on headings ── */
 
 .prose :is(h1, h2, h3, h4, h5, h6) {
@@ -1231,4 +1261,203 @@ h2 em {
     padding-top: 0 !important;
     width: 100% !important;
   }
+}
+
+/* Leave the grid and navigation live during route changes. Theme and font
+   swaps use the browser's normal full-document transition. */
+:root[data-page-transition] {
+  view-transition-name: none;
+}
+
+:root[data-page-transition] #main-content {
+  view-transition-name: page-content;
+}
+
+::view-transition-old(page-content) {
+  animation: page-out 120ms ease-out both;
+}
+::view-transition-new(page-content) {
+  animation: page-in 210ms 90ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Move the two snapshots together, but keep each face at its own natural
+   width. A one-line list title can become a three-line heading. */
+@keyframes post-title-path {
+  from {
+    transform: var(--row-position);
+  }
+  to {
+    transform: var(--heading-position);
+  }
+}
+
+@keyframes post-title-fade {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes post-heading-in {
+  from {
+    transform: scale(0.76);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+:root[data-page-transition='open-post'] {
+  --title-settle: 210ms;
+  --title-end: calc(var(--title-travel) + var(--title-settle));
+}
+
+::view-transition-group(post-title) {
+  z-index: 1;
+}
+
+:root[data-page-transition='open-post']::view-transition-group(post-title) {
+  animation: post-title-path var(--title-travel) cubic-bezier(0.4, 0, 0.32, 1)
+    both;
+}
+
+:root[data-page-transition='open-post']::view-transition-old(post-title),
+:root[data-page-transition='close-post']::view-transition-new(post-title) {
+  width: var(--row-width);
+  height: auto;
+}
+
+:root[data-page-transition='open-post']::view-transition-old(post-title) {
+  animation: post-title-fade 95ms calc(var(--title-travel) - 20ms) ease-in-out
+    both;
+}
+
+:root[data-page-transition='open-post']::view-transition-new(post-title),
+:root[data-page-transition='close-post']::view-transition-old(post-title) {
+  width: var(--heading-width);
+  height: auto;
+  transform-origin: top left;
+}
+
+:root[data-page-transition='open-post']::view-transition-new(post-title) {
+  animation:
+    post-heading-in var(--title-settle) var(--title-travel)
+      cubic-bezier(0.33, 0, 0.2, 1) both,
+    post-title-fade 85ms var(--title-travel) ease-in-out reverse both;
+}
+
+/* Back shrinks the heading first, then returns the row to the list. */
+:root[data-page-transition='close-post']::view-transition-group(post-title) {
+  animation: post-title-path calc(var(--title-travel) * 0.8) 150ms
+    cubic-bezier(0.68, 0, 0.6, 1) reverse both;
+}
+
+:root[data-page-transition='close-post']::view-transition-old(post-title) {
+  animation:
+    post-heading-in 150ms ease-in-out reverse both,
+    post-title-fade 85ms 65ms ease-in-out both;
+}
+
+:root[data-page-transition='close-post']::view-transition-new(post-title) {
+  animation: post-title-fade 95ms 75ms ease-in-out reverse both;
+}
+
+/* MDX wraps the author's marked preview separately from the article body. */
+:root[data-page-transition='open-post'] article .prose [id$='-excerpt'] {
+  view-transition-name: post-preview;
+}
+
+:root[data-page-transition='open-post'] article > header {
+  view-transition-name: post-header;
+}
+
+::view-transition-new(post-header) {
+  animation: page-in 150ms calc(var(--title-end) - 110ms) ease-out both;
+}
+
+::view-transition-new(post-preview) {
+  animation: page-in 170ms var(--title-end) ease-out both;
+}
+
+:root[data-page-transition='open-post']::view-transition-new(page-content) {
+  animation: page-in 180ms calc(var(--title-end) + 85ms) ease-out both;
+}
+
+:root[data-page-transition='close-post']::view-transition-new(page-content) {
+  /* Keep the search field out of the returning title’s path. */
+  animation-delay: calc(85ms + var(--title-travel) * 0.8);
+  animation-duration: 155ms;
+}
+
+:root[data-page-transition='lab']::view-transition-new(page-content) {
+  animation-delay: 225ms;
+  animation-duration: 160ms;
+}
+
+/* Fill the changing frame without zooming or cropping either illustration. */
+::view-transition-group(lab-preview) {
+  overflow: hidden;
+  border-radius: 0.75rem 0.75rem 0 0;
+  background: var(--lab-background);
+  z-index: 1;
+  animation-duration: 340ms;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.25, 1);
+}
+::view-transition-old(lab-preview),
+::view-transition-new(lab-preview) {
+  object-fit: contain;
+  object-position: center;
+  height: 100%;
+}
+
+/* Anchor both grids to the stationary pane, even as the hero scrolls. */
+.hero-grid {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .hero-grid {
+    --grid-primary: color-mix(in oklab, var(--color-accent) 27%, transparent);
+    --grid-faint: color-mix(in oklab, var(--color-accent) 12%, transparent);
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    mask-image: radial-gradient(
+      circle 155px at var(--pointer-x, -200px) var(--pointer-y, -200px),
+      black, transparent
+    );
+    opacity: 0;
+    transition: opacity 240ms ease-out;
+  }
+  .hero-pad:hover .hero-grid {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .copy-confirmation path {
+    stroke-dasharray: 24;
+    animation: draw-check 200ms ease-out both;
+  }
+}
+
+@keyframes draw-check {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
 }

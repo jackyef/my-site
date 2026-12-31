@@ -1,6 +1,8 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 
 import type { PageData } from '../../../../types/types';
+
+const empty: PageData[] = [];
 
 export const postSearchUrl = (term: string) =>
   `/api/search?${new URLSearchParams({ q: term.trim() })}`;
@@ -27,14 +29,13 @@ export const usePostSearch = (query: string) => {
     },
     enabled,
     staleTime: Infinity,
-    placeholderData: keepPreviousData,
     retry: false,
   });
 
   return {
     isLoading: enabled && isPending,
     isError,
-    data: enabled && !isError ? data || [] : [],
+    data: enabled && !isError ? data || empty : empty,
     error,
     refetch,
   };

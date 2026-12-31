@@ -1,177 +1,108 @@
-import { css } from 'goober';
 import { useState } from 'react';
 import copy from 'clipboard-copy';
+import { CopyIcon, RotateCcwIcon } from 'lucide-react';
 
+import { Button } from '@/components/common/Button';
+import { Surface } from '@/components/common/Surface';
 import { highlight } from '@/components/common/CodeHighlight';
 import { toast } from '@/lib/toast';
 
-import { cn } from '@/utils/styles/classNames';
-
-import { useClayCss } from './useClayCss';
-
-const radianToDegree = (radian: number) => radian * (180 / Math.PI);
-const hexToRgb = (hex: `#${string}`) => {
-  const red = parseInt(hex.slice(1, 3), 16);
-  const green = parseInt(hex.slice(3, 5), 16);
-  const blue = parseInt(hex.slice(5, 7), 16);
-
-  return { red, green, blue };
-};
-
-/**
- * The inverse, and it has to pad.
- *
- * `<input type="color">` accepts `#rrggbb` and nothing else — it rejects the
- * value outright and falls back to black otherwise. Bare `toString(16)` drops
- * the leading zero on any channel under 16, so the default all-zero state
- * emitted `#000`, and a colour like rgb(10, 200, 5) emitted `#ac85`: four
- * characters, silently wrong, and not the colour anyone picked.
- */
-const rgbToHex = ({
-  red,
-  green,
-  blue,
-}: {
-  red: number;
-  green: number;
-  blue: number;
-}) =>
-  `#${[red, green, blue]
-    .map((channel) => channel.toString(16).padStart(2, '0'))
-    .join('')}`;
+import { ClayShapes, defaults, useShadow } from './ClayShapes';
 
 export const ClaymorphismTools = () => {
-  const [lightAngle, setLightAngle] = useState((1 * Math.PI) / 3);
-  const [elevation, setElevation] = useState(0.5);
-  const [baseShadowColors, setBaseShadowColors] = useState({
-    red: 0,
-    green: 0,
-    blue: 0,
-  });
-
-  const containerClass = css`
-    margin: 0 auto;
-    width: clamp(150px, 80vw, 400px);
-  `;
-
-  const { boxShadowCss } = useClayCss({
-    lightAngle,
-    elevation,
-    baseShadowColors,
-  });
-
-  const clayClass = css`
-    ${boxShadowCss}
-    border-radius: 30px;
-    transform: scale(var(--scale));
-    transition: 0.2s;
-  `;
-
-  const handleCodeCopy = () => {
-    copy(boxShadowCss);
-    toast({ text: 'Copied to clipboard!' });
+  const [settings, setSettings] = useState(defaults);
+  const { boxShadow, boxShadowCss } = useShadow(settings);
+  const copyCss = async () => {
+    try {
+      await copy(boxShadowCss);
+      toast({ text: 'CSS copied' });
+    } catch {
+      toast({ text: 'Copy failed. Select the CSS to copy it manually.' });
+    }
   };
-
   return (
-    <div
-      className="py-16"
-      style={
-        {
-          '--elevation': elevation,
-
-          '--scale': 'calc(1 + var(--elevation) * 0.05)',
-        } as any
-      }
-    >
-      <div
-        className={cn(
-          clayClass,
-          containerClass,
-          'bg-(--color-bg-panel)',
-          'p-8',
-          'flex',
-          'flex-col',
-          'space-y-4',
-        )}
-      >
-        <div className={cn('flex', 'flex-col', 'space-y-1')}>
-          <label htmlFor="shadowColor">Base shadow color</label>
-          <input
-            id="shadowColor"
-            name="shadowColor"
-            type="color"
-            value={rgbToHex(baseShadowColors)}
-            onChange={(e) =>
-              setBaseShadowColors(hexToRgb(e.target.value as `#${string}`))
-            }
-          />
-        </div>
-
-        <div className={cn('flex', 'flex-col', 'space-y-1')}>
-          <label htmlFor="lightSource">
-            Light source ({Math.round(radianToDegree(lightAngle))} degree)
-          </label>
-
-          <input
-            id="lightSource"
-            type="range"
-            min={0}
-            max={2 * Math.PI}
-            step={0.02}
-            value={lightAngle}
-            onChange={(e) => setLightAngle(Number(e.target.value) || 0)}
-          />
-        </div>
-
-        <div className={cn('flex', 'flex-col', 'space-y-1')}>
-          <label htmlFor="elevation">Elevation ({elevation})</label>
-          <input
-            id="elevation"
-            name="elevation"
-            type="range"
-            min={0.1}
-            max={1}
-            step={0.01}
-            value={elevation}
-            onChange={(e) => setElevation(Number(e.target.value) || 0)}
-          />
-        </div>
-      </div>
-
-      <div
-        className={cn(
-          clayClass,
-          'p-8',
-          'mt-16',
-          'mx-4',
-          'flex',
-          'flex-col',
-          'space-y-4',
-          // Was a hardcoded bg-gray-800. The code inside is now coloured by the
-          // --code-* palette, so the surface under it has to move with the
-          // theme too or light-theme ink lands on a dark box.
-          'bg-(--code-bg)',
-          'overflow-hidden',
-        )}
-      >
-        <pre
-          className="language-css rounded-md py-3 px-4 overflow-x-auto"
-          tabIndex={0}
-          role="button"
-          aria-label="Copy CSS code to clipboard"
-          onClick={handleCodeCopy}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              handleCodeCopy();
-            }
-          }}
+    <>
+      <Surface rounded="xl" className="overflow-hidden">
+        <div
+          data-lab-stage
+          className="grid place-items-center h-52 sm:h-72 bg-[#fce1c9]"
         >
-          <code className="language-css text-(--code-base)">
-            {highlight(boxShadowCss, 'css')}
-          </code>
-        </pre>
+          <ClayShapes boxShadow={boxShadow} large />
+        </div>
+        <div className="grid sm:grid-cols-[1fr_1fr_auto] gap-4 sm:gap-8 p-5 sm:p-6 text-sm">
+          {(
+            [
+              ['angle', 'Light angle', 0, 360, '°'],
+              ['elevation', 'Elevation', 10, 100, '%'],
+            ] as const
+          ).map(([key, label, min, max, unit]) => (
+            <div key={key} className="min-w-0">
+              <div className="flex justify-between gap-2">
+                <label htmlFor={key}>{label}</label>
+                <span className="tabular-nums text-(--color-ink-2)">
+                  {settings[key]}
+                  {unit}
+                </span>
+              </div>
+              <input
+                type="range"
+                className="w-full h-11 cursor-pointer accent-(--color-accent-text)"
+                id={key}
+                min={min}
+                max={max}
+                value={settings[key]}
+                aria-valuetext={settings[key] + unit}
+                onChange={(e) =>
+                  setSettings({ ...settings, [key]: e.target.valueAsNumber })
+                }
+              />
+            </div>
+          ))}
+          <label className="flex items-center justify-between sm:block">
+            Shadow color
+            <span className="relative flex items-center gap-2 h-11 font-mono text-(--color-ink-2) rounded-md focus-within:ring-2">
+              <span
+                className="size-6 rounded-full shadow-inner"
+                style={{ backgroundColor: settings.color }}
+              />
+              {settings.color}
+              <input
+                aria-label="Shadow color"
+                className="absolute inset-0 size-full opacity-0 cursor-pointer"
+                type="color"
+                value={settings.color}
+                onChange={(e) =>
+                  setSettings({ ...settings, color: e.target.value })
+                }
+              />
+            </span>
+          </label>
+        </div>
+      </Surface>
+      <div className="flex justify-center pr-6 sm:pr-0 sm:justify-between gap-2 mt-4 mb-2">
+        <Button
+          variant="ghost"
+          size="sm"
+          className="gap-2 min-h-11 cursor-pointer"
+          onClick={() => setSettings(defaults)}
+        >
+          <RotateCcwIcon size={15} aria-hidden />
+          Reset
+        </Button>
+        <Button
+          size="sm"
+          className="gap-2 min-h-11 cursor-pointer"
+          onClick={copyCss}
+        >
+          <CopyIcon size={15} aria-hidden />
+          Copy CSS
+        </Button>
       </div>
-    </div>
+      <pre className="bg-(--code-bg) p-5 rounded-xl whitespace-pre-wrap break-words text-[13px] leading-relaxed">
+        <code className="language-css text-(--code-base)">
+          {highlight(boxShadowCss, 'css')}
+        </code>
+      </pre>
+    </>
   );
 };

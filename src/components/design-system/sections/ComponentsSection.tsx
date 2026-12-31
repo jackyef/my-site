@@ -15,8 +15,6 @@ import { TextLink } from '@/components/common/TextLink';
 import { AnimatedNumber } from '@/components/common/AnimatedNumber';
 import { TypewriterText } from '@/components/common/TypewriterText';
 
-import { cn } from '@/utils/styles/classNames';
-
 import { Block, PropTable, Section, Snippet, type PropRow } from '../Scaffold';
 
 /** One primitive: what it is, what it looks like, and how to call it. */
@@ -63,28 +61,17 @@ function Spec({
       </div>
 
       <div className="px-5 py-3">
-        <div className="flex gap-1 mb-3">
-          {(propRows ? (['props', 'code'] as const) : (['code'] as const)).map(
-            (t) => (
-              <button
-                key={t}
-                type="button"
-                onClick={() => setTab(t)}
-                className={cn(
-                  'text-[11px] font-semibold tracking-[0.06em] uppercase cursor-pointer',
-                  'px-[9px] py-[4px] rounded-md border border-transparent bg-transparent',
-                  'transition-[background,color] duration-[130ms]',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-focus-ring)',
-                  (propRows ? tab : 'code') === t
-                    ? 'bg-(--color-bg-active) text-(--color-accent-text)'
-                    : 'text-(--color-ink-3) hover:text-(--color-ink-2)',
-                )}
-              >
-                {t === 'props' ? 'Props' : 'Usage'}
-              </button>
-            ),
-          )}
-        </div>
+        {propRows && (
+          <SegmentedControl<'props' | 'code'>
+            className="w-44 h-10 pointer-coarse:h-12 mb-3"
+            options={[
+              { value: 'props', label: 'Props' },
+              { value: 'code', label: 'Usage' },
+            ]}
+            value={tab}
+            onChange={setTab}
+          />
+        )}
         {propRows && tab === 'props' ? (
           <PropTable rows={propRows} />
         ) : (
@@ -114,18 +101,13 @@ export function ComponentsSection() {
   return (
     <Section
       id="components"
-      eyebrow="Components"
-      title={
-        <>
-          The <em>primitives</em>
-        </>
-      }
-      intro="Everything in src/components/common. These are live — the same imports the rest of the site uses, rendering in whatever theme and pairing you have selected. If one of them looks wrong here, it looks wrong everywhere."
+      title="Components"
+      intro="These are the same components I import on other pages. Try an example or open Usage to copy the code."
     >
       <Spec
         name="Button"
         file="common/Button"
-        summary="Polymorphic pill button in three variants. Pass as={Link} or as='a' to render a navigation control that still looks like a button."
+        summary="Use a button for an action. Pass a link component to navigate."
         demo={
           <div className="flex flex-col gap-5">
             <Row label="Variants">
@@ -159,7 +141,8 @@ export function ComponentsSection() {
             description: 'Render as Link, a, or any element.',
           },
         ]}
-        snippet={`import { Button } from '@/components/common/Button';
+        snippet={`import Link from 'next/link';
+import { Button } from '@/components/common/Button';
 
 <Button variant="secondary" size="sm">Read more</Button>
 <Button as={Link} href="/about">About me</Button>`}
@@ -168,7 +151,7 @@ export function ComponentsSection() {
       <Spec
         name="Surface"
         file="common/Surface"
-        summary="The container primitive: panel background, elevation, radius and an optional border. Card and every dialog build on it."
+        summary="A panel with adjustable corners, shadow and border."
         demo={
           <div className="grid gap-4 sm:grid-cols-3">
             {(['sm', 'md', 'lg'] as const).map((e) => (
@@ -216,7 +199,7 @@ export function ComponentsSection() {
       <Spec
         name="Card"
         file="common/Card"
-        summary="Surface plus padding presets and the hover lift. Use hover for anything clickable — it is a CSS transition, not a JS mouse handler."
+        summary="Card adds padding to Surface. Enable hover for clickable cards."
         demo={
           <div className="grid gap-4 sm:grid-cols-2">
             <Card padding="md">
@@ -240,7 +223,7 @@ export function ComponentsSection() {
             name: 'hover',
             type: 'boolean',
             defaultValue: 'false',
-            description: 'Adds .card-hover — 1px lift plus --shadow-md.',
+            description: 'Adds a 1px lift and --shadow-md on hover.',
           },
         ]}
         snippet={`import { Card } from '@/components/common/Card';
@@ -251,7 +234,7 @@ export function ComponentsSection() {
       <Spec
         name="Chip"
         file="common/Chip"
-        summary="Compact inline label in three sizes and three tones. Used for tags, tech stacks and status badges."
+        summary="A short label for a tag or status."
         demo={
           <div className="flex flex-col gap-5">
             <Row label="Variants">
@@ -288,23 +271,25 @@ export function ComponentsSection() {
       <Spec
         name="Panel"
         file="common/Panel"
-        summary="Callout block: semantic hairline, matching tint, and a marker dot. The colour never lands on text — half the semantic foregrounds fail AA on their own tint. Registered as an MDX component, so posts can use it directly."
+        summary="I use these callouts in articles. The marker and background carry the colour so the text stays legible."
         demo={
           <div className="space-y-3 [&>div]:my-0">
             <Panel type="info" title="Info">
-              <Text variant="body-sm">Neutral aside.</Text>
+              <Text variant="body-sm">The transcript stays in this tab.</Text>
             </Panel>
             <Panel type="success" title="Success">
-              <Text variant="body-sm">It worked.</Text>
+              <Text variant="body-sm">Transcript copied.</Text>
             </Panel>
             <Panel type="warning" title="Warning">
-              <Text variant="body-sm">Mind this.</Text>
+              <Text variant="body-sm">
+                Your browser may send audio to a speech service.
+              </Text>
             </Panel>
             <Panel type="danger" title="Danger">
-              <Text variant="body-sm">Do not do this.</Text>
+              <Text variant="body-sm">Microphone access is blocked.</Text>
             </Panel>
             <Panel type="accent" title="Accent">
-              <Text variant="body-sm">Worth noticing.</Text>
+              <Text variant="body-sm">You can also dictate in Indonesian.</Text>
             </Panel>
           </div>
         }
@@ -319,14 +304,14 @@ export function ComponentsSection() {
         snippet={`import { Panel } from '@/components/common/Panel';
 
 <Panel type="warning" title="Careful">
-  This is load-bearing.
+  Your browser may send audio to a speech service.
 </Panel>`}
       />
 
       <Spec
         name="SegmentedControl"
         file="common/SegmentedControl"
-        summary="Generic exclusive picker with an inset well. Drives the theme switcher, the chess time-control picker, and the contrast grid above."
+        summary="Pick one option. The theme switcher and contrast table both use this control."
         demo={
           <div className="max-w-[280px]">
             <SegmentedControl
@@ -373,7 +358,7 @@ export function ComponentsSection() {
       <Spec
         name="StatusDot"
         file="common/StatusDot"
-        summary="Small indicator dot, pulsing by default. The colour is an inline style on purpose — it is a runtime value with no Tailwind equivalent."
+        summary="A small dot marks a live status. Turn off the pulse for a static indicator."
         demo={
           <div className="flex flex-wrap items-center gap-6">
             {[
@@ -418,19 +403,18 @@ export function ComponentsSection() {
       <Spec
         name="TextLink"
         file="common/TextLink"
-        summary="Accent-coloured navigation link over next/link. For inline prose links inside long-form content, the .fancy-link utility is the richer treatment."
+        summary="Use TextLink for navigation and fancy-link for links inside a paragraph."
         demo={
           <div className="flex flex-col gap-3">
             <Text variant="body-sm">
-              A sentence with a <TextLink href="/design">TextLink</TextLink> in
-              it.
+              Browse the <TextLink href="/blog">blog archive</TextLink>.
             </Text>
             <Text variant="body-sm">
-              And one with a{' '}
+              See how I use{' '}
               <a href="#patterns" className="fancy-link">
-                fancy-link
-              </a>{' '}
-              in it.
+                spacing and borders
+              </a>
+              .
             </Text>
           </div>
         }
@@ -445,7 +429,7 @@ export function ComponentsSection() {
       <Spec
         name="Table"
         file="common/Table"
-        summary="Compound table with a panel wrapper and horizontal scroll. Registered for MDX, so posts get consistent tables without markup gymnastics."
+        summary="Wide tables scroll inside their panel. Articles use the same table styles."
         demo={
           <Table>
             <Table.THead>
@@ -477,7 +461,7 @@ export function ComponentsSection() {
       <Spec
         name="AnimatedNumber"
         file="common/AnimatedNumber"
-        summary="Counts up to its value with an expo ease-out, and scrambles while the value is still undefined — which is what the homepage widgets show while their data is in flight."
+        summary="The digits shuffle while a value loads, then count up to the result."
         demo={
           <div className="flex flex-wrap items-baseline gap-8">
             <span className="text-3xl font-bold text-(--color-ink)">
@@ -509,10 +493,10 @@ export function ComponentsSection() {
       <Spec
         name="TypewriterText"
         file="common/TypewriterText"
-        summary="Types its text out on entering the viewport, then blinks. Honours prefers-reduced-motion through the global rule."
+        summary="The text appears one character at a time when it scrolls into view."
         demo={
           <Text variant="body-sm" as="div">
-            <TypewriterText text="Hello — this is the design system." />
+            <TypewriterText text="Good morning, Jakarta." />
           </Text>
         }
         props={[
@@ -536,8 +520,8 @@ export function ComponentsSection() {
       />
 
       <Block
-        title="Also in common/"
-        description="Documented above under Foundations, since they are typography rather than components in their own right."
+        title="More shared components"
+        description="Other shared components and helpers in src/components/common."
       >
         <div className="flex flex-wrap gap-2">
           {[

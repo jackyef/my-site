@@ -1,3 +1,4 @@
+import { motion } from 'motion/react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
 
@@ -18,16 +19,25 @@ function NavButton({ item, isActive }: { item: NavItem; isActive: boolean }) {
   return (
     <Link
       href={item.href}
+      aria-label={item.label}
+      aria-current={isActive ? 'page' : undefined}
       className={cn(
-        'flex items-center gap-[9px] w-full px-[10px] py-3 lg:py-[7px] rounded-lg text-[13px] no-underline shrink-0 relative transition-[background,color] duration-[130ms]',
+        'flex items-center gap-[9px] w-full px-[10px] py-3 lg:py-[7px] rounded-lg text-[13px] no-underline shrink-0 relative isolate transition-[background-color,color] duration-[130ms]',
         'md:justify-center lg:justify-start',
         isActive
-          ? 'font-semibold text-(--color-accent-text) bg-(--color-bg-active)'
+          ? 'font-semibold text-(--color-accent-text)'
           : 'font-medium text-(--color-ink-3) bg-transparent hover:bg-(--color-bg-hover) hover:!text-(--color-ink-2)',
       )}
     >
       {isActive && (
-        <span className="hidden lg:block absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-4 bg-(--color-accent-2) rounded-r-[3px]" />
+        <motion.span
+          aria-hidden="true"
+          layoutId="sidebar-active"
+          transition={{ type: 'spring', stiffness: 640, damping: 50 }}
+          className="absolute inset-0 -z-10 rounded-lg bg-(--color-bg-active) pointer-events-none"
+        >
+          <span className="hidden lg:block absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-4 bg-(--color-accent-2) rounded-r-[3px]" />
+        </motion.span>
       )}
       {/* `items-center` lands the icon on the centre of the label's line box,
           but the eye reads the label's cap band, which sits 0.2–1.0px higher

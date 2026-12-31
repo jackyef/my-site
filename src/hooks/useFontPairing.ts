@@ -47,13 +47,20 @@ export function useFontPairing() {
   const pairing = mounted ? resolved : null;
 
   const setPairing = useCallback((id: PairingId) => {
-    localStorage.setItem(FONT_STORAGE_KEY, id);
+    try {
+      localStorage.setItem(FONT_STORAGE_KEY, id);
+    } catch {
+      /* Apply for this visit. */
+    }
 
     const apply = () => {
       document.documentElement.setAttribute(FONT_ATTRIBUTE, id);
     };
 
-    if (!document.startViewTransition) {
+    if (
+      !document.startViewTransition ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
       apply();
     } else {
       document.startViewTransition(apply);

@@ -13,6 +13,7 @@ export interface Experiment {
   /** Hub card and command palette label */
   label: string;
   description: string;
+  source: string;
   date: string;
   icon: LucideIcon;
   /** Extra command-palette search terms that aren't in the title/description */
@@ -29,38 +30,43 @@ export interface Experiment {
 export const EXPERIMENTS: readonly Experiment[] = [
   {
     slug: 'ballistic-slider',
+    source: 'BallisticSlider',
     title: 'Ballistic Slider',
     label: 'Ballistic Slider',
-    description: 'A slider with some ballistic physics baked in.',
+    description:
+      'Aim, let go, and hope the ball lands somewhere near 50% volume.',
     date: '2024-03-10T09:45:30.326Z',
     icon: SlidersHorizontalIcon,
     searchTerm: 'absurd ui physics drag aim',
   },
   {
     slug: 'playground',
+    source: 'CodePlayground',
     title: 'Code playground',
     label: 'Code playground',
     description:
-      'A playground for testing code snippets with framer-motion and tailwind css',
+      'Edit React, Motion and Tailwind code and see the result as you type.',
     date: '2023-07-05T09:45:30.326Z',
     icon: SquareCodeIcon,
     searchTerm: 'editor sandbox repl',
   },
   {
     slug: 'speech-to-text',
+    source: 'WebSpeechAPIDemo',
     title: 'Speech-to-text with Web Speech API',
     label: 'Speech-to-text',
     description:
-      "Speech-to-text demo using the Web Speech API's SpeechRecognition",
+      'Switch between English and Indonesian and see how the browser transcribes speech.',
     date: '2022-04-13T06:43:37.680Z',
     icon: MicIcon,
     searchTerm: 'voice dictation microphone',
   },
   {
     slug: 'claymorphism',
+    source: 'Claymorphism',
     title: 'Claymorphism-style CSS generator',
     label: 'Claymorphism',
-    description: 'Play around and generate claymorphism-style CSS!',
+    description: 'Move the light, adjust the shadows, then copy the CSS.',
     date: '2021-12-22T09:45:30.326Z',
     icon: PaletteIcon,
     searchTerm: 'css generator shadow clay',

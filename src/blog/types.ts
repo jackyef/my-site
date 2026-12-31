@@ -29,6 +29,7 @@ export type PostHeading = {
 };
 
 export type Post = {
+  related?: WritingItem[];
   link: string;
   metadata: PostMeta;
   headings: PostHeading[];

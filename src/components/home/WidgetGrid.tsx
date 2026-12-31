@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import React, { useState } from 'react';
 
 import { ChessComTimeControl } from 'types/chesscom';
@@ -120,12 +121,12 @@ function AboutWidget({ blogStats }: { blogStats: BlogStats }) {
       <div className="text-[13px] text-(--color-ink-3) mt-1">
         writings total
       </div>
-      <a
+      <Link
         href="/blog"
         className="inline-block mt-2 py-1 pointer-coarse:py-3 text-[13px] text-(--color-accent-text) no-underline hover:underline"
       >
         Read the blog →
-      </a>
+      </Link>
 
       <hr className="border-(--color-border) my-4" />
 
@@ -133,12 +134,12 @@ function AboutWidget({ blogStats }: { blogStats: BlogStats }) {
       <div className="text-[13px] text-(--color-ink-3)">
         A cozy little 3D room you can click around
       </div>
-      <a
+      <Link
         href="/resume"
         className="inline-block mt-1.5 py-1 pointer-coarse:py-3 text-[13px] text-(--color-accent-text) no-underline hover:underline"
       >
         🛋️ Step into the room →
-      </a>
+      </Link>
 
       <hr className="border-(--color-border) my-4" />
 

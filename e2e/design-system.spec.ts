@@ -252,3 +252,46 @@ test.describe('Design system page', () => {
     await expect(page).toHaveURL('/design');
   });
 });
+
+test('theme samples apply across the site and swatches copy the displayed value', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/design');
+  const dark = page
+    .getByRole('group', { name: 'Site theme' })
+    .getByRole('button', { name: /dark/i });
+  await expect(page.locator('#color .tabular-nums').first()).toContainText('#');
+  await dark.click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(dark).toHaveAttribute('aria-pressed', 'true');
+  const swatch = page
+    .locator('#color')
+    .getByRole('button', { name: /Copy dark #/ })
+    .first();
+  await swatch.click();
+  const hex = (await swatch.innerText()).match(/#[0-9a-f]{6}/i)?.[0];
+  expect(hex).toBeTruthy();
+  await expect
+    .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+    .toBe(hex);
+});
+test('heading measurements follow the responsive type scale', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 850 });
+  await page.goto('/design');
+  const hero = page.locator('#typography .hero-h1');
+  const metrics = page.locator('#typography .tabular-nums').first();
+  for (const width of [1440, 320]) {
+    await page.setViewportSize({ width, height: 850 });
+    const size = await hero.evaluate((el) => getComputedStyle(el).fontSize);
+    await expect(metrics).toContainText(size + ' / ');
+    await expect
+      .poll(() =>
+        page.locator('main').evaluate((el) => el.scrollWidth - el.clientWidth),
+      )
+      .toBe(0);
+  }
+});

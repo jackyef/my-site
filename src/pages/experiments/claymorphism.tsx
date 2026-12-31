@@ -1,4 +1,5 @@
-import { Heading } from '@/components/common/Heading';
+import Link from 'next/link';
+
 import { PageHeader } from '@/components/common/PageHeader';
 import { Text } from '@/components/common/Text';
 import { ClaymorphismTools } from '@/components/experiments/Claymorphism';
@@ -30,18 +31,27 @@ const ClaymorphismToolsPage = () => {
         publishDate={formatPostDate(meta.date)}
       />
 
-      <PageHeader eyebrow="Lab" title={meta.title} />
+      <Link
+        href="/experiments"
+        className="inline-flex min-h-11 items-center text-[13px] text-(--color-accent-text) hover:underline"
+      >
+        ← All experiments
+      </Link>
+      <PageHeader title={experiment.label} titleSpacing="mb-3" />
+      <p className="mb-7 text-(--color-ink-2)">
+        Move the light and lift the shapes off the page. Copy the shadow into
+        your own CSS.
+      </p>
+      <div data-lab={'/experiments/' + experiment.slug}>
+        <ClaymorphismTools />
 
-      <ClaymorphismTools />
-
-      <Heading level={4} className="mt-8 mb-4">
-        References
-      </Heading>
-      <Text color="ink-2" className="md:text-lg">
-        <ExternalLink href="https://uxdesign.cc/claymorphism-in-user-interfaces-1757fabaa377">
-          Claymorphism in User Interfaces – Michal Malewicz
-        </ExternalLink>
-      </Text>
+        <Text color="ink-2" className="mt-6 text-sm">
+          Inspired by{' '}
+          <ExternalLink href="https://uxdesign.cc/claymorphism-in-user-interfaces-1757fabaa377">
+            Claymorphism in User Interfaces – Michal Malewicz
+          </ExternalLink>
+        </Text>
+      </div>
     </div>
   );
 };

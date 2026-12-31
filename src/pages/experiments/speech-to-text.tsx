@@ -1,3 +1,5 @@
+import Link from 'next/link';
+
 import { PageHeader } from '@/components/common/PageHeader';
 import { getExperiment } from '@/components/experiments/constants';
 import { WebSpeechAPIDemo } from '@/components/experiments/WebSpeechAPIDemo';
@@ -27,9 +29,20 @@ const SpeechToolsPage = () => {
         publishDate={formatPostDate(meta.date)}
       />
 
-      <PageHeader eyebrow="Lab" title={meta.title} />
-
-      <WebSpeechAPIDemo />
+      <Link
+        href="/experiments"
+        className="inline-flex min-h-11 items-center text-[13px] text-(--color-accent-text) hover:underline"
+      >
+        ← All experiments
+      </Link>
+      <PageHeader title={experiment.label} titleSpacing="mb-3" />
+      <p className="mb-7 text-(--color-ink-2)">
+        Choose a language and speak into your microphone. The Web Speech API
+        turns your words into text as you talk.
+      </p>
+      <div data-lab={'/experiments/' + experiment.slug}>
+        <WebSpeechAPIDemo />
+      </div>
     </div>
   );
 };

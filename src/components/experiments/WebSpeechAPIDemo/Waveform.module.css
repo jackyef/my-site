@@ -1,0 +1,13 @@
+@media (prefers-reduced-motion: no-preference) {
+  .active span {
+    animation: pulse 540ms ease-in-out infinite alternate;
+  }
+}
+@keyframes pulse {
+  from {
+    transform: scaleY(0.4);
+  }
+  to {
+    transform: scaleY(1.45);
+  }
+}

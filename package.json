@@ -29,7 +29,7 @@
     "@types/prismjs": "^1.26.6",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",
-    "@types/three": "^0.185.3",
+    "@types/three": "0.182.0",
     "@types/webpack-env": "^1.18.8",
     "eslint": "^10.8.0",
     "eslint-config-prettier": "^10.1.8",
@@ -57,7 +57,7 @@
     "@feedback-fish/react": "^1.2.2",
     "@headlessui/react": "^2.2.10",
     "@heroicons/react": "^2.2.0",
-    "@next/bundle-analyzer": "^16.2.12",
+    "@next/bundle-analyzer": "^16.5.3",
     "@radix-ui/react-dialog": "^1.1.23",
     "@radix-ui/react-tooltip": "^1.2.16",
     "@radix-ui/react-visually-hidden": "^1.2.11",
@@ -76,7 +76,7 @@
     "match-sorter": "^8.3.0",
     "metadata-scraper": "^0.2.61",
     "motion": "^12.43.0",
-    "next": "^16.2.12",
+    "next": "^16.5.3",
     "next-mdx-remote": "^6.0.0",
     "prismjs": "1.30.0",
     "react": "^19.2.8",
@@ -84,9 +84,10 @@
     "react-flip-toolkit": "^7.2.4",
     "react-hot-toast": "^2.6.0",
     "tailwind-merge": "^3.6.0",
-    "three": "^0.185.1"
+    "three": "0.182.0"
   },
   "dependenciesComments": {
+    "three": "Keep three and @types/three on r182 until React Three Fiber replaces THREE.Clock, deprecated in r183.",
     "goober": "goober is used by react-hot-toast and in parts of the web where using Tailwind require too much customization"
   }
 }

@@ -9,9 +9,14 @@ import { cn } from '@/utils/styles/classNames';
 type Props = {
   headings: PostHeading[];
   activeSlug: string | null;
+  onNavigate?: () => void;
 };
 
-export const TableOfContents = ({ headings, activeSlug }: Props) => {
+export const TableOfContents = ({
+  headings,
+  activeSlug,
+  onNavigate,
+}: Props) => {
   const labelId = useId();
   const indicatorId = useId();
 
@@ -42,7 +47,16 @@ export const TableOfContents = ({ headings, activeSlug }: Props) => {
               )}
               <a
                 href={`#${heading.id}`}
-                onClick={() => {
+                aria-current={isActive ? 'location' : undefined}
+                onClick={(event) => {
+                  if (
+                    event.metaKey ||
+                    event.ctrlKey ||
+                    event.altKey ||
+                    event.shiftKey
+                  )
+                    return;
+                  onNavigate?.();
                   window.dispatchEvent(
                     new CustomEvent('blog:heading-active', {
                       detail: { slug: heading.id },
@@ -53,6 +67,7 @@ export const TableOfContents = ({ headings, activeSlug }: Props) => {
                   // `colors` is not a property, so the old value invalidated
                   // the whole declaration and nothing transitioned
                   'block py-1 no-underline transition-[color,transform] duration-150 leading-[1.4]',
+                  onNavigate && 'flex items-center min-h-11',
                   heading.level === 3 ? 'text-[12px]' : 'text-[13px]',
                   'hover:text-(--color-ink-2)',
                   isActive
