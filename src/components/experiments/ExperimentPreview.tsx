@@ -1,6 +1,7 @@
 import { Volume2Icon } from 'lucide-react';
 
 import { useClayCss } from './Claymorphism/useClayCss';
+import { Waveform } from './WebSpeechAPIDemo/Waveform';
 
 function Trajectory() {
   return (
@@ -62,21 +63,7 @@ function Clay() {
 function SpeechSample() {
   return (
     <div className="flex flex-col items-center gap-2 text-(--color-accent-text)">
-      <div className="flex h-12 gap-[3px] items-center">
-        {Array.from({ length: 36 }, (_, i) => (
-          <span
-            key={i}
-            className="w-[3px] rounded-full bg-current"
-            style={{
-              height:
-                4 +
-                40 *
-                  Math.sin((i * Math.PI) / 36) ** 2 *
-                  Math.abs(Math.sin(1.1 * i)),
-            }}
-          />
-        ))}
-      </div>
+      <Waveform />
       <p lang="id" className="font-serif text-xl italic">
         “Selamat pagi, Jakarta.”
       </p>
