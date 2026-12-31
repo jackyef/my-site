@@ -958,6 +958,11 @@ h2 em {
   font-size: var(--type-body-size);
 }
 
+.prose[data-reader] {
+  font-size: var(--reading-size, var(--type-body-size));
+  line-height: var(--reading-spacing, 1.75);
+}
+
 /* ── Hash-link anchors on headings ── */
 
 .prose :is(h1, h2, h3, h4, h5, h6) {

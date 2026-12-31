@@ -134,15 +134,67 @@ export const getPost = async (filePath: string) => {
   return getPostFromMDXContent(mdxContent, link);
 };
 
-export const getPostBySlug = async (slug: string) => {
-  const filePath = path.join(
-    process.cwd(),
-    'src/pages/posts',
-    `${slug}`,
-    'index.mdx',
-  );
+// Public tags are broad. Group related pieces more narrowly for Read next.
+const topics = [
+  [
+    'leveraging-ai-for-the-rest-of-us',
+    'what-makes-a-senior-in-the-ai-driven-era',
+    'a-year-into-working-remotely-a-retrospective',
+  ],
+  [
+    'a-year-into-working-remotely-a-retrospective',
+    '6-things-i-learned-during-my-remote-job-search',
+    'tech-folks-take-care-of-yourself',
+  ],
+  [
+    '1brc-nodejs-learnings',
+    'building-an-audio-loop-player-on-the-web',
+    'transitioning-between-2-different-elements-with-flip',
+  ],
+  [
+    'building-a-blog-with-next-preact-tailwind',
+    'writing-your-own-css-in-js-library',
+    'web-security-implications-of-3rd-party-resources',
+  ],
+];
 
-  return getPost(filePath);
+export const getPostBySlug = async (slug: string) => {
+  const directory = path.join(process.cwd(), 'src/pages/posts');
+  const post = await getPost(path.join(directory, slug, 'index.mdx'));
+  const similar = topics.filter((group) => group.includes(slug)).flat();
+  const candidates = fs
+    .readdirSync(directory)
+    .filter((other) => other !== slug)
+    .map((other) => {
+      const content = getMDXContent(
+        path.join(directory, other, 'index.mdx'),
+        true,
+      );
+      const shared = getTagsInFrontMatter(content).filter((tag) =>
+        post.metadata.tags.includes(tag),
+      );
+      return {
+        content,
+        link: '/posts/' + other,
+        topic: similar.includes(other),
+        shared: shared.length,
+        date: getDateInFrontMatter(content).getTime(),
+      };
+    })
+    .sort(
+      (a, b) =>
+        Number(b.topic) - Number(a.topic) ||
+        b.shared - a.shared ||
+        b.date - a.date,
+    );
+  const related = await Promise.all(
+    candidates.slice(0, 2).map(async ({ content, link }) => {
+      const { metadata } = await getPostFromMDXContent(content, link, true);
+      const { title, tags, date, readingTime } = metadata;
+      return { title, tags, date, readingTime, link, isExternal: false };
+    }),
+  );
+  return { ...post, related };
 };
 
 export const getPosts = async ({
