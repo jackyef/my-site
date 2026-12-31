@@ -45,8 +45,8 @@ function SpeechSample() {
   return (
     <div className="flex flex-col items-center gap-2 text-(--color-accent-text)">
       <Waveform />
-      <p lang="id" className="font-serif text-xl italic">
-        “Selamat pagi, Jakarta.”
+      <p lang="en" className="font-serif text-xl italic">
+        “Good morning, Jakarta.”
       </p>
     </div>
   );
