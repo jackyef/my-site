@@ -62,3 +62,18 @@ test('Lab shares just the illustration in both directions', async ({
     '/experiments contain',
   );
 });
+
+test('the speech waveform hydrates on both direct entry points', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+  for (const url of ['/experiments', '/experiments/speech-to-text']) {
+    await page.goto(url);
+    await expect(page.getByText(/Good morning, Jakarta/)).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    expect(errors, url).toEqual([]);
+  }
+});

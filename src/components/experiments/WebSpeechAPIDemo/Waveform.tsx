@@ -14,11 +14,13 @@ export function Waveform({ listening = false }: { listening?: boolean }) {
           key={i}
           className="w-[3px] rounded-full bg-current"
           style={{
-            height:
+            // Keep the server markup and browser CSS serialization identical.
+            height: Math.round(
               4 +
-              40 *
-                Math.sin((i * Math.PI) / 36) ** 2 *
-                Math.abs(Math.sin(1.1 * i)),
+                40 *
+                  Math.sin((i * Math.PI) / 36) ** 2 *
+                  Math.abs(Math.sin(1.1 * i)),
+            ),
             animationDelay: -i * 67 + 'ms',
           }}
         />
