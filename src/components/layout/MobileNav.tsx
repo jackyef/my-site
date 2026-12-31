@@ -205,6 +205,7 @@ export function MobileNav() {
                 <div className="border-t border-(--panel-tray-edge) bg-(--panel-tray) px-5 py-3 flex items-center gap-2">
                   <div className="flex-1 min-w-0">
                     <SegmentedControl
+                      className="theme-control"
                       options={THEME_OPTS}
                       value={theme}
                       onChange={setTheme}

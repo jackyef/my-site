@@ -22,14 +22,12 @@ test.describe('Navigation', () => {
     await page.goto('/');
 
     // Wait for client hydration
-    await page.waitForFunction(
-      () => document.documentElement.hasAttribute('data-theme'),
-    );
+    await page
+      .locator('.sidebar .theme-control .segment-pill')
+      .waitFor({ state: 'attached' });
 
     const getTheme = () =>
-      page.evaluate(() =>
-        document.documentElement.getAttribute('data-theme'),
-      );
+      page.evaluate(() => document.documentElement.getAttribute('data-theme'));
 
     const initialTheme = await getTheme();
     expect(initialTheme).toBeTruthy();
@@ -40,21 +38,49 @@ test.describe('Navigation', () => {
 
     if (dimVisible) {
       await dimButton.click();
-      await expect
-        .poll(() => getTheme())
-        .toBe('dim');
+      await expect.poll(() => getTheme()).toBe('dim');
     } else {
       // Compact theme button — click to cycle
-      const themeButton = page.locator(
-        'button[aria-label*="theme"]',
-      );
+      const themeButton = page.locator('button[aria-label*="theme"]');
       if ((await themeButton.count()) > 0) {
         const before = await getTheme();
         await themeButton.click();
-        await expect
-          .poll(() => getTheme())
-          .not.toBe(before);
+        await expect.poll(() => getTheme()).not.toBe(before);
       }
     }
   });
+});
+
+test('the theme pill slides to the selected button and respects reduced motion', async ({
+  page,
+}) => {
+  await page.addInitScript(() => localStorage.setItem('theme', 'light'));
+  await page.goto('/');
+  const picker = page.locator('.sidebar .theme-control');
+  const pill = picker.locator('.segment-pill');
+  await pill.evaluate((el) =>
+    el.addEventListener(
+      'transitionrun',
+      () => el.setAttribute('data-moving', 'true'),
+      { once: true },
+    ),
+  );
+  await picker.getByTitle('Dark').click();
+  await expect(pill).toHaveAttribute('data-moving', 'true');
+  const aligned = () =>
+    picker.evaluate((el) => {
+      const thumb = el.querySelector('.segment-pill')!.getBoundingClientRect();
+      const selected = el
+        .querySelector('[aria-pressed=true]')!
+        .getBoundingClientRect();
+      return (
+        Math.abs(thumb.left - selected.left) < 1 &&
+        Math.abs(thumb.width - selected.width) < 1
+      );
+    });
+  await expect.poll(aligned).toBe(true);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await picker.getByTitle('Light').click();
+  expect(await pill.evaluate((el) => el.getAnimations().length)).toBe(0);
+  await expect.poll(aligned).toBe(true);
 });

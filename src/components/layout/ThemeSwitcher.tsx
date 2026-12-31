@@ -68,7 +68,7 @@ export function ThemeSwitcher({
       options={THEME_OPTIONS}
       value={theme}
       onChange={onThemeChange}
-      className="w-full"
+      className="theme-control w-full"
       labelClassName="hidden lg:inline"
     />
   );

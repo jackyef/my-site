@@ -646,10 +646,35 @@ img {
    change, at different speeds and with different easing. Suppressed for the
    duration of the swap so exactly one of them plays. */
 html[data-theme-swapping],
-html[data-theme-swapping] *,
+html[data-theme-swapping] *:not(.segment-pill),
 html[data-theme-swapping] *::before,
 html[data-theme-swapping] *::after {
   transition: none !important;
+}
+
+/* Show the live theme control throughout the page crossfade. */
+html[data-theme-swapping] .theme-control {
+  view-transition-name: theme-control;
+}
+
+::view-transition-old(theme-control) {
+  display: none;
+}
+
+::view-transition-new(theme-control) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .segment-pill {
+    transition-property: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .segment-pill {
+    transition: transform 240ms cubic-bezier(0.32, 0.08, 0.24, 1);
+  }
 }
 
 body,

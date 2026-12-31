@@ -55,8 +55,9 @@ export function useTheme() {
     // shell's surfaces each carry a 0.22s colour transition, which would
     // otherwise run *underneath* the view transition's cross-fade — the same
     // change animated twice, at two different speeds.
+    // Name the control before capture so its old pill isn't in the page snapshot.
+    root.setAttribute('data-theme-swapping', '');
     const apply = () => {
-      root.setAttribute('data-theme-swapping', '');
       root.setAttribute('data-theme', t);
     };
 
