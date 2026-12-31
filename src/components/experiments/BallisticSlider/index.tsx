@@ -1,300 +1,261 @@
-import { VolumeIcon, Volume1Icon, Volume2Icon } from 'lucide-react';
-import {
-  MouseEventHandler,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
-import { useAnimate, motion } from 'motion/react';
+import { CrosshairIcon, PlayIcon, Volume2Icon } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+
+import { Button } from '@/components/common/Button';
+import { Surface } from '@/components/common/Surface';
 
 import { clamp } from '@/utils/math';
 
-import { Debugger } from './Debugger';
-import { TrackDebugger } from './TrackDebugger';
-import { calculateProjectilePath } from './helpers';
+const width = 400;
+const baseline = 208;
 
-type Props = {
-  label?: string;
-  height?: number;
-  debug?: boolean;
-  onValueChange?: (value: number) => void;
-};
-
-type SliderState = 'idle' | 'dragging' | 'firing';
-type Coordinate = { x: number; y: number };
-
-const PROJECTILE_SIZE = 12;
-
-export const BallisticSlider = ({
-  label = 'Adjust value',
-  height = 100,
-  debug = false,
-  onValueChange,
-}: Props) => {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const projectilePathRef = useRef<SVGPathElement>(null);
-  const valueRef = useRef<number>(0);
-  const maxDistanceRef = useRef<number>(0);
-  const pathRef = useRef<Coordinate[]>([]);
-
-  const [state, setState] = useState<SliderState>('idle');
-  const [value, setValue] = useState(0);
-  const [scope, animate] = useAnimate();
-
-  const handleValueChange = async (newValue: number) => {
-    const paths = pathRef.current;
-
-    if (!paths) return;
-
-    const distance = (newValue / 100) * maxDistanceRef.current;
-    const yOffset = PROJECTILE_SIZE / 2;
-    const xOffset = PROJECTILE_SIZE / 2;
-
-    scope.current.style['offset-path'] = `path("${[
-      `M ${xOffset},${yOffset}`,
-      paths.map((p) => `${xOffset + p.x},${yOffset - p.y}`).join(' '),
-      `${xOffset + distance},${yOffset}`,
-    ].join(' ')}")`;
-
-    await animate(
-      scope.current,
-      {
-        offsetDistance: '50%',
-      },
-      {
-        ease: 'circOut',
-        duration: 1,
-      },
-    );
-    await animate(
-      scope.current,
-      {
-        offsetDistance: '100%',
-      },
-      {
-        ease: 'easeIn',
-        duration: 0.5,
-      },
-    );
-
-    setState('idle');
-    setValue(newValue);
-    onValueChange?.(newValue);
+// Fixed launch speed with v²/g equal to one track. Horizontal speed is
+// constant, so the same parabola describes the aim guide and every frame.
+function trajectory(degrees: number) {
+  const angle = (degrees * Math.PI) / 180;
+  const range = width * Math.sin(2 * angle);
+  const peak = (width * Math.sin(angle) ** 2) / 2;
+  return {
+    range,
+    peak,
+    volume: Math.round((100 * range) / width),
+    duration: 780 * Math.sin(angle),
   };
+}
 
-  const Icon = (() => {
-    if (state !== 'idle') return VolumeIcon;
-    if (value > 66) return Volume2Icon;
-    if (value > 33) return Volume1Icon;
-    return VolumeIcon;
-  })();
-
-  const startFiring = () => {
-    if (state === 'dragging') {
-      setState('firing');
-      handleValueChange(valueRef.current);
-    }
-  };
-
-  const startDragging = () => {
-    if (state === 'idle') {
-      setState('dragging');
-
-      const yOffset = PROJECTILE_SIZE / 2;
-      const xOffset = PROJECTILE_SIZE / 2;
-      const distance = (value / 100) * maxDistanceRef.current;
-
-      // Set a straight path to starting position
-      scope.current.style['offset-path'] = `path("${[
-        `M ${xOffset},${yOffset}`,
-        `${xOffset + distance},${yOffset}`,
-      ].join(' ')}")`;
-
-      // You read that right. We intentionally ask framer-motion to animate to
-      // -0%; Using 0%, it won't work for some reason. 🤷‍♂️
-      animate(scope.current, { offsetDistance: '-0%' }, { ease: 'easeInOut' });
-    }
-  };
-
-  const handlePointerMove = useCallback(
-    (x: number, y: number) => {
-      if (state !== 'dragging') return;
-
-      const c = containerRef.current;
-      const b = buttonRef.current;
-      const p = projectilePathRef.current;
-
-      if (!c || !b || !p) return;
-
-      // Assume the container has a height of y and width of x
-      // The max distance for the projectile will be x
-      // minus some margins
-      const maxDistance = c.clientWidth - 32;
-
-      // We use the following formula as the premise.
-      // v = sqrt(2 * g * x)
-      // Assume g = 4, doesn't really matter since we are not simulating earth gravity;
-      // just a random number to simulate gravity acceleration (or rather, deceleration in this case)
-      const g = 4;
-      // We add a factor of 1.02, so the max distance can be reached even if
-      // the angle isn't exactly 45 degrees, to improve usability
-      const initialVelocity = Math.sqrt(1.02 * g * maxDistance);
-
-      // Next, we can calculate the firing angle based on mouse position and the button position
-      const buttonOriginX = b.offsetLeft + b.offsetWidth / 2;
-      const buttonOriginY = height / 2;
-      const angleDegree =
-        Math.atan2(y - buttonOriginY, x - buttonOriginX) * -(180 / Math.PI);
-      const vy = initialVelocity * Math.sin(angleDegree * (Math.PI / 180));
-      const timeInAir = angleDegree < 0 ? 0 : (2 * vy) / 4;
-
-      const projectedDistance = clamp(
-        0,
-        initialVelocity * Math.cos(angleDegree * (Math.PI / 180)) * timeInAir,
-        maxDistance,
-      );
-
-      const sliderValue = (projectedDistance / maxDistance) * 100;
-
-      // These are for the debugger UIs
-      c.style.setProperty('--button-x', `${buttonOriginX}px`);
-      c.style.setProperty('--button-y', `${buttonOriginY}px`);
-      c.style.setProperty('--mouse-x', `${x}px`);
-      c.style.setProperty('--mouse-y', `${y}px`);
-      c.style.setProperty('--angle-degree', `'${angleDegree.toFixed(0)}°'`);
-      c.style.setProperty('--projected-distance', `${projectedDistance}px`);
-      c.style.setProperty('--slider-value', `'${sliderValue.toFixed(0)}%'`);
-
-      const paths = calculateProjectilePath(
-        initialVelocity,
-        angleDegree,
-        g,
-        timeInAir,
-      );
-
-      valueRef.current = Math.round(sliderValue);
-      maxDistanceRef.current = Math.round(maxDistance);
-      pathRef.current = paths;
-
-      p.setAttribute(
-        'd',
-        [
-          `M 0 ${height / 2}`,
-          paths.map((p) => `L ${p.x} ${height / 2 - p.y}`).join(' '),
-          `${projectedDistance} ${height / 2}`,
-        ].join(' '),
-      );
-    },
-    [height, state],
+export function BallisticSlider() {
+  const [angle, setAngle] = useState(62);
+  const [volume, setVolume] = useState(0);
+  const [debug, setDebug] = useState(false);
+  const [phase, setPhase] = useState<'ready' | 'aiming' | 'flying' | 'landed'>(
+    'ready',
   );
+  const ball = useRef<HTMLSpanElement>(null);
+  const frame = useRef(0);
+  const flying = phase === 'flying';
+  const { range, peak, duration, volume: target } = trajectory(angle);
 
-  const handleMouseMove: MouseEventHandler = (e) => {
-    if (state !== 'dragging') return;
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
 
-    const c = containerRef.current;
-
-    if (!c) return;
-
-    const containerRect = c.getBoundingClientRect();
-    const mouseX = e.clientX - containerRect.left;
-    const mouseY = e.clientY - containerRect.top;
-
-    handlePointerMove(mouseX, mouseY);
-  };
-
-  // Touch events have to be handled differently.
-  // We need to prevent touchmove causing scrolling by doing e.preventDefault().
-  // This requires the eventListener to be non-passive.
-  // React automatically sets passive to true, when passing onTouchMove prop,
-  // so we have to bypass it and addEventListener to the DOM node directly.
-  useEffect(() => {
-    const c = containerRef.current;
-    if (!c) return;
-    if (state !== 'dragging') return;
-
-    const handleTouchMove = (e: TouchEvent) => {
-      e.preventDefault();
-
-      const containerRect = c.getBoundingClientRect();
-      const touch = e.touches[0] || e.changedTouches[0];
-
-      const mouseX = touch.pageX - containerRect.left;
-      const mouseY = touch.pageY - containerRect.top;
-
-      handlePointerMove(mouseX, mouseY);
+  function launch(degrees: number) {
+    const shot = trajectory(degrees);
+    const start = performance.now();
+    setAngle(degrees);
+    setPhase('flying');
+    const tick = (now: number) => {
+      const t = shot.duration ? clamp(0, (now - start) / shot.duration, 1) : 1;
+      const x = (shot.range * t) / width;
+      const y = (-4 * shot.peak * t * (1 - t)) / baseline;
+      if (ball.current)
+        ball.current.style.transform = `translate(${x * 100}%, ${y * 100}%)`;
+      if (t < 1) frame.current = requestAnimationFrame(tick);
+      else {
+        setVolume(shot.volume);
+        setPhase('landed');
+      }
     };
+    tick(
+      matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? start + 1000
+        : start,
+    );
+  }
 
-    c.addEventListener('touchmove', handleTouchMove, { passive: false });
-
-    return () => {
-      c.removeEventListener('touchmove', handleTouchMove);
-    };
-  }, [state, handlePointerMove]);
-
-  const showDebugger = debug && state !== 'idle';
+  function aim(degrees: number) {
+    setAngle(clamp(0, Math.round(degrees), 90));
+    setPhase('ready');
+    if (ball.current) ball.current.style.transform = '';
+  }
 
   return (
-    <div
-      ref={containerRef}
-      onMouseUpCapture={startFiring}
-      onTouchEndCapture={startFiring}
-      onMouseMove={handleMouseMove}
-      style={{ height }}
-      className="flex items-center justify-start relative overflow-y-visible"
-    >
-      <button
-        className="relative isolate flex outline-none focus:outline-none text-(--color-ink)"
-        aria-label={label}
-        aria-valuemin={0}
-        aria-valuenow={value}
-        aria-valuemax={100}
-        draggable={false}
-        ref={buttonRef}
-        onMouseDown={startDragging}
-        onTouchStart={startDragging}
-      >
-        <motion.div
-          initial="idle"
-          animate={state}
-          variants={{
-            idle: { rotateZ: 0, origin: 0.5, x: 0 },
-            dragging: { rotateZ: -45, x: 16, y: 2 },
-            firing: { rotateZ: -45, x: 16, y: 2 },
+    <Surface rounded="xl" className="overflow-hidden">
+      <div className="bg-(--color-bg-active) px-4 sm:px-8 py-5 sm:py-7 text-(--color-accent-text)">
+        <div className="flex justify-between items-baseline">
+          <span className="eyebrow">Volume</span>
+          <output
+            aria-label="Volume"
+            className="font-serif font-bold text-4xl tabular-nums"
+          >
+            {volume}%
+          </output>
+        </div>
+        <div className="flex items-end gap-2 max-w-[570px] mx-auto pr-3 pb-8">
+          <button
+            type="button"
+            role="slider"
+            style={{ touchAction: 'none' }}
+            aria-label="Launch angle"
+            aria-valuenow={angle}
+            aria-valuetext={angle + ' degrees'}
+            aria-valuemin={0}
+            aria-valuemax={90}
+            aria-disabled={flying}
+            className="grid place-items-center shrink-0 size-12 rounded-full bg-(--color-accent) text-(--color-on-accent) shadow-(--shadow-md) cursor-grab active:cursor-grabbing select-none"
+            onPointerDown={(e) => {
+              if (flying || !e.isPrimary || e.button !== 0) return;
+              e.currentTarget.setPointerCapture(e.pointerId);
+              if (ball.current) ball.current.style.transform = '';
+              setPhase('aiming');
+            }}
+            onPointerMove={(e) => {
+              if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
+              const rect = e.currentTarget.getBoundingClientRect();
+              const dx = e.clientX - rect.left - rect.width / 2;
+              const dy = rect.top + rect.height / 2 - e.clientY;
+              if (Math.hypot(dx, dy) > 8)
+                setAngle(
+                  Math.round(
+                    (Math.atan2(Math.max(0, dy), Math.max(0, dx)) * 180) /
+                      Math.PI,
+                  ),
+                );
+            }}
+            onPointerUp={(e) => {
+              if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
+              e.currentTarget.releasePointerCapture(e.pointerId);
+              launch(angle);
+            }}
+            onLostPointerCapture={() =>
+              setPhase((current) => (current === 'aiming' ? 'ready' : current))
+            }
+            onKeyDown={(e) => {
+              if (flying) return;
+              const next: Record<string, number> = {
+                ArrowLeft: angle - 1,
+                ArrowDown: angle - 1,
+                ArrowRight: angle + 1,
+                ArrowUp: angle + 1,
+                Home: 0,
+                End: 90,
+              };
+              if (e.key in next) {
+                e.preventDefault();
+                aim(next[e.key]);
+              }
+            }}
+            onClick={(e) => {
+              if (!e.detail && !flying) launch(angle);
+            }}
+          >
+            <Volume2Icon
+              size={23}
+              aria-hidden
+              style={{
+                transform:
+                  phase === 'aiming' ? 'rotate(-' + angle + 'deg)' : undefined,
+              }}
+            />
+          </button>
+          <div className="flex-1 min-w-0 relative mb-6">
+            <svg
+              viewBox="0 0 400 208"
+              aria-hidden
+              className="w-full overflow-visible block"
+            >
+              <path
+                d="M0 208H400"
+                stroke="currentColor"
+                strokeWidth="3"
+                strokeLinecap="round"
+                opacity=".25"
+              />
+              <path
+                d={`M0 208H${volume * 4}`}
+                stroke="currentColor"
+                strokeWidth="3"
+                strokeLinecap="round"
+              />
+              {debug && (
+                <path
+                  d={`M0 208L${range / 2} ${baseline - peak}V208 M0 ${baseline - peak}H400`}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeDasharray="4 4"
+                  opacity=".45"
+                />
+              )}
+              <path
+                d={`M0 208 Q${range / 2} ${baseline - 2 * peak} ${range} 208`}
+                stroke="currentColor"
+                strokeLinecap="round"
+                fill="none"
+                strokeWidth="2.3"
+                vectorEffect="non-scaling-stroke"
+                strokeDasharray="0.1 8"
+              />
+            </svg>
+            <span
+              aria-hidden
+              className="absolute bottom-0 size-5 rounded-full bg-(--color-bg-panel) border-[3px] border-current -translate-x-1/2 translate-y-1/2"
+              style={{ left: (range / width) * 100 + '%' }}
+            />
+            <span
+              aria-hidden
+              ref={ball}
+              className="absolute inset-0 pointer-events-none"
+            >
+              <span className="absolute bottom-0 size-3 rounded-full bg-current -translate-x-1/2 translate-y-1/2" />
+            </span>
+            <div
+              aria-hidden
+              className="absolute inset-x-0 top-full mt-4 flex justify-between text-[11px] tabular-nums"
+            >
+              {[0, 25, 50, 75, 100].map((value) => (
+                <span key={value}>{value}</span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="flex items-center justify-between gap-2 px-4 sm:px-6 py-3 border-t border-(--color-border)">
+        <div className="flex gap-4 text-[13px] tabular-nums text-(--color-ink-2)">
+          <span>
+            Angle <strong>{angle}°</strong>
+          </span>
+          <span>
+            Aim <strong>{target}%</strong>
+          </span>
+        </div>
+        <Button
+          className="gap-2 min-h-11 cursor-pointer justify-center min-w-24 disabled:opacity-60"
+          size="sm"
+          disabled={flying}
+          onClick={() => launch(angle)}
+        >
+          <PlayIcon size={14} aria-hidden />
+          Launch
+        </Button>
+      </div>
+      {debug && (
+        <div className="px-5 pb-4 text-sm text-(--color-ink-2) tabular-nums">
+          Peak height {peak.toFixed(1)} · Range {range.toFixed(1)} / 400 ·
+          Flight {Math.round(duration)} ms
+        </div>
+      )}
+      <div className="border-t border-(--color-border) px-4 flex flex-wrap gap-x-4 justify-between items-center">
+        <Button
+          variant="ghost"
+          size="sm"
+          className="min-h-11 gap-2 cursor-pointer"
+          aria-pressed={debug}
+          onClick={() => setDebug(!debug)}
+        >
+          <CrosshairIcon size={15} aria-hidden />
+          Debug mode {debug ? 'on' : 'off'}
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="min-h-11 cursor-pointer"
+          onClick={() => {
+            cancelAnimationFrame(frame.current);
+            aim(62);
+            setVolume(0);
           }}
         >
-          <Icon z={1} />
-        </motion.div>
-      </button>
-
-      <div className="ml-1 w-full flex-1 flex h-full relative">
-        <div className="pointer-events-none w-full h-0.5 rounded-full absolute top-1/2 left-0 -translate-y-px bg-(--color-accent) opacity-30" />
-        <div
-          ref={scope}
-          className="absolute rounded-full self-center bg-(--color-accent)"
-          style={{
-            width: PROJECTILE_SIZE,
-            height: PROJECTILE_SIZE,
-            left: 0,
-          }}
-        />
-
-        {state !== 'idle' && (
-          <svg className="w-full h-full overflow-visible">
-            <path
-              ref={projectilePathRef}
-              strokeWidth={2}
-              strokeDasharray={4}
-              stroke="var(--color-ink-4)"
-              fill="transparent"
-            />
-          </svg>
-        )}
-        {showDebugger && <TrackDebugger />}
+          Reset
+        </Button>
       </div>
-
-      {showDebugger && <Debugger />}
-    </div>
+    </Surface>
   );
-};
+}
