@@ -25,9 +25,10 @@ export default () => {
   // opens from a global ⌘K listener. Without this the caret landed on <body>
   // after Escape and a keyboard user had to tab in from the top of the page.
   const openerRef = useRef<HTMLElement | null>(null);
-  const { actionQueries, externalLinkResult, pageSearchResult } =
-    useStaticResult({ query });
-  const { data: postSearchResult } = usePostSearch(query);
+  const search = query.trim();
+  const { recentPages, actionQueries, externalLinkResult, pageSearchResult } =
+    useStaticResult({ query: search });
+  const { data: postSearchResult, isLoading, isError } = usePostSearch(search);
 
   const closeCommandPalette = useCallback(() => {
     setIsOpen(false);
@@ -72,23 +73,12 @@ export default () => {
     [],
   );
 
-  // A stale highlight is worse than none: every keystroke rebuilds the result
-  // list, so the selection resets to the top rather than pointing at a row that
-  // has since moved or disappeared.
-  //
-  // `isOpen` belongs in here even though the body never reads it. The query
-  // survives a close, so reopening brings the previous session's rows straight
-  // back — and without this dependency the effect never re-ran, leaving
-  // activeId pointing at whichever row was selected last rather than resetting
-  // to the top the way the paragraph above claims.
-  //
-  // The frame of delay is the other half of it. Radix wraps Dialog.Content in
-  // Presence, which mounts its children a commit later than the open flips, so
-  // reading the DOM synchronously here finds zero options and blanks the
-  // highlight on a list that is about to render ten rows. Measured: rows=0 at
-  // effect time, rows=10 by the next frame.
+  // The dialog mounts its content one frame after opening.
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      setQuery('');
+      return;
+    }
 
     const frame = requestAnimationFrame(() =>
       setActiveId(getOptions()[0]?.id ?? null),
@@ -97,6 +87,7 @@ export default () => {
   }, [
     isOpen,
     query,
+    recentPages,
     actionQueries,
     pageSearchResult,
     externalLinkResult,
@@ -120,6 +111,7 @@ export default () => {
   };
 
   const handleKeyDown: React.KeyboardEventHandler<HTMLDivElement> = (e) => {
+    if (e.nativeEvent.isComposing) return;
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       moveActive(1);
@@ -138,12 +130,6 @@ export default () => {
     const { value } = e.target;
 
     setQuery(value);
-  };
-
-  const getPlaceholderText = () => {
-    const defaultMessage = `Try typing "theme" or "tools"!`;
-
-    return defaultMessage;
   };
 
   const hasActions = actionQueries.length > 0;
@@ -200,7 +186,7 @@ export default () => {
               </Dialog.Description>
             </VisuallyHidden.Root>
             <SearchInput
-              placeholder={getPlaceholderText()}
+              placeholder="Search pages, articles, actions…"
               value={query}
               autoFocus
               onChange={handleChangeQuery}
@@ -218,6 +204,13 @@ export default () => {
             </Dialog.Close>
             {hasResults && (
               <ResultBox>
+                <ResultSection
+                  query=""
+                  results={recentPages}
+                  type="navigation"
+                  heading="Recent"
+                  onResultClick={setShouldCloseAfterNavigation}
+                />
                 {/* Actions */}
                 <ResultSection
                   query={query}
@@ -253,7 +246,7 @@ export default () => {
                 />
               </ResultBox>
             )}
-            {!hasResults && query.trim() && (
+            {!hasResults && !isLoading && !isError && search && (
               <div
                 className="border-t border-(--color-border) px-3 py-8 text-center text-sm text-(--color-ink-3)"
                 role="status"
@@ -261,6 +254,27 @@ export default () => {
                 No actions, pages, or posts match “{query.trim()}”.
               </div>
             )}
+            {(isLoading || isError) && (
+              <div
+                role="status"
+                className="px-3 py-2 text-xs text-(--color-ink-3)"
+              >
+                {isLoading
+                  ? 'Searching articles…'
+                  : 'Article search is unavailable. Try again shortly.'}
+              </div>
+            )}
+            <div className="hidden md:flex items-center gap-4 border-t border-(--color-border) px-3 pt-2 pb-1 text-xs text-(--color-ink-3)">
+              <span>
+                <kbd>↑ ↓</kbd> Navigate
+              </span>
+              <span>
+                <kbd>↵</kbd> Select
+              </span>
+              <span className="ml-auto">
+                <kbd>Esc</kbd> Close
+              </span>
+            </div>
           </Surface>
         </Dialog.Content>
       </Dialog.Root>

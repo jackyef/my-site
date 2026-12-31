@@ -4,12 +4,25 @@ interface Props {
 }
 
 export const HighlightedQuery = ({ query, userSubmittedQuery }: Props) => {
-  const words = userSubmittedQuery.split(' ').join('|');
-
-  const __html = query.replace(
-    new RegExp(`(${words})`, 'gi'),
-    '<span class="font-extrabold">$1</span>',
+  const terms = userSubmittedQuery.trim().split(/\s+/).filter(Boolean);
+  if (!terms.length) return <>{query}</>;
+  const pattern = terms
+    .map((term) => term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+    .join('|');
+  return (
+    <>
+      {query.split(new RegExp('(' + pattern + ')', 'gi')).map((text, index) =>
+        index % 2 ? (
+          <mark
+            key={index}
+            className="rounded-xs bg-(--color-accent-l) text-inherit"
+          >
+            {text}
+          </mark>
+        ) : (
+          text
+        ),
+      )}
+    </>
   );
-
-  return <span dangerouslySetInnerHTML={{ __html }} />;
 };

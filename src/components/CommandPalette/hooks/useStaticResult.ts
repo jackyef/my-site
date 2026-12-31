@@ -1,40 +1,53 @@
 import { useRouter } from 'next/router';
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { PageData } from '../../../../types/types';
-import { filterValidQueries, Query } from '../constants/actions';
+import { filterValidQueries } from '../constants/actions';
 import { filterExternalLinks } from '../constants/externalLinks';
-import { filterPages } from '../constants/pages';
+import { filterPages, PAGES } from '../constants/pages';
 
-type Params = {
-  query: string;
-};
-
-export const useStaticResult = ({ query }: Params) => {
+export const useStaticResult = ({ query }: { query: string }) => {
   const router = useRouter();
-  const [actionQueries, setActionQueries] = useState<Query[]>([]);
-  const [pageSearchResult, setPageSearchResult] = useState<PageData[]>([]);
-  const [externalLinkResult, setExternalLinkResult] = useState<PageData[]>([]);
+  const [recent, setRecent] = useState<PageData[]>([]);
 
-  const reset = useCallback(() => {
-    setActionQueries([]);
-    setPageSearchResult([]);
-    setExternalLinkResult([]);
-  }, []);
-
+  // Keep a short history for this tab, without persisting browsing activity.
   useEffect(() => {
-    if (query) {
-      setActionQueries(query ? filterValidQueries(query, router) : []);
-      setPageSearchResult(query ? filterPages(query) : []);
-      setExternalLinkResult(query ? filterExternalLinks(query) : []);
-    } else {
-      reset();
-    }
-  }, [query, reset, router]);
+    const remember = () => {
+      const link = router.pathname;
+      const title =
+        PAGES.find((page) => page.link === link)?.title ??
+        (link.startsWith('/posts/')
+          ? document.querySelector('article h1')?.textContent
+          : null);
+      if (!title) return;
+      setRecent((previous) =>
+        [
+          { link, title, description: '' },
+          ...previous.filter((page) => page.link !== link),
+        ].slice(0, 4),
+      );
+    };
+    router.events.on('routeChangeStart', remember);
+    return () => router.events.off('routeChangeStart', remember);
+  }, [router]);
 
-  return {
-    actionQueries,
-    pageSearchResult,
-    externalLinkResult,
-  };
+  return useMemo(() => {
+    const recentPages = query
+      ? []
+      : recent.filter((page) => page.link !== router.pathname).slice(0, 3);
+    return {
+      recentPages,
+      actionQueries: query ? filterValidQueries(query, router) : [],
+      pageSearchResult: query
+        ? filterPages(query)
+        : PAGES.filter(
+            (page) =>
+              page.link !== router.pathname &&
+              !recentPages.some((item) => item.link === page.link),
+          )
+            .slice(0, 5)
+            .map((page) => ({ ...page, description: '' })),
+      externalLinkResult: query ? filterExternalLinks(query) : [],
+    };
+  }, [query, recent, router]);
 };

@@ -1,11 +1,12 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 
 import { PageData } from '../../../../types/types';
 
+const empty: PageData[] = [];
 const endpoint = '/api/search';
 
 export const usePostSearch = (query: string) => {
-  const finalUrl = `${endpoint}?q=${query}`;
+  const finalUrl = `${endpoint}?q=${encodeURIComponent(query)}`;
 
   const { isPending, isError, data, error, refetch } = useQuery<PageData[]>({
     queryKey: [finalUrl],
@@ -25,14 +26,13 @@ export const usePostSearch = (query: string) => {
     },
     enabled: Boolean(query),
     staleTime: Infinity,
-    placeholderData: keepPreviousData,
     retry: false,
   });
 
   return {
-    isLoading: isPending,
+    isLoading: Boolean(query) && isPending,
     isError,
-    data: query && !isError ? data || [] : [],
+    data: query && !isError ? data || empty : empty,
     error,
     refetch,
   };
