@@ -7,15 +7,12 @@ interface ContentAreaProps {
   keyboard: boolean;
 }
 
-// Only lift the matching title out of the page snapshot. A reader returning
-// from halfway through an article shouldn't see its heading fly in from offscreen.
-function visibleTitle(main: HTMLElement, post: string) {
-  const title = main.querySelector<HTMLElement>(
-    `[data-post-title="${CSS.escape(post)}"]`,
-  );
-  if (!title) return;
-  const bounds = title.getBoundingClientRect();
-  if (bounds.bottom > 0 && bounds.top < main.clientHeight) return title;
+// Only lift visible titles or previews out of the page snapshot.
+function visibleElement(main: HTMLElement, selector: string) {
+  const element = main.querySelector<HTMLElement>(selector);
+  if (!element) return;
+  const bounds = element.getBoundingClientRect();
+  if (bounds.bottom > 0 && bounds.top < main.clientHeight) return element;
 }
 
 export function ContentArea({ children, keyboard }: ContentAreaProps) {
@@ -67,12 +64,22 @@ export function ContentArea({ children, keyboard }: ContentAreaProps) {
 
     const paths = [displayed, pathname];
     const post = paths.find((path) => path.startsWith('/posts/'));
-    const from =
+    const lab = paths.includes('/experiments')
+      ? paths.find((path) => path.startsWith('/experiments/'))
+      : undefined;
+    const title =
       post && paths.some((path) => ['/', '/blog', '/about'].includes(path))
-        ? visibleTitle(main, post)
+        ? post
         : undefined;
+    const selector = lab
+      ? `[data-lab="${CSS.escape(lab)}"]`
+      : title
+        ? `[data-post-title="${CSS.escape(title)}"]`
+        : '';
+    const name = lab ? 'lab-preview' : 'post-title';
+    const from = selector ? visibleElement(main, selector) : undefined;
     const origin = from?.getBoundingClientRect();
-    if (from) from.style.viewTransitionName = 'post-title';
+    if (from) from.style.viewTransitionName = name;
     root.dataset.pageTransition = '';
     let to: HTMLElement | undefined;
     let released = false;
@@ -81,10 +88,10 @@ export function ContentArea({ children, keyboard }: ContentAreaProps) {
       if (released) return;
       committed = true;
       flushSync(showPage);
-      if (from && post) {
-        to = visibleTitle(main, post);
-        if (to && origin) {
-          to.style.viewTransitionName = 'post-title';
+      if (from) {
+        to = visibleElement(main, selector);
+        if (to) to.style.viewTransitionName = name;
+        if (to && origin && title) {
           const opening = pathname === post;
           const destination = to.getBoundingClientRect();
           const row = opening ? origin : destination;
@@ -116,7 +123,7 @@ export function ContentArea({ children, keyboard }: ContentAreaProps) {
       released = true;
       cancel.current = null;
       delete root.dataset.pageTransition;
-      if (to) {
+      if (to && title) {
         root.style.removeProperty('--title-travel');
         for (const name of ['row', 'heading']) {
           for (const prop of ['position', 'width']) {

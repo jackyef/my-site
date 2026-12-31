@@ -1,3 +1,5 @@
+import Link from 'next/link';
+
 import { PageHeader } from '@/components/common/PageHeader';
 import { getExperiment } from '@/components/experiments/constants';
 import { WebSpeechAPIDemo } from '@/components/experiments/WebSpeechAPIDemo';
@@ -27,9 +29,16 @@ const SpeechToolsPage = () => {
         publishDate={formatPostDate(meta.date)}
       />
 
-      <PageHeader eyebrow="Lab" title={meta.title} />
-
-      <WebSpeechAPIDemo />
+      <Link
+        href="/experiments"
+        className="inline-flex min-h-11 items-center text-[13px] text-(--color-accent-text) hover:underline"
+      >
+        ← All experiments
+      </Link>
+      <PageHeader title={meta.title} />
+      <div data-lab={'/experiments/' + experiment.slug}>
+        <WebSpeechAPIDemo />
+      </div>
     </div>
   );
 };

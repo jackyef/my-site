@@ -1377,3 +1377,14 @@ h2 em {
   animation-delay: calc(85ms + var(--title-travel) * 0.8);
   animation-duration: 155ms;
 }
+
+::view-transition-group(lab-preview) {
+  animation-duration: 340ms;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.25, 1);
+}
+::view-transition-old(lab-preview),
+::view-transition-new(lab-preview) {
+  object-fit: cover;
+  object-position: top center;
+  height: 100%;
+}

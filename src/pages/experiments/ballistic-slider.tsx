@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { useState } from 'react';
 
 import { Button } from '@/components/common/Button';
@@ -7,7 +8,6 @@ import { Text } from '@/components/common/Text';
 import { BallisticSlider } from '@/components/experiments/BallisticSlider';
 import { getExperiment } from '@/components/experiments/constants';
 import { PageMetaTags } from '@/components/Seo/PageMetaTags';
-import { InternalLink } from '@/components/Typography/InternalLink';
 
 import { createOgImageUrl } from '@/utils/createOgImageUrl';
 
@@ -32,29 +32,35 @@ export default function BallisticSliderPage() {
         description={meta.description}
         image={meta.image}
       />
-      <PageHeader eyebrow="Lab" title={meta.title} />
-
-      <Text color="ink-2" className="mb-6">
-        A slider with some ballistic physics baked in. Drag the icon and aim to
-        set the value.{' '}
-        <InternalLink href="/experiments">View all experiments</InternalLink>.
-      </Text>
-
-      <Surface
-        elevation="sm"
-        className="p-8 flex flex-col w-[412px] max-w-full items-center"
+      <Link
+        href="/experiments"
+        className="inline-flex min-h-11 items-center text-[13px] text-(--color-accent-text) hover:underline"
       >
-        <div className="w-full pt-4">
-          <BallisticSlider height={200} debug={debug} />
-        </div>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => setDebug((prev) => !prev)}
+        ← All experiments
+      </Link>
+      <PageHeader title={meta.title} />
+      <div data-lab={'/experiments/' + experiment.slug}>
+        <Text color="ink-2" className="mb-6">
+          A slider with some ballistic physics baked in. Drag the icon and aim
+          to set the value.
+        </Text>
+
+        <Surface
+          elevation="sm"
+          className="p-8 flex flex-col w-[412px] max-w-full items-center"
         >
-          Debug mode: {String(debug)}
-        </Button>
-      </Surface>
+          <div className="w-full pt-4">
+            <BallisticSlider height={200} debug={debug} />
+          </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setDebug((prev) => !prev)}
+          >
+            Debug mode: {String(debug)}
+          </Button>
+        </Surface>
+      </div>
     </div>
   );
 }

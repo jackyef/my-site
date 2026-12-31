@@ -1,3 +1,4 @@
+import { ArrowUpRightIcon, ArrowRightIcon } from 'lucide-react';
 import Link from 'next/link';
 
 import { PageHeader } from '@/components/common/PageHeader';
@@ -8,7 +9,7 @@ import {
   experimentHref,
 } from '@/components/experiments/constants';
 import { PageMetaTags } from '@/components/Seo/PageMetaTags';
-import { formatPostDate } from '@/lib/datetime';
+import { ExperimentPreview } from '@/components/experiments/ExperimentPreview';
 
 import { createOgImageUrl } from '@/utils/createOgImageUrl';
 
@@ -41,39 +42,39 @@ export default function LabPage() {
       />
 
       <Text variant="lead" color="ink-2" className="mb-8 max-w-[62ch]">
-        Generators, browser API demos and components no one should ship — each
-        one started as a question rather than a plan. Nothing here is meant for
-        production; play with it anyway.
+        Try the controls here, then open an experiment to explore it in full.
       </Text>
-
-      <ul className="grid grid-cols-1 lg:grid-cols-2 gap-4 list-none p-0 m-0">
-        {EXPERIMENTS.map(({ slug, label, description, date, icon: Icon }) => (
-          <li key={slug} className="flex">
-            <Link
-              href={experimentHref(slug)}
-              className="group flex-1 no-underline"
+      <ul className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        {EXPERIMENTS.map(({ slug, label, description, source }) => (
+          <li key={slug} className="min-w-0">
+            <Surface
+              rounded="xl"
+              className="overflow-hidden h-full flex flex-col"
             >
-              <Surface
-                elevation="sm"
-                className="card-hover h-full p-5 flex items-start gap-4"
-              >
-                <span className="shrink-0 flex items-center justify-center size-9 rounded-lg bg-(--color-bg-hover) text-(--color-accent-text)">
-                  <Icon size={17} strokeWidth={1.5} aria-hidden="true" />
-                </span>
-
-                <span className="min-w-0">
-                  <span className="block text-[15px] font-medium text-(--color-ink) leading-[1.5] group-hover:text-(--color-accent-text)">
-                    {label}
-                  </span>
-                  <Text as="span" variant="body-sm" className="block mt-1">
-                    {description}
-                  </Text>
-                  <Text as="span" variant="caption-sm" className="block mt-2">
-                    {formatPostDate(date)}
-                  </Text>
-                </span>
-              </Surface>
-            </Link>
+              <div data-lab={experimentHref(slug)}>
+                <ExperimentPreview slug={slug} />
+              </div>
+              <div className="px-5 pt-3 pb-2 flex flex-1 flex-col">
+                <Link
+                  href={experimentHref(slug)}
+                  className="flex justify-between items-center min-h-11 text-[18px] font-semibold text-(--color-ink) hover:text-(--color-accent-text) no-underline"
+                >
+                  {label}
+                  <ArrowRightIcon size={17} aria-hidden />
+                </Link>
+                <Text variant="body-sm" className="mb-2 flex-1">
+                  {description}
+                </Text>
+                <a
+                  href={`https://github.com/jackyef/my-site/tree/master/src/components/experiments/${source}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex self-start min-h-11 items-center gap-1 text-[13px] text-(--color-accent-text) hover:underline"
+                >
+                  View source <ArrowUpRightIcon aria-hidden size={13} />
+                </a>
+              </div>
+            </Surface>
           </li>
         ))}
       </ul>
