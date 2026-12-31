@@ -1,6 +1,6 @@
 import { Volume2Icon } from 'lucide-react';
 
-import { useClayCss } from './Claymorphism/useClayCss';
+import { ClayShapes, defaults, useShadow } from './Claymorphism/ClayShapes';
 import { Waveform } from './WebSpeechAPIDemo/Waveform';
 
 function Trajectory() {
@@ -37,27 +37,8 @@ function Trajectory() {
 }
 
 function Clay() {
-  const { boxShadow } = useClayCss({
-    lightAngle: Math.PI / 3,
-    elevation: 0.48,
-    baseShadowColors: { red: 115, green: 59, blue: 25 },
-  });
-  return (
-    <div className="flex items-center gap-4">
-      <span
-        className="size-12 rounded-full bg-[#ffe9af]"
-        style={{ boxShadow }}
-      />
-      <span
-        className="size-20 rounded-[26px] bg-[#f9b581] -rotate-12"
-        style={{ boxShadow }}
-      />
-      <span
-        className="size-9 rounded-xl bg-[#fff4dc] rotate-12"
-        style={{ boxShadow }}
-      />
-    </div>
-  );
+  const { boxShadow } = useShadow(defaults);
+  return <ClayShapes boxShadow={boxShadow} />;
 }
 
 function SpeechSample() {
