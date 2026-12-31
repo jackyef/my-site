@@ -33,7 +33,8 @@ export const EXPERIMENTS: readonly Experiment[] = [
     source: 'BallisticSlider',
     title: 'Ballistic Slider',
     label: 'Ballistic Slider',
-    description: 'Can you set the volume by aiming a projectile?',
+    description:
+      'Aim, let go, and hope the ball lands somewhere near 50% volume.',
     date: '2024-03-10T09:45:30.326Z',
     icon: SlidersHorizontalIcon,
     searchTerm: 'absurd ui physics drag aim',
@@ -65,8 +66,7 @@ export const EXPERIMENTS: readonly Experiment[] = [
     source: 'Claymorphism',
     title: 'Claymorphism-style CSS generator',
     label: 'Claymorphism',
-    description:
-      'Move the light and combine inner and outer shadows to give a flat shape depth.',
+    description: 'Move the light, adjust the shadows, then copy the CSS.',
     date: '2021-12-22T09:45:30.326Z',
     icon: PaletteIcon,
     searchTerm: 'css generator shadow clay',

@@ -16,7 +16,7 @@ import { createOgImageUrl } from '@/utils/createOgImageUrl';
 export const meta = {
   title: 'Lab',
   description:
-    'Half-finished ideas, generators and impractical components — the things I built to answer a question rather than to ship.',
+    'Things I build for fun, from a ballistic volume slider to a CSS generator for soft, squishy shapes.',
   image: createOgImageUrl({
     title: 'Lab',
   }),
@@ -35,21 +35,23 @@ export default function LabPage() {
         eyebrow="Lab"
         title={
           <>
-            Things I built <em>to find out</em>
+            Things I build <em>for fun.</em>
           </>
         }
         titleSpacing="mb-4"
       />
 
       <Text variant="lead" color="ink-2" className="mb-8 max-w-[62ch]">
-        Try the controls here, then open an experiment to explore it in full.
+        What if a volume slider worked like a slingshot? How squishy can I make
+        a box look with just CSS? Sometimes I have to build something to find
+        out.
       </Text>
       <ul className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {EXPERIMENTS.map(({ slug, label, description, source }) => (
           <li key={slug} className="min-w-0">
             <Surface
               rounded="xl"
-              className="overflow-hidden h-full flex flex-col"
+              className="relative overflow-hidden h-full flex flex-col"
             >
               <div data-lab={experimentHref(slug)}>
                 <ExperimentPreview slug={slug} />
@@ -57,7 +59,7 @@ export default function LabPage() {
               <div className="px-5 pt-3 pb-2 flex flex-1 flex-col">
                 <Link
                   href={experimentHref(slug)}
-                  className="flex justify-between items-center min-h-11 text-[18px] font-semibold text-(--color-ink) hover:text-(--color-accent-text) no-underline"
+                  className="after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-(--color-focus-ring) focus-visible:after:rounded-xl flex justify-between items-center min-h-11 text-[18px] font-semibold text-(--color-ink) hover:text-(--color-accent-text) no-underline"
                 >
                   {label}
                   <ArrowRightIcon size={17} aria-hidden />
@@ -69,7 +71,7 @@ export default function LabPage() {
                   href={`https://github.com/jackyef/my-site/tree/master/src/components/experiments/${source}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex self-start min-h-11 items-center gap-1 text-[13px] text-(--color-accent-text) hover:underline"
+                  className="relative inline-flex self-start min-h-11 items-center gap-1 text-[13px] text-(--color-accent-text) hover:underline"
                 >
                   View source <ArrowUpRightIcon aria-hidden size={13} />
                 </a>

@@ -1,155 +1,132 @@
-import { useState } from 'react';
+import { Volume2Icon } from 'lucide-react';
 
-import { calculateProjectilePath } from './BallisticSlider/helpers';
 import { useClayCss } from './Claymorphism/useClayCss';
 
-function Trajectory({ angle }: { angle: number }) {
-  const speed = 46;
-  const flight = (2 * speed * Math.sin((angle * Math.PI) / 180)) / 10;
-  const points = calculateProjectilePath(speed, angle, 10, flight);
-  const end = points[points.length - 1].x;
+function Trajectory() {
   return (
-    <svg
-      viewBox="-12 -8 238 112"
-      className="h-full max-w-full text-(--color-accent-text)"
-      aria-hidden
-    >
-      <path d="M0 91 H212" stroke="currentColor" opacity=".25" />
-      {points.map(({ x, y }, i) => (
-        <circle
-          key={i}
-          cx={x}
-          cy={91 - y}
-          r={i % 4 === 0 ? 2.6 : 1.2}
-          fill="currentColor"
+    <div className="flex items-end gap-2 text-(--color-accent-text)">
+      <Volume2Icon size={19} strokeWidth={1.6} />
+      <svg viewBox="0 0 212 96" width="212" height="96" fill="none">
+        <path
+          d="M4 86 H208"
+          stroke="currentColor"
+          opacity=".3"
+          strokeWidth="3"
+          strokeLinecap="round"
         />
-      ))}
-      <circle cx="0" cy="91" r="7" fill="currentColor" />
-      <circle
-        cx={end}
-        cy="91"
-        r="7"
-        fill="var(--color-bg-panel)"
-        stroke="currentColor"
-        strokeWidth="3"
-      />
-    </svg>
+        <path
+          d="M4 86 Q88 -68 172 86"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeDasharray="1 6"
+          strokeLinecap="round"
+        />
+        <circle cx="88" cy="9" r="6" fill="currentColor" />
+        <circle
+          cx="172"
+          cy="86"
+          r="7"
+          fill="var(--color-bg-panel)"
+          stroke="currentColor"
+          strokeWidth="3"
+        />
+      </svg>
+    </div>
   );
 }
 
-function Clay({ angle }: { angle: number }) {
+function Clay() {
   const { boxShadow } = useClayCss({
-    lightAngle: (angle * Math.PI) / 180,
+    lightAngle: Math.PI / 3,
     elevation: 0.48,
     baseShadowColors: { red: 115, green: 59, blue: 25 },
   });
   return (
-    <div
-      aria-hidden
-      className="rounded-[26px] size-20 bg-[#f9b581]"
-      style={{ boxShadow }}
-    />
+    <div className="flex items-center gap-4">
+      <span
+        className="size-12 rounded-full bg-[#ffe9af]"
+        style={{ boxShadow }}
+      />
+      <span
+        className="size-20 rounded-[26px] bg-[#f9b581] -rotate-12"
+        style={{ boxShadow }}
+      />
+      <span
+        className="size-9 rounded-xl bg-[#fff4dc] rotate-12"
+        style={{ boxShadow }}
+      />
+    </div>
   );
 }
 
 function SpeechSample() {
-  const [id, setId] = useState(false);
   return (
-    <>
-      <div className="flex flex-col justify-center items-center gap-2 h-28">
-        <div
-          aria-hidden
-          className="flex h-12 gap-[3px] items-center text-(--color-accent-text)"
-        >
-          {Array.from({ length: 36 }, (_, i) => (
-            <span
-              key={i}
-              className="w-[3px] rounded-full bg-current"
-              style={{
-                height:
-                  4 +
-                  40 *
-                    Math.sin((i * Math.PI) / 36) ** 2 *
-                    Math.abs(Math.sin((id ? 1.1 : 0.78) * i)),
-              }}
-            />
-          ))}
-        </div>
-        <p
-          lang={id ? 'id' : 'en'}
-          className="font-serif text-lg"
-          aria-live="polite"
-        >
-          {id ? 'Selamat pagi, Jakarta.' : 'Good morning, Jakarta.'}
-        </p>
+    <div className="flex flex-col items-center gap-2 text-(--color-accent-text)">
+      <div className="flex h-12 gap-[3px] items-center">
+        {Array.from({ length: 36 }, (_, i) => (
+          <span
+            key={i}
+            className="w-[3px] rounded-full bg-current"
+            style={{
+              height:
+                4 +
+                40 *
+                  Math.sin((i * Math.PI) / 36) ** 2 *
+                  Math.abs(Math.sin(1.1 * i)),
+            }}
+          />
+        ))}
       </div>
-      <button
-        className="min-h-11 px-3 text-[13px] text-(--color-accent-text) font-medium cursor-pointer hover:underline"
-        onClick={() => setId(!id)}
-      >
-        {id ? 'English' : 'Indonesian'} sample ⇄
-      </button>
-    </>
+      <p lang="id" className="font-serif text-xl italic">
+        “Selamat pagi, Jakarta.”
+      </p>
+    </div>
   );
 }
 
+function Playground() {
+  return (
+    <div className="flex gap-6 items-center text-[#e4ecec]">
+      <code className="text-[13px] leading-relaxed">
+        <span className="text-[#9cdbcf]">.tile</span> {'{'}
+        <br />
+        &nbsp; rotate: <span className="text-[#ffcfa2]">18deg</span>;<br />
+        {'}'}
+      </code>
+      <span className="size-14 rotate-[18deg] rounded-xl bg-[#9cdbcf] shadow-lg grid place-items-center text-2xl font-serif text-[#21343b]">
+        J
+      </span>
+    </div>
+  );
+}
+
+const illustrations: Record<string, { art: typeof Clay; background: string }> =
+  {
+    'ballistic-slider': {
+      art: Trajectory,
+      background: 'bg-(--color-bg-active)',
+    },
+    playground: { art: Playground, background: 'bg-[#25323c]' },
+    'speech-to-text': {
+      art: SpeechSample,
+      background: 'bg-(--color-bg-hover)',
+    },
+    claymorphism: { art: Clay, background: 'bg-[#fce1c9]' },
+  };
+
 export function ExperimentPreview({ slug }: { slug: string }) {
-  const trajectory = slug === 'ballistic-slider';
-  const clay = slug === 'claymorphism';
-  const [value, setValue] = useState(trajectory ? 54 : clay ? 45 : 18);
-  const label = trajectory ? 'Launch angle' : clay ? 'Light angle' : 'Rotation';
+  const illustration = illustrations[slug];
+  if (!illustration) return null;
+  const { art: Art, background } = illustration;
   return (
     <div
+      aria-hidden="true"
       className={
-        'flex flex-col items-center justify-center h-44 px-5 border-b border-(--color-border) ' +
-        (clay ? 'bg-[#fce1c9] text-[#713f22]' : 'bg-(--color-bg-active)')
+        'grid place-items-center h-40 border-b border-(--color-border) ' +
+        background
       }
     >
-      {slug === 'speech-to-text' ? (
-        <SpeechSample />
-      ) : (
-        <>
-          <div className="flex items-center justify-center h-28 w-full">
-            {trajectory ? (
-              <Trajectory angle={value} />
-            ) : clay ? (
-              <Clay angle={value} />
-            ) : (
-              <div className="flex gap-5 items-center">
-                <code className="text-[13px] leading-relaxed">
-                  .tile {'{'}
-                  <br />
-                  &nbsp; rotate:{' '}
-                  <span className="text-(--color-accent-text)">{value}deg</span>
-                  ;<br />
-                  {'}'}
-                </code>
-                <div
-                  aria-hidden
-                  className="size-14 rounded-xl bg-(--color-accent) shadow-(--shadow-md) grid place-items-center text-2xl font-serif text-(--color-on-accent)"
-                  style={{ rotate: value + 'deg' }}
-                >
-                  J
-                </div>
-              </div>
-            )}
-          </div>
-          <label className="flex items-center w-full max-w-72 gap-3 text-[12px] font-medium">
-            {label}
-            <input
-              type="range"
-              aria-label={label}
-              aria-valuetext={value + ' degrees'}
-              className="flex-1 min-w-0 h-11 cursor-pointer accent-(--color-accent)"
-              min={trajectory ? 10 : clay ? 0 : -90}
-              max={trajectory ? 70 : clay ? 360 : 90}
-              value={value}
-              onChange={(event) => setValue(event.target.valueAsNumber)}
-            />
-            <span className="w-8 text-right tabular-nums">{value}°</span>
-          </label>
-        </>
-      )}
+      <Art />
     </div>
   );
 }
