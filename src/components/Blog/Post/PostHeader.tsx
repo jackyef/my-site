@@ -1,5 +1,4 @@
 import { Flipped } from 'react-flip-toolkit';
-import { useRouter } from 'next/router';
 
 import { PostMeta } from '@/blog/types';
 import { Heading } from '@/components/common/Heading';
@@ -8,12 +7,12 @@ import { InternalLink } from '@/components/Typography/InternalLink';
 import { formatPostDate } from '@/lib/datetime';
 
 interface Props {
+  link: string;
   meta: Exclude<PostMeta, 'ogImage'>;
 }
 
-export const PostHeader = ({ meta }: Props) => {
-  const router = useRouter();
-  const isBlogPost = router.pathname.startsWith('/posts/');
+export const PostHeader = ({ meta, link }: Props) => {
+  const isBlogPost = link.startsWith('/posts/');
 
   return (
     <header className="mb-8">
@@ -31,7 +30,12 @@ export const PostHeader = ({ meta }: Props) => {
 
       <Flipped flipId={meta.title} spring="noWobble" translate>
         {(flippedProps: any) => (
-          <Heading level={1} {...flippedProps}>
+          <Heading
+            data-post-title={link}
+            className="w-fit"
+            level={1}
+            {...flippedProps}
+          >
             {meta.title}
           </Heading>
         )}

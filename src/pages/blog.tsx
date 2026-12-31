@@ -11,6 +11,9 @@ import { PageHeader } from '@/components/common/PageHeader';
 import { TextLink } from '@/components/common/TextLink';
 import { PageMetaTags } from '@/components/Seo/PageMetaTags';
 
+// A return trip to a filtered list needs the same rows before scroll restoration.
+const searches = new Map<string, string>();
+
 type Props = {
   writings: WritingItem[];
 };
@@ -19,7 +22,18 @@ export default function BlogPage({ writings }: Props) {
   const router = useRouter();
   const tags = router.query.tags ? String(router.query.tags).split(',') : [];
 
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(() =>
+    typeof window === 'undefined'
+      ? ''
+      : (searches.get(history.state?.key) ?? ''),
+  );
+  const updateQuery = (value: string) => {
+    setQuery(value);
+    const key = history.state?.key;
+    if (!key) return;
+    if (value) searches.set(key, value);
+    else searches.delete(key);
+  };
   const input = useRef<HTMLInputElement>(null);
   const search = query.trim().toLowerCase();
   const filteredWritings = writings.filter((item) => {
@@ -75,7 +89,7 @@ export default function BlogPage({ writings }: Props) {
             aria-label="Search writings by title, tag, or publication"
             placeholder="Search titles, tags, publications"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => updateQuery(event.target.value)}
             className="min-w-0 flex-1 h-11 bg-transparent text-base md:text-sm placeholder:text-(--color-ink-3) focus-visible:outline-none [&::-webkit-search-cancel-button]:hidden"
           />
           {query && (
@@ -84,7 +98,7 @@ export default function BlogPage({ writings }: Props) {
               aria-label="Clear search"
               className="grid size-11 place-items-center rounded-xl text-(--color-ink-3) hover:text-(--color-ink) cursor-pointer"
               onClick={() => {
-                setQuery('');
+                updateQuery('');
                 input.current?.focus();
               }}
             >

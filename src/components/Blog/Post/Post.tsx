@@ -1,5 +1,3 @@
-import { useRouter } from 'next/router';
-
 import { PageMetaTags } from '@/components/Seo/PageMetaTags';
 import { MDXProvider } from '@/components/common/MDX';
 import { Post as PostType } from '@/blog/types';
@@ -19,9 +17,8 @@ interface Props {
 }
 
 export default function Post({ post }: Props) {
-  const router = useRouter();
-  const fullUrl = `https://jackyef.com${router.pathname}`;
-  const isBlogPost = router.pathname.startsWith('/posts/');
+  const fullUrl = `https://jackyef.com${post.link}`;
+  const isBlogPost = post.link.startsWith('/posts/');
   const activeSlug = useActiveHeading(post.headings);
 
   const { metadata: meta } = post;
@@ -84,7 +81,7 @@ export default function Post({ post }: Props) {
             readingTime={meta.readingTime}
             publishDate={formatPostDate(meta.date)}
           />
-          <PostHeader meta={meta} />
+          <PostHeader link={post.link} meta={meta} />
 
           <div className="pb-16 xl:pb-20">
             <div className="prose max-w-none pb-8">

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { MDXRemote, MDXRemoteSerializeResult } from 'next-mdx-remote';
 import { Flipped } from 'react-flip-toolkit';
 import dynamic from 'next/dynamic';
@@ -90,6 +91,15 @@ interface Props {
 }
 
 export const MDXProvider = ({ mdxSource }: Props) => {
+  // Keep lazy hydration for server HTML. During client navigation the
+  // excerpt must exist before the browser captures the destination.
+  // Freeze this choice because lazy mode adds a wrapper around the MDX.
+  const [lazy] = useState(
+    () =>
+      typeof document === 'undefined' ||
+      !document.documentElement.hasAttribute('data-page-transition'),
+  );
+
   return (
     <MDXRemote
       {...mdxSource}
@@ -98,10 +108,7 @@ export const MDXProvider = ({ mdxSource }: Props) => {
       }}
       // @ts-ignore
       components={mdxComponents}
-      // This will initialize custom components lazily, needed to prevent hydration mismatches warnings
-      // This is a compromise we have to live with when using next-mdx-remote, as the MDX aren't parsed
-      // in the bundler lifecycle, so it cannot resolves the custom components used there.
-      lazy
+      lazy={lazy}
     />
   );
 };

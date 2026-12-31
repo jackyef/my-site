@@ -1,3 +1,4 @@
+import { MotionConfig } from 'motion/react';
 import React, { useEffect, useState } from 'react';
 
 import { MobileNav } from './MobileNav';
@@ -12,8 +13,18 @@ interface AppShellProps {
 export function AppShell({ children }: AppShellProps) {
   const [mounted, setMounted] = useState(false);
 
+  const [keyboard, setKeyboard] = useState(false);
+
   useEffect(() => {
     setMounted(true);
+    const onKey = () => setKeyboard(true);
+    const onPointer = () => setKeyboard(false);
+    window.addEventListener('keydown', onKey, true);
+    window.addEventListener('pointerdown', onPointer, true);
+    return () => {
+      window.removeEventListener('keydown', onKey, true);
+      window.removeEventListener('pointerdown', onPointer, true);
+    };
   }, []);
 
   return (
@@ -34,11 +45,13 @@ export function AppShell({ children }: AppShellProps) {
 
       {/* Sidebar — hidden on mobile (<768px) */}
       <div className="hidden md:flex" style={{ flexShrink: 0 }}>
-        <Sidebar />
+        <MotionConfig reducedMotion={keyboard ? 'always' : 'user'}>
+          <Sidebar />
+        </MotionConfig>
       </div>
 
       {/* Content area */}
-      <ContentArea>{children}</ContentArea>
+      <ContentArea keyboard={keyboard}>{children}</ContentArea>
 
       {/* Mobile FAB nav — mobile only */}
       <div className="md:hidden">

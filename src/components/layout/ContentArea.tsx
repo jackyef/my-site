@@ -1,50 +1,153 @@
-import { useRef, useEffect, type ReactNode } from 'react';
+import { useRef, useLayoutEffect, useState, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { useRouter } from 'next/router';
 
 interface ContentAreaProps {
   children: ReactNode;
+  keyboard: boolean;
 }
 
-export function ContentArea({ children }: ContentAreaProps) {
+// Only lift the matching title out of the page snapshot. A reader returning
+// from halfway through an article shouldn't see its heading fly in from offscreen.
+function visibleTitle(main: HTMLElement, post: string) {
+  const title = main.querySelector<HTMLElement>(
+    `[data-post-title="${CSS.escape(post)}"]`,
+  );
+  if (!title) return;
+  const bounds = title.getBoundingClientRect();
+  if (bounds.bottom > 0 && bounds.top < main.clientHeight) return title;
+}
+
+export function ContentArea({ children, keyboard }: ContentAreaProps) {
   const ref = useRef<HTMLElement>(null);
-  const router = useRouter();
-  const isPop = useRef(false);
+  const { pathname, asPath } = useRouter();
+  const [page, setPage] = useState({ pathname, children, asPath });
+  const displayed = page.pathname;
+  if (
+    displayed === pathname &&
+    (page.children !== children || page.asPath !== asPath)
+  ) {
+    setPage({ pathname, children, asPath });
+  }
+  const positions = useRef(new Map<string, number>());
+  const entry = useRef<string | undefined>(undefined);
+  const cancel = useRef<(() => void) | null>(null);
 
-  useEffect(() => {
-    router.beforePopState(() => {
-      isPop.current = true;
-      return true;
-    });
-  }, [router]);
+  // The scroll container survives navigation. Restore each history entry
+  // after React commits, before the browser takes the destination snapshot.
+  useLayoutEffect(() => {
+    const key = history.state?.key;
+    if (entry.current && entry.current !== key && !location.hash) {
+      ref.current?.scrollTo({
+        top: positions.current.get(key) ?? 0,
+        behavior: 'instant',
+      });
+    }
+    entry.current = key;
+  }, [page.asPath]);
 
-  useEffect(() => {
-    const handleRouteChange = () => {
-      if (isPop.current) {
-        isPop.current = false;
-        return;
+  // Next has loaded the destination. Hold the outgoing tree for one snapshot
+  // and commit the new tree inside the browser's update callback.
+  useLayoutEffect(() => {
+    if (displayed === pathname) return;
+    cancel.current?.();
+    const main = ref.current!;
+    if (entry.current) positions.current.set(entry.current, main.scrollTop);
+    const showPage = () => setPage({ pathname, children, asPath });
+    const root = document.documentElement;
+    if (
+      keyboard ||
+      !document.startViewTransition ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      asPath.includes('#')
+    ) {
+      showPage();
+      return;
+    }
+
+    const paths = [displayed, pathname];
+    const post = paths.find((path) => path.startsWith('/posts/'));
+    const from =
+      post && paths.some((path) => ['/', '/blog', '/about'].includes(path))
+        ? visibleTitle(main, post)
+        : undefined;
+    const origin = from?.getBoundingClientRect();
+    if (from) from.style.viewTransitionName = 'post-title';
+    root.dataset.pageTransition = '';
+    let to: HTMLElement | undefined;
+    let released = false;
+    let committed = false;
+    const transition = document.startViewTransition(() => {
+      if (released) return;
+      committed = true;
+      flushSync(showPage);
+      if (from && post) {
+        to = visibleTitle(main, post);
+        if (to && origin) {
+          to.style.viewTransitionName = 'post-title';
+          const opening = pathname === post;
+          const destination = to.getBoundingClientRect();
+          const row = opening ? origin : destination;
+          const heading = opening ? destination : origin;
+          root.dataset.pageTransition = opening ? 'open-post' : 'close-post';
+          const distance = Math.hypot(
+            row.left - heading.left,
+            row.top - heading.top,
+          );
+          root.style.setProperty(
+            '--title-travel',
+            `${Math.min(360, 220 + distance * 0.2)}ms`,
+          );
+          for (const [name, rect] of [
+            ['row', row],
+            ['heading', heading],
+          ] as const) {
+            root.style.setProperty(
+              `--${name}-position`,
+              `translate(${rect.left}px, ${rect.top}px)`,
+            );
+            root.style.setProperty(`--${name}-width`, `${rect.width}px`);
+          }
+        }
       }
-      ref.current?.scrollTo(0, 0);
+    });
+    const release = () => {
+      if (released) return;
+      released = true;
+      cancel.current = null;
+      delete root.dataset.pageTransition;
+      if (to) {
+        root.style.removeProperty('--title-travel');
+        for (const name of ['row', 'heading']) {
+          for (const prop of ['position', 'width']) {
+            root.style.removeProperty(`--${name}-${prop}`);
+          }
+        }
+      }
+      if (from) from.style.viewTransitionName = '';
+      if (to) to.style.viewTransitionName = '';
     };
+    cancel.current = () => {
+      transition.skipTransition();
+      release();
+    };
+    transition.finished.then(release, release);
 
-    router.events.on('routeChangeComplete', handleRouteChange);
-    return () => router.events.off('routeChangeComplete', handleRouteChange);
-  }, [router]);
+    // A second navigation can return to the displayed page before capture.
+    return () => {
+      if (!committed && !released) cancel.current?.();
+    };
+  }, [children, pathname, displayed, asPath, keyboard]);
 
   return (
-    <main
-      id="main-content"
-      ref={ref}
-      className="blueprint-bg content-area pb-[calc(6rem+env(safe-area-inset-bottom))] scroll-pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-0 md:scroll-pb-4 motion-safe:scroll-smooth"
-      style={{
-        flex: 1,
-        minWidth: 0,
-        overflowY: 'auto',
-        minHeight: '100dvh',
-        display: 'flex',
-        flexDirection: 'column',
-      }}
-    >
-      {children}
-    </main>
+    <div className="blueprint-bg min-w-0 flex-1">
+      <main
+        id="main-content"
+        ref={ref}
+        className="content-area h-dvh flex flex-col overflow-y-auto pb-[calc(6rem+env(safe-area-inset-bottom))] scroll-pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-0 md:scroll-pb-4 motion-safe:scroll-smooth"
+      >
+        {page.children}
+      </main>
+    </div>
   );
 }

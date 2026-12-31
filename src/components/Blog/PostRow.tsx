@@ -23,8 +23,11 @@ export function PostRow({ item }: PostRowProps) {
   const firstTag = tags[0];
 
   const content = (
-    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-      <span className="w-full min-w-0 text-[15px] font-medium leading-snug text-pretty [overflow-wrap:anywhere] text-(--color-ink) transition-colors duration-150 group-hover:text-(--color-accent-text) group-focus-visible:text-(--color-accent-text)">
+    <div className="flex flex-col items-start gap-1">
+      <span
+        data-post-title={isExternal ? undefined : link}
+        className="w-fit max-w-full min-w-0 text-[15px] font-medium leading-snug text-pretty [overflow-wrap:anywhere] text-(--color-ink) transition-colors duration-150 group-hover:text-(--color-accent-text) group-focus-visible:text-(--color-accent-text)"
+      >
         {title}
         {isExternal && (
           <>
@@ -38,19 +41,21 @@ export function PostRow({ item }: PostRowProps) {
           </>
         )}
       </span>
-      <span className="text-[12px] tabular-nums text-(--color-ink-3)">
-        {formatPostDate(date)} · {readingTime}
-      </span>
-      {isLatest && (
-        <Chip variant="highlight" size="xs">
-          latest
-        </Chip>
-      )}
-      {(publication || firstTag) && (
-        <Chip variant="muted" size="xs">
-          {publication || firstTag}
-        </Chip>
-      )}
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <span className="text-[12px] tabular-nums text-(--color-ink-3)">
+          {formatPostDate(date)} · {readingTime}
+        </span>
+        {isLatest && (
+          <Chip variant="highlight" size="xs">
+            latest
+          </Chip>
+        )}
+        {(publication || firstTag) && (
+          <Chip variant="muted" size="xs">
+            {publication || firstTag}
+          </Chip>
+        )}
+      </div>
     </div>
   );
 
