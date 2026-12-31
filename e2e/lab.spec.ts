@@ -22,3 +22,43 @@ test('Static Lab illustrations open the full experiment', async ({ page }) => {
     page.getByRole('link', { name: 'Code playground' }),
   ).toBeVisible();
 });
+
+test('Lab shares just the illustration in both directions', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const start = document.startViewTransition.bind(document);
+    document.startViewTransition = (update) => {
+      const transition = start(update);
+      transition.ready.then(() => {
+        const target = document.querySelector<HTMLElement>(
+          '[style*="view-transition-name: lab-preview"]',
+        );
+        if (target?.hasAttribute('data-lab-stage')) {
+          const fit = getComputedStyle(
+            document.documentElement,
+            '::view-transition-old(lab-preview)',
+          ).objectFit;
+          document.documentElement.dataset.labFit =
+            location.pathname + ' ' + fit;
+        }
+      });
+      return transition;
+    };
+  });
+  await page.goto('/experiments');
+  await page.locator('a[href="/experiments/claymorphism"]').click();
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-lab-fit',
+    '/experiments/claymorphism contain',
+  );
+  await expect(page.locator('html')).not.toHaveAttribute(
+    'data-page-transition',
+    'lab',
+  );
+  await page.goBack();
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-lab-fit',
+    '/experiments contain',
+  );
+});

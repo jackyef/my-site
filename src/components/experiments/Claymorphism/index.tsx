@@ -23,7 +23,10 @@ export const ClaymorphismTools = () => {
   return (
     <>
       <Surface rounded="xl" className="overflow-hidden">
-        <div className="grid place-items-center h-52 sm:h-72 bg-[#fce1c9]">
+        <div
+          data-lab-stage
+          className="grid place-items-center h-52 sm:h-72 bg-[#fce1c9]"
+        >
           <ClayShapes boxShadow={boxShadow} large />
         </div>
         <div className="grid sm:grid-cols-[1fr_1fr_auto] gap-4 sm:gap-8 p-5 sm:p-6 text-sm">

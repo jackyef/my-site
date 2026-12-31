@@ -50,7 +50,10 @@ export function WebSpeechAPIDemo() {
   return (
     <>
       <Surface rounded="xl" className="overflow-hidden">
-        <div className="bg-(--color-bg-hover) flex flex-col items-center px-4 py-6 sm:py-8">
+        <div
+          data-lab-stage
+          className="bg-(--color-bg-hover) flex flex-col items-center px-4 py-6 sm:py-8"
+        >
           <fieldset
             disabled={busy}
             className="max-w-full w-60 disabled:opacity-65"

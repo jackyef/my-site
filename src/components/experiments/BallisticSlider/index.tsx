@@ -69,7 +69,10 @@ export function BallisticSlider() {
 
   return (
     <Surface rounded="xl" className="overflow-hidden">
-      <div className="bg-(--color-bg-active) px-4 sm:px-8 py-5 sm:py-7 text-(--color-accent-text)">
+      <div
+        data-lab-stage
+        className="bg-(--color-bg-active) px-4 sm:px-8 py-5 sm:py-7 text-(--color-accent-text)"
+      >
         <div className="flex justify-between items-baseline">
           <span className="eyebrow">Volume</span>
           <output

@@ -1403,14 +1403,24 @@ h2 em {
   animation-duration: 155ms;
 }
 
+:root[data-page-transition='lab']::view-transition-new(page-content) {
+  animation-delay: 225ms;
+  animation-duration: 160ms;
+}
+
+/* Fill the changing frame without zooming or cropping either illustration. */
 ::view-transition-group(lab-preview) {
+  overflow: hidden;
+  border-radius: 0.75rem 0.75rem 0 0;
+  background: var(--lab-background);
+  z-index: 1;
   animation-duration: 340ms;
   animation-timing-function: cubic-bezier(0.4, 0, 0.25, 1);
 }
 ::view-transition-old(lab-preview),
 ::view-transition-new(lab-preview) {
-  object-fit: cover;
-  object-position: top center;
+  object-fit: contain;
+  object-position: center;
   height: 100%;
 }
 

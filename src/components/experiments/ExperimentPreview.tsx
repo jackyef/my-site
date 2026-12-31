@@ -88,6 +88,7 @@ export function ExperimentPreview({ slug }: { slug: string }) {
   const { art: Art, background } = illustration;
   return (
     <div
+      data-lab-stage={slug !== 'playground' ? '' : undefined}
       aria-hidden="true"
       className={
         'grid place-items-center h-40 border-b border-(--color-border) ' +

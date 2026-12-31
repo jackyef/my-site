@@ -72,13 +72,19 @@ export function ContentArea({ children, keyboard }: ContentAreaProps) {
         ? post
         : undefined;
     const selector = lab
-      ? `[data-lab="${CSS.escape(lab)}"]`
+      ? `[data-lab="${CSS.escape(lab)}"] [data-lab-stage]`
       : title
         ? `[data-post-title="${CSS.escape(title)}"]`
         : '';
     const name = lab ? 'lab-preview' : 'post-title';
     const from = selector ? visibleElement(main, selector) : undefined;
     const origin = from?.getBoundingClientRect();
+    if (from && lab) {
+      root.style.setProperty(
+        '--lab-background',
+        getComputedStyle(from).backgroundColor,
+      );
+    }
     if (from) from.style.viewTransitionName = name;
     root.dataset.pageTransition = '';
     let to: HTMLElement | undefined;
@@ -91,6 +97,7 @@ export function ContentArea({ children, keyboard }: ContentAreaProps) {
       if (from) {
         to = visibleElement(main, selector);
         if (to) to.style.viewTransitionName = name;
+        if (to && lab) root.dataset.pageTransition = 'lab';
         if (to && origin && title) {
           const opening = pathname === post;
           const destination = to.getBoundingClientRect();
@@ -131,6 +138,7 @@ export function ContentArea({ children, keyboard }: ContentAreaProps) {
           }
         }
       }
+      if (lab) root.style.removeProperty('--lab-background');
       if (from) from.style.viewTransitionName = '';
       if (to) to.style.viewTransitionName = '';
     };
