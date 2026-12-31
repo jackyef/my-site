@@ -1,17 +1,20 @@
 import { useQuery } from '@tanstack/react-query';
 
-import { PageData } from '../../../../types/types';
+import type { PageData } from '../../../../types/types';
 
 const empty: PageData[] = [];
-const endpoint = '/api/search';
+
+export const postSearchUrl = (term: string) =>
+  `/api/search?${new URLSearchParams({ q: term.trim() })}`;
 
 export const usePostSearch = (query: string) => {
-  const finalUrl = `${endpoint}?q=${encodeURIComponent(query)}`;
+  const enabled = Boolean(query.trim());
+  const finalUrl = postSearchUrl(query);
 
   const { isPending, isError, data, error, refetch } = useQuery<PageData[]>({
     queryKey: [finalUrl],
-    queryFn: () => {
-      return fetch(finalUrl)
+    queryFn: ({ signal }) => {
+      return fetch(finalUrl, { signal })
         .then((res) => {
           if (!res.ok) {
             throw new Error(res.statusText);
@@ -24,15 +27,15 @@ export const usePostSearch = (query: string) => {
           throw new Error('Network error');
         });
     },
-    enabled: Boolean(query),
+    enabled,
     staleTime: Infinity,
     retry: false,
   });
 
   return {
-    isLoading: Boolean(query) && isPending,
+    isLoading: enabled && isPending,
     isError,
-    data: query && !isError ? data || empty : empty,
+    data: enabled && !isError ? data || empty : empty,
     error,
     refetch,
   };

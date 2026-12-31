@@ -1,4 +1,4 @@
-import { LocaleTag } from './locale';
+import type { LocaleTag } from './locale';
 
 export const TODAY = new Date();
 

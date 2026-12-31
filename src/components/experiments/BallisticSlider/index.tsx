@@ -6,22 +6,9 @@ import { Surface } from '@/components/common/Surface';
 
 import { clamp } from '@/utils/math';
 
-const width = 400;
-const baseline = 208;
+import { trajectory, width } from './helpers';
 
-// Fixed launch speed with v²/g equal to one track. Horizontal speed is
-// constant, so the same parabola describes the aim guide and every frame.
-function trajectory(degrees: number) {
-  const angle = (degrees * Math.PI) / 180;
-  const range = width * Math.sin(2 * angle);
-  const peak = (width * Math.sin(angle) ** 2) / 2;
-  return {
-    range,
-    peak,
-    volume: Math.round((100 * range) / width),
-    duration: 780 * Math.sin(angle),
-  };
-}
+const baseline = 208;
 
 export function BallisticSlider() {
   const [angle, setAngle] = useState(62);
@@ -44,10 +31,9 @@ export function BallisticSlider() {
     setPhase('flying');
     const tick = (now: number) => {
       const t = shot.duration ? clamp(0, (now - start) / shot.duration, 1) : 1;
-      const x = (shot.range * t) / width;
-      const y = (-4 * shot.peak * t * (1 - t)) / baseline;
+      const { x, y } = shot.positionAt(t);
       if (ball.current)
-        ball.current.style.transform = `translate(${x * 100}%, ${y * 100}%)`;
+        ball.current.style.transform = `translate(${(x / width) * 100}%, ${(-y / baseline) * 100}%)`;
       if (t < 1) frame.current = requestAnimationFrame(tick);
       else {
         setVolume(shot.volume);

@@ -269,8 +269,8 @@ export function Fringe() {
   return (
     <>
       {waves.map((g) => (
-        <mesh key={g.uuid} geometry={g}>
-          <meshBasicMaterial vertexColors toneMapped={false} />
+        <mesh key={g.uuid} geometry={g} receiveShadow>
+          <meshStandardMaterial vertexColors roughness={0.8} />
         </mesh>
       ))}
     </>
@@ -279,14 +279,9 @@ export function Fringe() {
 
 export function Face() {
   return (
-    <mesh castShadow>
+    <mesh castShadow receiveShadow>
       <sphereGeometry args={[0.17, 48, 36]} />
-      <meshStandardMaterial
-        color={ink.skin}
-        emissive={ink.skin}
-        emissiveIntensity={0.4}
-        roughness={1}
-      />
+      <meshStandardMaterial color={ink.skin} roughness={0.9} />
     </mesh>
   );
 }
@@ -317,16 +312,13 @@ export function Expression({ reduceMotion }: { reduceMotion: boolean }) {
       {[-1, 1].map((side) => (
         <mesh
           key={side}
+          receiveShadow
           position={[side * 0.106, -0.075, 0.111]}
           rotation={[0.56, side * 0.67, 0]}
           scale={[0.025, 0.011, 0.004]}
         >
           <sphereGeometry args={[1, 24, 14]} />
-          <meshLambertMaterial
-            color={ink.cheek}
-            emissive={ink.cheek}
-            emissiveIntensity={0.32}
-          />
+          <meshStandardMaterial color={ink.cheek} roughness={0.9} />
         </mesh>
       ))}
     </>

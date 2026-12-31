@@ -1,5 +1,7 @@
 import { test, expect as baseExpect, type Page } from '@playwright/test';
 
+const expect = baseExpect.configure({ timeout: 15_000 });
+
 /**
  * The 3D room only renders where WebGL is available, and CI runners vary.
  * These specs assert what must hold either way, and only reach into the
@@ -21,11 +23,17 @@ const chip = (page: Page, name: string) =>
   page.getByRole('button', { name, exact: true }).last();
 
 test.describe('Resume page', () => {
-  // Measure player movement in a stationary camera. On software WebGL,
-  // consecutive polls can see the same intro frame before the camera moves.
-  test.use({ contextOptions: { reducedMotion: 'reduce' } });
+  // Keep camera flights out of screen-coordinate assertions. The player
+  // still walks, crouches and jumps with reduced motion enabled.
+  test.use({
+    contextOptions: { reducedMotion: 'reduce' },
+    // Stay above the desktop breakpoint while limiting software rasterization.
+    viewport: { width: 900, height: 600 },
+  });
+
+  // CI renders WebGL in software. Simulation steps are capped at 66ms,
+  // so the same movement can take much longer than on a GPU.
   test.slow();
-  const expect = baseExpect.configure({ timeout: 15_000 });
 
   test.beforeEach(async ({ page }) => {
     await page.goto('/resume');
@@ -51,16 +59,16 @@ test.describe('Resume page', () => {
     await expect(page.getByText('Sticker Mule').first()).toBeVisible();
   });
 
-  test('every section is reachable and names itself', async ({ page }) => {
-    test.skip((await waitForResume(page)) !== 'room', 'needs WebGL');
+  for (const section of [
+    'About me',
+    'Career',
+    'Projects',
+    'Selected writing',
+    'Say hello',
+  ]) {
+    test(`opens and closes the ${section} section`, async ({ page }) => {
+      test.skip((await waitForResume(page)) !== 'room', 'needs WebGL');
 
-    for (const section of [
-      'About me',
-      'Career',
-      'Projects',
-      'Selected writing',
-      'Say hello',
-    ]) {
       await chip(page, section).click();
       const dialog = page.getByRole('dialog');
       await expect(dialog).toBeVisible();
@@ -69,8 +77,8 @@ test.describe('Resume page', () => {
       ).toBeVisible();
       await page.keyboard.press('Escape');
       await expect(dialog).toBeHidden();
-    }
-  });
+    });
+  }
 
   test('sections are deep-linkable', async ({ page }) => {
     test.skip((await waitForResume(page)) !== 'room', 'needs WebGL');
@@ -120,7 +128,7 @@ test.describe('Resume page', () => {
     const room = page.getByRole('group', { name: /Interactive 3D room/i });
     const player = page.getByRole('button', { name: 'Open About me' });
     const desk = room.getByRole('button', { name: 'Projects', exact: true });
-    await expect(player).toBeVisible();
+    await expect(player).toBeVisible({ timeout: 45_000 });
     await expect(desk).toBeVisible();
     await room.focus();
     const start = (await player.boundingBox())!;
@@ -145,7 +153,7 @@ test.describe('Resume page', () => {
   }) => {
     test.skip((await waitForResume(page)) !== 'room', 'needs WebGL');
     const player = page.getByRole('button', { name: 'Open About me' });
-    await expect(player).toBeVisible();
+    await expect(player).toBeVisible({ timeout: 45_000 });
     await page.getByRole('group', { name: /Interactive 3D room/i }).focus();
     const height = async () => (await player.boundingBox())!.y;
     const standing = await height();
@@ -164,7 +172,7 @@ test.describe('Resume page', () => {
   test('crouch walking works in either key order', async ({ page }) => {
     test.skip((await waitForResume(page)) !== 'room', 'needs WebGL');
     const player = page.getByRole('button', { name: 'Open About me' });
-    await expect(player).toBeVisible();
+    await expect(player).toBeVisible({ timeout: 45_000 });
     const position = async () => (await player.boundingBox())!;
     await page.getByRole('button', { name: 'Reset position' }).click();
     const start = await position();

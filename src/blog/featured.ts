@@ -9,15 +9,15 @@ const FEATURED_TITLES = [
 ];
 
 export function getFeaturedWritings(allWritings: WritingItem[]): WritingItem[] {
-  const featured: WritingItem[] = [];
-  featured.unshift(allWritings[0] as WritingItem); // Always include the most recent writing as the first item
+  const [latest] = allWritings;
+  if (!latest) return [];
 
-  featured[0].isLatest = true; // Mark the most recent writing as the latest
+  const featured: WritingItem[] = [{ ...latest, isLatest: true }];
 
   FEATURED_TITLES.forEach((title) => {
     const writing = allWritings.find((w) => w.title.startsWith(title));
 
-    if (featured[0].title === writing?.title) return; // Skip if the writing is already included as the most recent one
+    if (latest.title === writing?.title) return; // Skip if the writing is already included as the most recent one
 
     if (writing) {
       featured.push(writing);
