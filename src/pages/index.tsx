@@ -25,9 +25,13 @@ export default function Home({ featuredWritings, blogStats }: Props) {
 
         {/* Featured writings */}
         <div className="latest-pad">
-          <div className="flex items-baseline justify-between mb-3">
-            <p className="eyebrow">Featured writings</p>
-            <TextLink standalone className="text-[13px]" href="/blog">
+          <div className="flex items-center justify-between gap-2 border-b border-(--color-border) pb-1">
+            <h2 className="eyebrow">Featured writings</h2>
+            <TextLink
+              standalone
+              className="inline-flex items-center min-h-11 text-[13px] whitespace-nowrap"
+              href="/blog"
+            >
               All writings →
             </TextLink>
           </div>
