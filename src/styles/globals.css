@@ -1134,13 +1134,13 @@ h2 em {
   height: 100%;
 }
 
-/* Anchor both grids to the stationary pane, even as the hero scrolls. */
-.hero-grid {
+/* Anchor both grids to the stationary pane, even as the content scrolls. */
+.grid-highlight {
   display: none;
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .hero-grid {
+  .grid-highlight {
     --grid-primary: color-mix(in oklab, var(--color-accent) 27%, transparent);
     --grid-faint: color-mix(in oklab, var(--color-accent) 12%, transparent);
     display: block;
@@ -1155,7 +1155,7 @@ h2 em {
     opacity: 0;
     transition: opacity 240ms ease-out;
   }
-  .hero-pad:hover .hero-grid {
+  .blueprint-bg:hover > .grid-highlight {
     opacity: 1;
   }
 }

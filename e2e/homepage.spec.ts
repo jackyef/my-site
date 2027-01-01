@@ -30,10 +30,32 @@ test.describe('Homepage', () => {
   });
 });
 
+test('the grid follows the mouse below the hero', async ({ page }) => {
+  await page.goto('/');
+  const grid = page.locator('.grid-highlight');
+  const writings = page.getByText('Featured writings');
+  await writings.hover();
+  await expect(grid).toHaveCSS('opacity', '1');
+  await expect
+    .poll(() =>
+      grid.evaluate((layer) => {
+        const rect = layer.getBoundingClientRect();
+        const x =
+          rect.left + parseFloat(layer.style.getPropertyValue('--pointer-x'));
+        const y =
+          rect.top + parseFloat(layer.style.getPropertyValue('--pointer-y'));
+        return (
+          Number.isFinite(x + y) && document.elementFromPoint(x, y)?.textContent
+        );
+      }),
+    )
+    .toBe('Featured writings');
+});
+
 test('the blueprint effect respects reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await expect(page.locator('.hero-grid')).toBeHidden();
+  await expect(page.locator('.grid-highlight')).toBeHidden();
   await expect(page.locator('.portrait-piece')).toHaveCSS('opacity', '1');
 });
 
