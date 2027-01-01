@@ -513,7 +513,7 @@ h2 em {
   }
   [data-ripple] .portrait-grid {
     display: block;
-    opacity: 0.85;
+    opacity: 0.7;
     animation: grid-develop calc(var(--travel) + var(--grow-time)) 60ms ease-in-out both;
   }
   [data-solid] .portrait-grid {
@@ -543,7 +543,7 @@ h2 em {
 }
 
 @keyframes grid-develop {
-  from { opacity: 0.38; }
+  from { opacity: 0.3; }
 }
 
 @keyframes grid-release {
