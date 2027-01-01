@@ -14,10 +14,10 @@ export const defaults = {
 export type PortraitMotion = typeof defaults;
 
 // The baked head stores depth in red and grazing edges in green. Project
-// the grid onto that surface at the paper's 32px pitch, with at least four
-// cells across even the smallest portrait. Only the alpha channel is animated.
+// the grid at 40% of the original paper pitch. Keep the same density ratio
+// on smaller portraits, where the old pitch was capped at 1/4.5 of the width.
 function drawGrid(src: Uint8ClampedArray, size: number, ratio: number) {
-  const step = Math.min(32 * ratio, size / 4.5);
+  const step = 0.4 * Math.min(32 * ratio, size / 4.5);
   const distance = (p: number) => Math.abs(p - Math.round(p / step) * step);
   for (let i = 0; i < size * size; i++) {
     const index = 4 * i;
@@ -27,7 +27,7 @@ function drawGrid(src: Uint8ClampedArray, size: number, ratio: number) {
     const y = Math.floor(i / size) - size / 2 + 0.24 * depth;
     const line = Math.max(
       0,
-      Math.min(1, 1.15 - Math.min(distance(x), distance(y)) / ratio),
+      Math.min(1, 1 - Math.min(distance(x), distance(y)) / ratio),
     );
     src[index + 3] *=
       0.06 + Math.max(0.85 * line, (0.92 * src[index + 1]) / 255);

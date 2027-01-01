@@ -42,6 +42,7 @@ const rest = { yaw: -0.29, pitch: 0.04 };
 function Head({ theme, ready }: { theme: Theme; ready: () => void }) {
   const head = useRef<Group>(null);
   const target = useRef(rest);
+  const inertia = useRef({ yaw: 0, pitch: 0 });
   const reduced = useRef(false);
   const { gl, invalidate, camera, size } = useThree();
   const light = lighting[theme];
@@ -90,12 +91,24 @@ function Head({ theme, ready }: { theme: Theme; ready: () => void }) {
       };
       invalidate();
     }
+    const piece = canvas.closest('.portrait-piece');
+    function respond(event: Event) {
+      const { vx, vy } = (event as CustomEvent<{ vx: number; vy: number }>)
+        .detail;
+      inertia.current = {
+        yaw: -0.38 * Math.tanh(vx),
+        pitch: -0.29 * Math.tanh(vy),
+      };
+      invalidate();
+    }
+    piece?.addEventListener('portraitvelocity', respond);
     window.addEventListener('pointermove', follow, { passive: true });
     document.documentElement.addEventListener('pointerleave', reset);
     window.addEventListener('blur', reset);
     return () => {
       preference.removeEventListener('change', syncMotion);
       observer.disconnect();
+      piece?.removeEventListener('portraitvelocity', respond);
       window.removeEventListener('pointermove', follow);
       document.documentElement.removeEventListener('pointerleave', reset);
       window.removeEventListener('blur', reset);
@@ -113,7 +126,8 @@ function Head({ theme, ready }: { theme: Theme; ready: () => void }) {
     const solid = gl.domElement.closest('[data-solid]');
     if (!solid) target.current = rest;
     const rotation = head.current!.rotation;
-    const { yaw, pitch } = target.current;
+    const yaw = target.current.yaw + inertia.current.yaw;
+    const pitch = target.current.pitch + inertia.current.pitch;
     // Keep angular velocity across direction changes. Small steps keep the
     // spring stable when an idle demand-rendered canvas starts up again.
     const speed = velocity.current;

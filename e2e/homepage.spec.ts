@@ -99,10 +99,17 @@ test('the portrait keeps its shadow and reveals its bounds only at contact', asy
   const bounds = page.locator('.portrait-bounds');
   const handle = page.getByRole('button', { name: /Move portrait/ });
   await expect(handle).toBeVisible({ timeout: 15000 });
-  await piece.evaluate(async (node) => {
+  const shadow = piece.locator('.portrait-shadow');
+  await shadow.evaluate(async (node) => {
     await Promise.all(node.getAnimations().map((a) => a.finished));
   });
-  await expect(piece).toHaveCSS('filter', /drop-shadow/);
+  await expect(shadow).toBeVisible();
+  await expect(shadow).toHaveCSS('filter', /blur/);
+  expect(
+    await shadow.evaluate(
+      (node) => getComputedStyle(node, '::before').maskImage,
+    ),
+  ).toContain('resume-face.webp');
   const rect = (await handle.boundingBox())!;
   const x = rect.x + rect.width / 2;
   const y = rect.y + rect.height / 2;
@@ -117,9 +124,24 @@ test('the portrait keeps its shadow and reveals its bounds only at contact', asy
   ).toBeLessThan(2);
   await page.mouse.move(x, y);
   await expect(bounds).toBeHidden();
-  await page.mouse.move(x, y + rect.height);
-  await expect(bounds).toBeVisible();
   await page.mouse.up();
+  await handle.press('Escape');
+  await handle.press('ArrowRight');
+  await expect
+    .poll(() =>
+      piece.evaluate((node) =>
+        Math.abs(parseFloat(node.style.getPropertyValue('--roll'))),
+      ),
+    )
+    .toBeGreaterThan(0.03);
+  await expect(bounds).toBeVisible();
   await expect(bounds).toBeHidden();
-  await expect(piece).toHaveCSS('translate', 'none');
+  // The head must travel back off the wall after the collision.
+  await expect
+    .poll(async () => (await handle.boundingBox())!.x)
+    .toBeLessThan(rect.x);
+  await handle.press('Escape');
+  await expect
+    .poll(async () => (await handle.boundingBox())!.x)
+    .toBeCloseTo(rect.x, 0);
 });

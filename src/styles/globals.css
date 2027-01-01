@@ -324,6 +324,7 @@ h2 em {
    Shares .widget-grid / .latest-pad's max-width so the hero copy starts on the
    same left edge as the widgets stacked underneath it. */
 .hero-pad {
+  overflow-x: clip;
   container-type: inline-size;
   padding: 32px 20px 28px;
   max-width: 960px;
@@ -383,18 +384,49 @@ h2 em {
 .portrait-piece {
   position: relative;
   user-select: none;
-  /* Keep the contact shadow on the silhouette even after the drop ends. */
-  --paper-shadow: drop-shadow(0 4px 3px color-mix(in srgb, black 24%, transparent))
-    drop-shadow(0 12px 10px color-mix(in srgb, black 19%, transparent));
-  filter: var(--paper-shadow);
+  isolation: isolate;
 }
 
-:is([data-theme='dim'], [data-theme='dark']) .portrait-piece {
-  --paper-shadow: drop-shadow(0 4px 3px color-mix(in srgb, black 85%, transparent))
-    drop-shadow(0 12px 10px color-mix(in srgb, black 75%, transparent));
+/* A separate silhouette on the paper stays in place behind the transparent
+   WebGL canvas, including when its compositor layer changes after landing. */
+.portrait-shadow {
+  position: absolute;
+  inset: 0;
+  transform: translateY(6%) rotate(var(--roll, 0rad));
+  filter: blur(6px);
+  opacity: 0.42;
 }
 
-.portrait-piece > img {
+.portrait-shadow::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: black;
+  mask: url('/avatar/resume-face.webp') center / contain no-repeat;
+}
+
+.portrait-body {
+  position: relative;
+  rotate: var(--roll, 0rad);
+  transform-origin: 50% 45.5%;
+  filter: drop-shadow(0 3px 2px color-mix(in srgb, black 23%, transparent));
+}
+
+:is([data-theme='dim'], [data-theme='dark']) .portrait-piece::before {
+  content: '';
+  position: absolute;
+  inset: -18%;
+  background: radial-gradient(ellipse at 50% 54%,
+    color-mix(in srgb, var(--color-accent) 21%, transparent) 25%,
+    transparent 70%);
+}
+
+:is([data-theme='dim'], [data-theme='dark']) .portrait-shadow {
+  opacity: 1;
+  filter: blur(5px);
+}
+
+.portrait-body > img {
   outline: none;
 }
 
@@ -460,10 +492,11 @@ h2 em {
     z-index: -1;
     animation: portrait-impact 820ms cubic-bezier(.16,.6,.32,1) both;
   }
-  [data-solid]:not([data-landed]) .portrait-piece {
-    filter: drop-shadow(0 20px 16px color-mix(in srgb, black 22%, transparent));
+  [data-solid]:not([data-landed]) .portrait-shadow {
+    transform: translateY(12%);
+    filter: blur(12px);
   }
-  [data-landed] .portrait-piece {
+  [data-landed] .portrait-shadow {
     animation: contact-shadow 380ms ease-out;
   }
   .hero-portrait {
@@ -486,9 +519,7 @@ h2 em {
     opacity: 1;
     transition: opacity 65ms ease-out;
   }
-  [data-solid] .hero-portrait > .portrait-piece:not([data-dragging]) {
-    transition: opacity 65ms ease-out, translate 460ms cubic-bezier(.2, 1.45, .4, 1);
-  }
+
 }
 
 @keyframes portrait-impact {
@@ -497,9 +528,8 @@ h2 em {
 }
 
 @keyframes contact-shadow {
-  from { filter: drop-shadow(0 2px 1px color-mix(in srgb, black 32%, transparent)); }
-  38% { filter: drop-shadow(0 15px 12px color-mix(in srgb, black 35%, transparent)); }
-  to { filter: var(--paper-shadow); }
+  from { transform: translateY(2%); filter: blur(2px); }
+  38% { transform: translateY(8%); filter: blur(8px); }
 }
 
 @keyframes wave-fade {
