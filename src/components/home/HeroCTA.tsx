@@ -61,9 +61,9 @@ function rrect(w: number, h: number, r: number) {
 //   5  done — interactive
 // ────────────────────────────────────────────
 
-type Props = { onDrop: () => void };
+type Props = { onSettled: () => void };
 
-export function HeroCTA({ onDrop }: Props) {
+export function HeroCTA({ onSettled }: Props) {
   const [reduceMotion, setReduceMotion] = useState(false);
 
   useEffect(() => {
@@ -85,10 +85,10 @@ export function HeroCTA({ onDrop }: Props) {
     );
   }
 
-  return <AnimatedHeroCTA onDrop={onDrop} />;
+  return <AnimatedHeroCTA onSettled={onSettled} />;
 }
 
-function AnimatedHeroCTA({ onDrop }: Props) {
+function AnimatedHeroCTA({ onSettled }: Props) {
   const maskId = useId();
   const [scope, animate] = useAnimate<HTMLDivElement>();
   const [dims, setDims] = useState({ w: 0, h: 0 });
@@ -141,7 +141,7 @@ function AnimatedHeroCTA({ onDrop }: Props) {
 
       // Phase 2: draw + text done, brief pause
       setPhase(2);
-      await wait(800);
+      await wait(180);
       if (cancelled) return;
 
       // Phase 3: materialize — raise from paper + solidify + enlarge
@@ -149,37 +149,36 @@ function AnimatedHeroCTA({ onDrop }: Props) {
       const el = scope.current;
       if (!el || cancelled) return;
 
-      // Start the slow raise (1.5s total)
       await animate(
         el,
         { scale: 1.08 },
-        { duration: 1.5, ease: [0.4, 0, 0.4, 1] },
+        { duration: 0.52, ease: [0.4, 0, 0.4, 1] },
       );
       if (cancelled) return;
 
       // Brief pause at peak elevation
-      await wait(200);
+      await wait(80);
       if (cancelled) return;
 
       // Phase 4: drop — spring settle + corners round on impact
       setPhase(4);
-      onDrop();
       if (!scope.current || cancelled) return;
       await animate(
         scope.current,
         { scale: 1 },
-        { type: 'spring', stiffness: 500, damping: 10, mass: 0.7 },
+        { type: 'spring', stiffness: 500, damping: 17, mass: 0.7 },
       );
       if (cancelled) return;
 
       setPhase(5);
+      onSettled();
     })();
 
     return () => {
       cancelled = true;
       timers.forEach(clearTimeout);
     };
-  }, [hasSize, animate, scope, onDrop]);
+  }, [hasSize, animate, scope, onSettled]);
 
   const raised = phase >= 3;
   const dropped = phase >= 4;
@@ -209,11 +208,11 @@ function AnimatedHeroCTA({ onDrop }: Props) {
         }}
         transition={{
           borderRadius: dropped
-            ? { type: 'spring', stiffness: 500, damping: 10, mass: 0.7 }
+            ? { type: 'spring', stiffness: 500, damping: 17, mass: 0.7 }
             : { duration: 0 },
           boxShadow: dropped
-            ? { type: 'spring', stiffness: 500, damping: 10, mass: 0.7 }
-            : { duration: done ? 0.2 : 2, ease: EASE },
+            ? { type: 'spring', stiffness: 500, damping: 17, mass: 0.7 }
+            : { duration: done ? 0.2 : 0.52, ease: EASE },
         }}
       />
 
@@ -228,9 +227,9 @@ function AnimatedHeroCTA({ onDrop }: Props) {
         }}
         transition={{
           borderRadius: dropped
-            ? { type: 'spring', stiffness: 500, damping: 10, mass: 0.7 }
+            ? { type: 'spring', stiffness: 500, damping: 17, mass: 0.7 }
             : { duration: 0 },
-          opacity: { duration: 1.5, ease: EASE },
+          opacity: { duration: 0.52, ease: EASE },
         }}
       />
 
@@ -285,7 +284,7 @@ function AnimatedHeroCTA({ onDrop }: Props) {
             }}
             transition={{
               d: dropped
-                ? { type: 'spring', stiffness: 500, damping: 10, mass: 0.7 }
+                ? { type: 'spring', stiffness: 500, damping: 17, mass: 0.7 }
                 : { duration: 0 },
               opacity: { duration: 0.5 },
             }}

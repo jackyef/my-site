@@ -70,7 +70,7 @@ export function HeroSection() {
 
           {/* CTAs */}
           <div className="flex gap-2.5 flex-wrap">
-            <HeroCTA onDrop={reveal} />
+            <HeroCTA onSettled={reveal} />
           </div>
         </div>
       </div>
