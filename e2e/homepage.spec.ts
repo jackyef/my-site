@@ -34,7 +34,7 @@ test('the blueprint effect respects reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await expect(page.locator('.hero-grid')).toBeHidden();
-  await expect(page.locator('.hero-portrait img')).toHaveCSS('opacity', '1');
+  await expect(page.locator('.portrait-piece')).toHaveCSS('opacity', '1');
 });
 
 test('the portrait materializes even without WebGL', async ({ page }) => {
@@ -45,16 +45,16 @@ test('the portrait materializes even without WebGL', async ({ page }) => {
   });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
-  const portrait = page.locator('.hero-portrait');
+  const portrait = page.locator('.portrait-piece');
   const intro = page.locator('.hero-intro');
   await expect(intro).not.toHaveAttribute('data-ripple');
-  await expect(portrait.locator('img')).toHaveCSS('opacity', '0');
+  await expect(portrait).toHaveCSS('opacity', '0');
   await expect(intro).toHaveAttribute('data-ripple', 'true', {
     timeout: 10000,
   });
   await expect(intro).toHaveAttribute('data-solid', 'true', { timeout: 10000 });
   await expect(intro).toHaveAttribute('data-landed', 'true');
-  await expect(portrait.locator('img')).toHaveCSS('opacity', '1', {
+  await expect(portrait).toHaveCSS('opacity', '1', {
     timeout: 10000,
   });
 });
