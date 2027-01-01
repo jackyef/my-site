@@ -1,0 +1,117 @@
+{
+  "src/components/CommandPalette/CommandPalette.tsx": {
+    "shadcn/no-restyle": {
+      "count": 5
+    }
+  },
+  "src/components/CommandPalette/ResultSectionHeading.tsx": {
+    "shadcn/no-restyle": {
+      "count": 3
+    }
+  },
+  "src/components/ErrorView/Error404View.tsx": {
+    "shadcn/no-raw-colors": {
+      "count": 7
+    }
+  },
+  "src/components/Typography/Code.tsx": {
+    "shadcn/no-raw-colors": {
+      "count": 2
+    }
+  },
+  "src/components/Typography/Heading.tsx": {
+    "shadcn/no-restyle": {
+      "count": 1
+    }
+  },
+  "src/components/about/BioView.tsx": {
+    "shadcn/no-restyle": {
+      "count": 4
+    }
+  },
+  "src/components/about/ProjectsView.tsx": {
+    "shadcn/no-restyle": {
+      "count": 3
+    }
+  },
+  "src/components/about/WritingView.tsx": {
+    "shadcn/no-restyle": {
+      "count": 1
+    }
+  },
+  "src/components/design-system/Scaffold.tsx": {
+    "shadcn/no-restyle": {
+      "count": 1
+    }
+  },
+  "src/components/design-system/sections/ComponentsSection.tsx": {
+    "shadcn/no-restyle": {
+      "count": 2
+    }
+  },
+  "src/components/design-system/sections/PatternsSection.tsx": {
+    "shadcn/no-restyle": {
+      "count": 5
+    }
+  },
+  "src/components/design-system/sections/SurfaceSection.tsx": {
+    "shadcn/no-restyle": {
+      "count": 4
+    }
+  },
+  "src/components/home/HeroCTA.tsx": {
+    "shadcn/no-restyle": {
+      "count": 3
+    }
+  },
+  "src/components/home/WidgetGrid.tsx": {
+    "shadcn/no-restyle": {
+      "count": 9
+    }
+  },
+  "src/components/layout/MobileNav.tsx": {
+    "shadcn/no-restyle": {
+      "count": 4
+    }
+  },
+  "src/components/layout/SidebarNav.tsx": {
+    "shadcn/no-restyle": {
+      "count": 6
+    }
+  },
+  "src/components/layout/ThemeSwitcher.tsx": {
+    "shadcn/no-restyle": {
+      "count": 1
+    }
+  },
+  "src/components/resume/sections.tsx": {
+    "shadcn/no-restyle": {
+      "count": 9
+    }
+  },
+  "src/pages/blog.tsx": {
+    "shadcn/no-restyle": {
+      "count": 1
+    }
+  },
+  "src/pages/experiments/ballistic-slider.tsx": {
+    "shadcn/no-restyle": {
+      "count": 1
+    }
+  },
+  "src/pages/experiments/claymorphism.tsx": {
+    "shadcn/no-restyle": {
+      "count": 1
+    }
+  },
+  "src/pages/index.tsx": {
+    "shadcn/no-restyle": {
+      "count": 1
+    }
+  },
+  "src/pages/resume.tsx": {
+    "shadcn/no-restyle": {
+      "count": 2
+    }
+  }
+}

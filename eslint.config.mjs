@@ -5,6 +5,9 @@ import importX from 'eslint-plugin-import-x';
 import prettierConfig from 'eslint-config-prettier';
 import prettierPlugin from 'eslint-plugin-prettier';
 
+import shadcn from '@shadcn/lint';
+
+import { readDesign } from './scripts/ds-theme.ts';
 import site from './eslint-rules/index.mjs';
 
 const prettierRcConfig = {
@@ -110,6 +113,37 @@ export default defineConfig(
       'site/canonical-css-var-utilities': 'error',
       'site/no-removed-typography': 'error',
       'site/no-default-export-common': 'error',
+    },
+  },
+  {
+    files: ['src/**/*.tsx'],
+    plugins: { shadcn },
+    settings: {
+      shadcn: {
+        ui: '@/components/common',
+        componentImports: ['^@/components/common/'],
+        note: "See DESIGN.md and the component's .meta.ts for what to use instead.",
+      },
+    },
+    rules: {
+      'shadcn/no-restyle': ['error', { allow: ['layout'], contracts: [] }],
+      'shadcn/no-raw-colors': 'error',
+      'shadcn/no-arbitrary-values': ['warn', { allow: ['layout'] }],
+    },
+  },
+  {
+    files: ['src/components/common/**/*.tsx'],
+    rules: {
+      'shadcn/no-restyle': 'off',
+      'shadcn/no-arbitrary-values': 'off',
+    },
+  },
+  {
+    // Authored artwork uses its own palette. Component calls still follow contracts.
+    files: readDesign().policy.artwork,
+    rules: {
+      'shadcn/no-raw-colors': 'off',
+      'shadcn/no-arbitrary-values': 'off',
     },
   },
 );
