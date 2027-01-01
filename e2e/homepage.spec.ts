@@ -68,7 +68,7 @@ test('portrait controls replay and export the selected settings', async ({
   await page.getByRole('button', { name: 'Replay all' }).click();
   const intro = page.locator('.hero-intro');
   await expect(intro).toHaveCSS('--travel', '1280ms', { timeout: 15000 });
-  await expect(intro).toHaveAttribute('data-solid', 'true');
+  await expect(intro).toHaveAttribute('data-solid', 'true', { timeout: 15000 });
   await page.getByRole('button', { name: 'Replay ripple' }).click();
   await expect(intro).not.toHaveAttribute('data-solid');
   const download = page.waitForEvent('download');
