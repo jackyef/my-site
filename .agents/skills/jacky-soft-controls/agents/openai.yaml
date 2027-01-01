@@ -1,0 +1,4 @@
+interface:
+  display_name: "Jacky Soft Controls"
+  short_description: "Build tactile, theme-aware buttons, docks and switches"
+  default_prompt: "Use $jacky-soft-controls to design tactile controls for this project."
