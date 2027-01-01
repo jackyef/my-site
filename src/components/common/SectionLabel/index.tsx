@@ -1,8 +1,11 @@
 import { asLooseComponent } from '@/utils/polymorphic';
 import { cn } from '@/utils/styles/classNames';
 
+import type { LayoutStyle } from '../component-meta';
+
 interface SectionLabelProps extends React.HTMLAttributes<HTMLElement> {
   children: React.ReactNode;
+  style?: LayoutStyle;
   className?: string;
   as?: React.ElementType;
 }

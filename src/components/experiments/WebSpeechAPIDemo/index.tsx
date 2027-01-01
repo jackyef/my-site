@@ -62,7 +62,7 @@ export function WebSpeechAPIDemo() {
             <SegmentedControl<Language>
               value={language}
               onChange={setLanguage}
-              className="[&_button]:min-h-11 [&_button]:text-[13px]"
+              size="touch"
               options={[
                 { value: 'en-US', label: 'English' },
                 { value: 'id-ID', label: 'Indonesian' },
@@ -92,7 +92,8 @@ export function WebSpeechAPIDemo() {
             </p>
           ) : (
             <Button
-              className="min-h-12 min-w-44 justify-center gap-2 cursor-pointer disabled:opacity-70 shadow-(--shadow-sm)"
+              size="lg"
+              className="min-w-44"
               disabled={busy && !listening}
               onClick={toggle}
             >
@@ -122,7 +123,6 @@ export function WebSpeechAPIDemo() {
               variant="ghost"
               size="sm"
               aria-label="Copy transcript"
-              className="min-h-11 min-w-11 gap-1.5 cursor-pointer disabled:opacity-50"
               disabled={!output}
               onClick={copy}
             >
@@ -139,7 +139,6 @@ export function WebSpeechAPIDemo() {
               variant="ghost"
               size="sm"
               aria-label="Clear transcript"
-              className="min-h-11 min-w-11 gap-1.5 cursor-pointer disabled:opacity-50"
               disabled={!output || busy}
               onClick={clear}
             >

@@ -1,7 +1,9 @@
+import type { LayoutStyle } from '../component-meta';
+
 export const Mark = ({
   children,
   ...props
-}: React.ComponentPropsWithoutRef<'mark'>) => {
+}: React.ComponentPropsWithoutRef<'mark'> & { style?: LayoutStyle }) => {
   return (
     <mark {...props}>
       <span>{children}</span>

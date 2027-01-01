@@ -1,10 +1,13 @@
 import { asLooseComponent } from '@/utils/polymorphic';
 import { cn } from '@/utils/styles/classNames';
 
+import type { LayoutStyle } from '../component-meta';
+
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary' | 'ghost';
-  size?: 'sm' | 'md';
+  size?: 'sm' | 'md' | 'lg';
   as?: React.ElementType;
+  style?: LayoutStyle;
   className?: string;
   href?: string;
 }
@@ -21,6 +24,7 @@ const variantMap = {
 const sizeMap = {
   sm: 'px-3 py-[6px] text-[13px]',
   md: 'px-5 py-[9px] text-[14px]',
+  lg: 'min-h-12 px-5 py-[9px] text-[14px] shadow-(--shadow-sm)',
 };
 
 export function Button({
@@ -36,7 +40,7 @@ export function Button({
   return (
     <As
       className={cn(
-        'inline-flex items-center rounded-full transition-[filter,transform,background,border-color,color] duration-[180ms]',
+        'inline-flex items-center justify-center gap-2 min-h-11 min-w-11 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 rounded-full transition-[filter,transform,background,border-color,color] duration-[180ms]',
         variantMap[variant],
         sizeMap[size],
         className,

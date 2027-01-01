@@ -80,20 +80,11 @@ export const ClaymorphismTools = () => {
         </div>
       </Surface>
       <div className="flex justify-center pr-6 sm:pr-0 sm:justify-between gap-2 mt-4 mb-2">
-        <Button
-          variant="ghost"
-          size="sm"
-          className="gap-2 min-h-11 cursor-pointer"
-          onClick={() => setSettings(defaults)}
-        >
+        <Button variant="ghost" size="sm" onClick={() => setSettings(defaults)}>
           <RotateCcwIcon size={15} aria-hidden />
           Reset
         </Button>
-        <Button
-          size="sm"
-          className="gap-2 min-h-11 cursor-pointer"
-          onClick={copyCss}
-        >
+        <Button size="sm" onClick={copyCss}>
           <CopyIcon size={15} aria-hidden />
           Copy CSS
         </Button>

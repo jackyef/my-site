@@ -1,11 +1,14 @@
 import { asLooseComponent } from '@/utils/polymorphic';
 import { cn } from '@/utils/styles/classNames';
 
+import type { LayoutStyle } from '../component-meta';
+
 interface SurfaceProps extends React.HTMLAttributes<HTMLElement> {
   elevation?: 'none' | 'sm' | 'md' | 'lg';
   rounded?: 'sm' | 'md' | 'lg' | 'xl';
   border?: boolean;
   as?: React.ElementType;
+  style?: LayoutStyle;
   className?: string;
   children: React.ReactNode;
   /**

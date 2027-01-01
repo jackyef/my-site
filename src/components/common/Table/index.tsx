@@ -2,6 +2,8 @@ import { type ComponentPropsWithoutRef } from 'react';
 
 import { cn } from '@/utils/styles/classNames';
 
+import type { LayoutStyle } from '../component-meta';
+
 /**
  * Every part takes the props of the element it renders, so callers can pass
  * className, colSpan, scope and the rest through.
@@ -15,7 +17,7 @@ export const Table = ({
   children,
   className,
   ...rest
-}: ComponentPropsWithoutRef<'table'>) => {
+}: ComponentPropsWithoutRef<'table'> & { style?: LayoutStyle }) => {
   return (
     <div className="mt-10 bg-(--color-bg-panel) border border-(--color-border) rounded-lg not-prose overflow-x-auto">
       <table className={cn('min-w-full', className)} {...rest}>

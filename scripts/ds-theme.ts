@@ -3,6 +3,15 @@ import { parse } from 'yaml';
 
 type Tokens = Record<string, string>;
 interface Design {
+  policy: {
+    tokenPrefixes: string[];
+    deprecated: Record<string, string>;
+    decorative: string;
+    readable: string;
+    artwork: string[];
+  };
+  componentDirectory: string;
+  sharedComponents: string[];
   theme: Tokens;
   defaults: Tokens;
   pairings: Record<string, Tokens>;

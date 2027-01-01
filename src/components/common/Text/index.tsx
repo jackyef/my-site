@@ -1,6 +1,8 @@
 import { asLooseComponent } from '@/utils/polymorphic';
 import { cn } from '@/utils/styles/classNames';
 
+import type { LayoutStyle } from '../component-meta';
+
 type TextVariant = 'lead' | 'body' | 'body-sm' | 'caption' | 'caption-sm';
 type TextColor = 'ink' | 'ink-2' | 'ink-3' | 'ink-4' | 'accent';
 
@@ -8,6 +10,7 @@ interface TextProps extends React.HTMLAttributes<HTMLElement> {
   variant?: TextVariant;
   color?: TextColor;
   as?: React.ElementType;
+  style?: LayoutStyle;
   className?: string;
   children: React.ReactNode;
 }

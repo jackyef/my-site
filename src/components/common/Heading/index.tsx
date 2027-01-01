@@ -1,10 +1,13 @@
 import { cn } from '@/utils/styles/classNames';
 
+import type { LayoutStyle } from '../component-meta';
+
 type HeadingLevel = 'hero' | 'page' | 1 | 2 | 3 | 4;
 
 interface HeadingProps extends React.HTMLAttributes<HTMLHeadingElement> {
   level: HeadingLevel;
   as?: React.ElementType;
+  style?: LayoutStyle;
   className?: string;
   children: React.ReactNode;
 }

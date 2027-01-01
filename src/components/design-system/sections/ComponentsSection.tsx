@@ -118,6 +118,7 @@ export function ComponentsSection() {
             <Row label="Sizes">
               <Button size="sm">Small</Button>
               <Button size="md">Medium</Button>
+              <Button size="lg">Large</Button>
             </Row>
           </div>
         }
@@ -130,9 +131,9 @@ export function ComponentsSection() {
           },
           {
             name: 'size',
-            type: "'sm' | 'md'",
+            type: "'sm' | 'md' | 'lg'",
             defaultValue: "'md'",
-            description: '13px or 14px, with matching padding.',
+            description: '44px minimum target, or 48px with a shadow for lg.',
           },
           {
             name: 'as',
@@ -330,6 +331,12 @@ import { Button } from '@/components/common/Button';
           </div>
         }
         props={[
+          {
+            name: 'size',
+            type: "'compact' | 'touch'",
+            defaultValue: "'compact'",
+            description: 'Use touch for 44px targets with 13px labels.',
+          },
           {
             name: 'options',
             type: 'SegmentOption<T>[]',

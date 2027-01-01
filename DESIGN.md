@@ -1,6 +1,37 @@
 ---
 name: Jackyef
 version: alpha
+policy:
+  tokenPrefixes: [--color-, --shadow-, --code-, --career-, --panel-, --grid-, --type-, --z-]
+  deprecated: {}
+  decorative: --color-ink-4
+  readable: --color-ink-3
+  artwork:
+    - src/components/ChessComStats/icons/**/*.tsx
+    - src/components/resume/CozyRoom/**/*.{ts,tsx}
+    - src/components/experiments/**/*.{ts,tsx}
+    - src/pages/api/og/**/*.tsx
+    - "**/*.illustration.tsx"
+    - "**/*.visualization.tsx"
+componentDirectory: src/components/common
+sharedComponents:
+  - Text
+  - PageHeader
+  - SectionLabel
+  - Heading
+  - Surface
+  - SegmentedControl
+  - Chip
+  - TextLink
+  - Button
+  - TypewriterText
+  - StatusDot
+  - Card
+  - Panel
+  - AnimatedNumber
+  - Table
+  - HorizontalDivider
+  - Mark
 theme:
   # The three faces come from the active pairing in src/utils/fonts/index.ts,
   # which declares them on <html> as --font-*-face. Nothing here names a
@@ -459,3 +490,24 @@ same CSS properties. Light also applies at the root before theme selection.
 - `--shadow-inset` — Segmented control track.
 - `--shadow-thumb` — Selected segment.
 - `--shadow-fab` — Floating navigation button.
+
+## Components
+
+Shared UI lives in `src/components/common`. Read the adjacent `*.meta.ts`
+for a usage example and its source, then check the implementation for props.
+The front matter lists the covered exports in `sharedComponents`.
+HorizontalDivider lives in the Divider folder.
+
+MDXProvider, MDX internals and the highlight helper are infrastructure.
+Empty limits and replacement lists mean no constraint has been agreed.
+
+### Choosing a component
+
+Reuse the closest variant. Compose shared parts for structural changes. Extend
+a shared API for a recurring capability. Create a primitive when these options
+cannot express the behavior. Document the change here, in metadata and on
+`/design`, then verify it. The metadata's `whenNotToUse` entries guide review.
+Use Heading for a section title and choose its HTML tag from the document
+outline. For a compact group caption, SectionLabel accepts a heading tag.
+Aim for one primary action per independent group. Review selectors with more
+than five choices and check standalone touch targets at 44 × 44px or larger.

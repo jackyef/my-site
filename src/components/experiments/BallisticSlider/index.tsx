@@ -206,7 +206,7 @@ export function BallisticSlider() {
           </span>
         </div>
         <Button
-          className="gap-2 min-h-11 cursor-pointer justify-center min-w-24 disabled:opacity-60"
+          className="min-w-24"
           size="sm"
           disabled={flying}
           onClick={() => launch(angle)}
@@ -225,7 +225,6 @@ export function BallisticSlider() {
         <Button
           variant="ghost"
           size="sm"
-          className="min-h-11 gap-2 cursor-pointer"
           aria-pressed={debug}
           onClick={() => setDebug(!debug)}
         >
@@ -235,7 +234,6 @@ export function BallisticSlider() {
         <Button
           variant="ghost"
           size="sm"
-          className="min-h-11 cursor-pointer"
           onClick={() => {
             cancelAnimationFrame(frame.current);
             aim(62);
