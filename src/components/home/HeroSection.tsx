@@ -69,7 +69,7 @@ export function HeroSection() {
     >
       <span aria-hidden ref={grid} className="hero-grid blueprint-bg" />
       <div ref={intro} className="hero-intro">
-        <div ref={portrait} className="hero-portrait" aria-hidden>
+        <div ref={portrait} className="hero-portrait">
           <Image
             src="/avatar/resume-face.webp"
             alt=""
@@ -79,7 +79,12 @@ export function HeroSection() {
             loading="eager"
           />
           <Portrait />
-          <canvas className="portrait-grid" width={384} height={384} />
+          <canvas
+            aria-hidden
+            className="portrait-grid"
+            width={384}
+            height={384}
+          />
         </div>
         <div>
           {/* Heading */}

@@ -1,14 +1,14 @@
 import { animate } from 'motion';
 
 export const defaults = {
-  travelMs: 980,
-  easePower: 2.4,
-  bendPercent: 6,
-  bandPercent: 36,
-  growthPercent: 19,
+  travelMs: 1620,
+  easePower: 2.9,
+  bendPercent: 8,
+  bandPercent: 33,
+  growthPercent: 22,
   growMs: 280,
-  stiffness: 510,
-  damping: 15,
+  stiffness: 840,
+  damping: 17,
 };
 
 export type PortraitMotion = typeof defaults;
@@ -117,6 +117,20 @@ export function playRipple(
   };
   const growth = settings.growthPercent / 100;
   const duration = settings.travelMs + settings.growMs;
+  // Trigger once on first contact, even if the chosen damping prevents overshoot.
+  function land() {
+    if (stage.dataset.landed) return;
+    stage.style.setProperty(
+      '--impact-x',
+      target.left + target.width / 2 - bounds.left + 'px',
+    );
+    stage.style.setProperty(
+      '--impact-y',
+      target.top + target.height / 2 - bounds.top + 'px',
+    );
+    stage.style.setProperty('--impact-size', target.width + 'px');
+    stage.dataset.landed = 'true';
+  }
   const wave = animate(0, duration, {
     delay: 0.06,
     duration: duration / 1000,
@@ -140,8 +154,12 @@ export function playRipple(
         type: 'spring',
         stiffness: settings.stiffness,
         damping: settings.damping,
-        onUpdate: scale,
+        onUpdate(value) {
+          scale(value);
+          if (value <= 1.005) land();
+        },
         onComplete: () => {
+          land();
           face.style.removeProperty('--portrait-scale');
         },
       });
@@ -154,6 +172,7 @@ export function playRipple(
     canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height);
     delete stage.dataset.ripple;
     delete stage.dataset.solid;
+    delete stage.dataset.landed;
     stage.style.removeProperty('--wave-radius');
   };
 }

@@ -53,12 +53,13 @@ test('the portrait materializes even without WebGL', async ({ page }) => {
     timeout: 10000,
   });
   await expect(intro).toHaveAttribute('data-solid', 'true', { timeout: 10000 });
+  await expect(intro).toHaveAttribute('data-landed', 'true');
   await expect(portrait.locator('img')).toHaveCSS('opacity', '1', {
     timeout: 10000,
   });
 });
 
-test('portrait controls replay and export the selected settings', async ({
+test('portrait controls replay and copy the selected settings', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -71,14 +72,15 @@ test('portrait controls replay and export the selected settings', async ({
   await expect(intro).toHaveAttribute('data-solid', 'true', { timeout: 15000 });
   await page.getByRole('button', { name: 'Replay ripple' }).click();
   await expect(intro).not.toHaveAttribute('data-solid');
-  const download = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Export JSON' }).click();
-  const file = await download;
-  expect(file.suggestedFilename()).toBe('portrait-motion.json');
-  const stream = await file.createReadStream();
-  let json = '';
-  for await (const chunk of stream) json += chunk;
-  expect(JSON.parse(json)).toMatchObject({ travelMs: 1280 });
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.getByRole('button', { name: 'Copy JSON' }).click();
+  await expect(page.getByRole('button', { name: 'Copied!' })).toBeVisible();
+  const json = await page.evaluate(() => navigator.clipboard.readText());
+  expect(JSON.parse(json)).toMatchObject({
+    travelMs: 1280,
+    stiffness: 840,
+    damping: 17,
+  });
   await page.getByRole('button', { name: 'Reset' }).click();
-  await expect(travel).toHaveValue('980');
+  await expect(travel).toHaveValue('1620');
 });

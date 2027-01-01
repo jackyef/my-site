@@ -347,7 +347,7 @@ h2 em {
 
 .hero-portrait {
   position: relative;
-  width: 29cqw;
+  width: 33.35cqw;
   flex: none;
   pointer-events: none;
 }
@@ -358,8 +358,8 @@ h2 em {
   }
   .hero-portrait {
     float: right;
-    width: min(26cqw, 128px);
-    margin-left: 0.75rem;
+    width: min(30cqw, 147px);
+    margin-left: clamp(0px, 70cqw - 234px, 0.75rem);
   }
 }
 
@@ -368,8 +368,44 @@ h2 em {
   inset: 0;
 }
 
+.portrait-tilt {
+  display: none;
+}
+
+@media (any-pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  [data-solid] .portrait-tilt {
+    display: grid;
+    place-items: end;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    cursor: pointer;
+    pointer-events: auto;
+    color: var(--color-ink-3);
+  }
+  .portrait-tilt[aria-pressed=true] {
+    color: var(--color-accent-text);
+  }
+}
+
+.hero-portrait > img {
+  outline: none;
+}
+
 .hero-portrait:has([data-ready=true]) img {
   visibility: hidden;
+}
+
+.hero-portrait > img,
+.portrait-live > div {
+  filter: drop-shadow(0 3px 2px color-mix(in srgb, black 16%, transparent))
+    drop-shadow(0 9px 9px color-mix(in srgb, black 13%, transparent));
+}
+
+@property --impact-radius {
+  syntax: '<length>';
+  initial-value: 0px;
+  inherits: false;
 }
 
 .portrait-grid {
@@ -381,7 +417,8 @@ h2 em {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hero-intro[data-ripple]::before {
+  .hero-intro[data-ripple]::before,
+  .hero-intro[data-landed]::after {
     content: '';
     position: absolute;
     inset: -16px;
@@ -400,6 +437,21 @@ h2 em {
     animation: wave-fade var(--travel) 60ms both;
   }
 
+  .hero-intro[data-landed]::after {
+    --wave-x: var(--impact-x);
+    --wave-y: var(--impact-y);
+    --wave-radius: var(--impact-radius);
+    z-index: -1;
+    animation: portrait-impact 820ms cubic-bezier(.16,.6,.32,1) both;
+  }
+  [data-solid]:not([data-landed]) .hero-portrait > img,
+  [data-solid]:not([data-landed]) .portrait-live > div {
+    filter: drop-shadow(0 20px 16px color-mix(in srgb, black 22%, transparent));
+  }
+  [data-landed] .hero-portrait > img,
+  [data-landed] .portrait-live > div {
+    animation: contact-shadow 380ms ease-out;
+  }
   .hero-portrait {
     transform: scale(var(--portrait-scale, 1));
   }
@@ -417,6 +469,16 @@ h2 em {
     opacity: 1;
     transition: opacity 65ms ease-out;
   }
+}
+
+@keyframes portrait-impact {
+  from { --impact-radius: calc(var(--impact-size) * 0.36); opacity: 0.62; }
+  to { --impact-radius: calc(var(--impact-size) * 1.75); opacity: 0; }
+}
+
+@keyframes contact-shadow {
+  from { filter: drop-shadow(0 2px 1px color-mix(in srgb, black 32%, transparent)); }
+  38% { filter: drop-shadow(0 7px 6px color-mix(in srgb, black 25%, transparent)); }
 }
 
 @keyframes wave-fade {

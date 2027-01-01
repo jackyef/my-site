@@ -26,6 +26,8 @@ export default function MotionControls({
   replay: (settings: PortraitMotion, full: boolean) => void;
 }) {
   const [settings, setSettings] = useState(defaults);
+  const [copy, setCopy] = useState<'idle' | 'copied' | 'manual'>('idle');
+  const json = JSON.stringify(settings, null, 2);
   const reduced = useReducedMotion();
   return (
     <Surface
@@ -38,7 +40,7 @@ export default function MotionControls({
           <summary className="cursor-pointer font-semibold">
             Portrait motion
           </summary>
-          <div className="my-3 grid gap-2">
+          <div className="my-3 grid gap-2" onChange={() => setCopy('idle')}>
             {(Object.keys(controls) as (keyof PortraitMotion)[]).map((key) => {
               const [label, min, max, step, unit] = controls[key];
               return (
@@ -74,25 +76,42 @@ export default function MotionControls({
             <Button
               size="sm"
               variant="ghost"
-              onClick={() => setSettings(defaults)}
+              onClick={() => {
+                setSettings(defaults);
+                setCopy('idle');
+              }}
             >
               Reset
             </Button>
             <Button
               size="sm"
               variant="secondary"
-              onClick={() => {
-                const link = document.createElement('a');
-                link.href =
-                  'data:application/json;charset=utf-8,' +
-                  encodeURIComponent(JSON.stringify(settings, null, 2));
-                link.download = 'portrait-motion.json';
-                link.click();
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(json);
+                  setCopy('copied');
+                } catch {
+                  setCopy('manual');
+                }
               }}
             >
-              Export JSON
+              <span aria-live="polite">
+                {copy === 'copied' ? 'Copied!' : 'Copy JSON'}
+              </span>
             </Button>
           </div>
+          {copy === 'manual' && (
+            <label>
+              Clipboard unavailable. Select and copy the settings below.
+              <textarea
+                className="w-full font-mono"
+                rows={5}
+                readOnly
+                value={json}
+                onFocus={(event) => event.target.select()}
+              />
+            </label>
+          )}
         </details>
         <div className="mt-3 flex gap-2">
           <Button
