@@ -61,7 +61,9 @@ function rrect(w: number, h: number, r: number) {
 //   5  done — interactive
 // ────────────────────────────────────────────
 
-export function HeroCTA() {
+type Props = { onDrop: () => void };
+
+export function HeroCTA({ onDrop }: Props) {
   const [reduceMotion, setReduceMotion] = useState(false);
 
   useEffect(() => {
@@ -83,10 +85,10 @@ export function HeroCTA() {
     );
   }
 
-  return <AnimatedHeroCTA />;
+  return <AnimatedHeroCTA onDrop={onDrop} />;
 }
 
-function AnimatedHeroCTA() {
+function AnimatedHeroCTA({ onDrop }: Props) {
   const maskId = useId();
   const [scope, animate] = useAnimate<HTMLDivElement>();
   const [dims, setDims] = useState({ w: 0, h: 0 });
@@ -161,6 +163,7 @@ function AnimatedHeroCTA() {
 
       // Phase 4: drop — spring settle + corners round on impact
       setPhase(4);
+      onDrop();
       if (!scope.current || cancelled) return;
       await animate(
         scope.current,
@@ -176,7 +179,7 @@ function AnimatedHeroCTA() {
       cancelled = true;
       timers.forEach(clearTimeout);
     };
-  }, [hasSize, animate, scope]);
+  }, [hasSize, animate, scope, onDrop]);
 
   const raised = phase >= 3;
   const dropped = phase >= 4;

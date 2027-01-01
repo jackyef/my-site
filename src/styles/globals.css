@@ -324,6 +324,7 @@ h2 em {
    Shares .widget-grid / .latest-pad's max-width so the hero copy starts on the
    same left edge as the widgets stacked underneath it. */
 .hero-pad {
+  container-type: inline-size;
   padding: 32px 20px 28px;
   max-width: 960px;
   margin-inline: auto;
@@ -333,6 +334,73 @@ h2 em {
   .hero-pad {
     padding: 64px 52px 48px;
   }
+}
+
+.hero-intro {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.hero-portrait {
+  position: relative;
+  width: 29cqw;
+  flex: none;
+  pointer-events: none;
+}
+
+@container (max-width: 640px) {
+  .hero-intro {
+    display: block;
+  }
+  .hero-portrait {
+    float: right;
+    width: min(26cqw, 128px);
+    margin-left: 0.75rem;
+  }
+}
+
+.portrait-live {
+  position: absolute;
+  inset: 0;
+}
+
+.hero-portrait:has([data-ready=true]) img {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Scale only the sketch while Three measures the canvas. */
+  .hero-portrait[data-solid=false]::before {
+    transform: scale(0.88);
+    animation: portrait-sketch 1s ease-out both;
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--color-accent);
+    mask: url('/avatar/blueprint.png') center / contain no-repeat;
+  }
+  .hero-portrait[data-solid=false] > * {
+    opacity: 0;
+  }
+  .hero-portrait[data-solid=true] {
+    animation: portrait-pop 600ms ease-out both;
+  }
+}
+
+@keyframes portrait-sketch {
+  from { clip-path: inset(0 0 100%); }
+  to { clip-path: inset(0); }
+}
+
+@keyframes portrait-pop {
+  0% { transform: scale(.88); }
+  32% { transform: scale(1.09) translateY(-3%); }
+  60% { transform: scale(.97); }
+  80% { transform: scale(1.015); }
+  100% { transform: scale(1); }
 }
 
 .widget-grid {
