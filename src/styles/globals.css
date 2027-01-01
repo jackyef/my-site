@@ -373,12 +373,24 @@ h2 em {
   position: absolute;
   inset: -16% -8%;
   visibility: hidden;
+  opacity: 0;
   border: 1px dashed var(--color-accent);
   border-radius: 4px;
 }
 
 .portrait-bounds[data-contact] {
   visibility: visible;
+  opacity: 0.85;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .portrait-bounds {
+    transition: opacity 280ms ease-out, visibility 0s 280ms;
+  }
+
+  .portrait-bounds[data-contact] {
+    transition: opacity 80ms ease-in, visibility 0s;
+  }
 }
 
 .portrait-piece {
@@ -392,9 +404,10 @@ h2 em {
 .portrait-shadow {
   position: absolute;
   inset: 0;
-  transform: translateY(6%) rotate(var(--roll, 0rad));
-  filter: blur(6px);
-  opacity: 0.42;
+  transform-origin: 50% 45.5%;
+  transform: translate(6%, 5%) rotate(var(--roll, 0rad));
+  filter: blur(clamp(5px, 1cqw, 9px));
+  opacity: 0.25;
 }
 
 .portrait-shadow::before {
@@ -409,21 +422,20 @@ h2 em {
   position: relative;
   rotate: var(--roll, 0rad);
   transform-origin: 50% 45.5%;
-  filter: drop-shadow(0 3px 2px color-mix(in srgb, black 23%, transparent));
+  filter: drop-shadow(3px 3px 3px color-mix(in srgb, black 12%, transparent));
 }
 
 :is([data-theme='dim'], [data-theme='dark']) .portrait-piece::before {
   content: '';
   position: absolute;
   inset: -18%;
-  background: radial-gradient(ellipse at 50% 54%,
-    color-mix(in srgb, var(--color-accent) 21%, transparent) 25%,
+  background: radial-gradient(ellipse at 54% 54%,
+    color-mix(in srgb, var(--color-accent) 14%, transparent) 25%,
     transparent 70%);
 }
 
 :is([data-theme='dim'], [data-theme='dark']) .portrait-shadow {
-  opacity: 1;
-  filter: blur(5px);
+  opacity: 0.68;
 }
 
 .portrait-body > img {
@@ -493,7 +505,7 @@ h2 em {
     animation: portrait-impact 820ms cubic-bezier(.16,.6,.32,1) both;
   }
   [data-solid]:not([data-landed]) .portrait-shadow {
-    transform: translateY(12%);
+    transform: translate(10%, 10%);
     filter: blur(12px);
   }
   [data-landed] .portrait-shadow {
@@ -528,8 +540,8 @@ h2 em {
 }
 
 @keyframes contact-shadow {
-  from { transform: translateY(2%); filter: blur(2px); }
-  38% { transform: translateY(8%); filter: blur(8px); }
+  from { transform: translate(2%, 2%); filter: blur(3px); }
+  38% { transform: translate(8%, 7%); filter: blur(10px); }
 }
 
 @keyframes wave-fade {
