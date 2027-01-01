@@ -46,7 +46,7 @@ export function Sidebar() {
         {/* CMD trigger — hidden on icon-strip sidebar */}
         <button
           onClick={() => setIsOpen(true)}
-          className="hidden lg:flex mt-[10px] w-full items-center gap-[6px] px-[10px] py-[6px] rounded-lg border border-(--color-border) bg-(--color-bg) text-(--color-ink-3) text-[13px] cursor-pointer font-[inherit] text-left transition-[border-color,color] duration-[150ms] hover:border-(--color-accent-l) hover:text-(--color-ink-2)"
+          className="hidden lg:flex mt-[10px] w-full items-center gap-[6px] px-[10px] py-[6px] rounded-lg border border-(--color-border) bg-(--color-bg) text-(--color-ink-3) text-[13px] cursor-pointer font-[inherit] text-left transition-[border-color,color] duration-150 hover:border-(--color-accent-l) hover:text-(--color-ink-2)"
         >
           <SearchIcon size={13} aria-hidden="true" />
           <span className="flex-1">Quick actions…</span>

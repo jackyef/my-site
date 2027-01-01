@@ -1,6 +1,6 @@
 /**
  * Conventions the type-checker already almost catches, plus the ones ESLint
- * cannot see (token registry vs globals.css, Spec coverage, no JS Tailwind
+ * cannot see (token registry vs generated theme, Spec coverage, no JS Tailwind
  * config, agent-text budget).
  *
  * Run: pnpm test:conventions
@@ -134,10 +134,10 @@ describe('eslint: no-removed-typography', () => {
   });
 });
 
-describe('token registry vs globals.css', () => {
-  test('every documented token is declared in globals.css', () => {
+describe('token registry vs generated theme', () => {
+  test('every documented token is declared in the generated theme', () => {
     const constants = read('src/components/design-system/constants.ts');
-    const css = read('src/styles/globals.css');
+    const css = read('src/styles/theme.generated.css');
     const tokens = [
       ...constants.matchAll(/token:\s*'(--[a-z0-9-]+)'/g),
     ].map((m) => m[1]);

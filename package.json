@@ -9,7 +9,9 @@
     "build:sitemap-rss": "node ./scripts/generate-sitemap-and-rss.mjs",
     "start": "next start",
     "analyze": "cross-env ANALYZE=true next build --webpack",
-    "lint": "eslint src",
+    "ds:theme": "node scripts/ds-theme.ts",
+    "ds:check": "node scripts/ds-theme.ts --check",
+    "lint": "pnpm ds:check && eslint src",
     "typecheck": "tsc --noEmit",
     "test:conventions": "node --test --test-isolation=none scripts/*.test.mjs",
     "test:e2e": "playwright test",
@@ -49,7 +51,8 @@
     "typescript-eslint": "^8.65.0",
     "unist-util-visit": "^5.1.0",
     "webpack-stats-plugin": "^1.1.3",
-    "xml-formatter": "^3.7.0"
+    "xml-formatter": "^3.7.0",
+    "yaml": "2.9.0"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.3",

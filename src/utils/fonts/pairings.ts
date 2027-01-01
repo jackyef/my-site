@@ -6,7 +6,7 @@
  *
  * `id` is the value stored in localStorage and stamped on <html> as
  * `data-type-pairing`. The CSS that each id selects — its font variables and
- * leading — lives in the TYPE SYSTEM block of globals.css, which also sets the
+ * leading — lives in the pairings section of DESIGN.md, which also sets the
  * one reading size every face shares.
  */
 

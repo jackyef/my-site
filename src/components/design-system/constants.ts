@@ -2,9 +2,9 @@
  * The token registry behind /design.
  *
  * Every entry names a custom property that is actually declared in
- * src/styles/globals.css — the page resolves each one live from the DOM rather
+ * src/styles/theme.generated.css — the page resolves each one live from the DOM rather
  * than repeating its value here, so a swatch can never drift from the token it
- * documents. Adding a token to globals.css and listing it here is all it takes
+ * documents. Adding a token to DESIGN.md and listing it here is all it takes
  * to get it documented, contrast-checked, and rendered in all three themes.
  */
 
@@ -107,13 +107,16 @@ export const COLOR_GROUPS: TokenGroup[] = [
     title: 'Status colours',
     description: 'Each status pairs a marker with a tinted background.',
     tokens: [
-      { token: '--color-success', usage: 'Success foreground' },
+      { token: '--color-success', usage: 'Success marker' },
+      { token: '--color-success-text', usage: 'Success label' },
       { token: '--color-success-bg', usage: 'Success fill' },
       { token: '--color-info', usage: 'Info foreground' },
       { token: '--color-info-bg', usage: 'Info fill' },
-      { token: '--color-warning', usage: 'Warning foreground' },
+      { token: '--color-warning', usage: 'Warning marker' },
+      { token: '--color-warning-text', usage: 'Warning label' },
       { token: '--color-warning-bg', usage: 'Warning fill' },
-      { token: '--color-danger', usage: 'Danger foreground' },
+      { token: '--color-danger', usage: 'Danger marker' },
+      { token: '--color-danger-text', usage: 'Danger label' },
       { token: '--color-danger-bg', usage: 'Danger fill' },
     ],
   },
@@ -163,6 +166,8 @@ export const SHADOW_TOKENS: ShadowSpec[] = [
   { token: '--shadow-md', usage: 'Hover lift, toasts, code playgrounds' },
   { token: '--shadow-lg', usage: 'Dialogs, popovers, the font menu' },
   { token: '--shadow-inset', usage: 'Segmented control track' },
+  { token: '--shadow-thumb', usage: 'Selected segment' },
+  { token: '--shadow-fab', usage: 'Floating navigation button' },
 ];
 
 export const RADIUS_STEPS = [
@@ -180,6 +185,7 @@ export const RADIUS_STEPS = [
  */
 export const MOTION_STEPS = [
   { label: '130ms', usage: 'Segmented control text colour' },
+  { label: '150ms', usage: 'Sidebar search feedback' },
   { label: '180ms', usage: 'Button feedback and command palette entrance' },
   { label: '200ms', usage: 'Card lift' },
   { label: '210ms', usage: 'Article title scale' },

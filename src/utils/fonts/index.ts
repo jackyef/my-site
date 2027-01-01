@@ -6,7 +6,7 @@
  * and ./faces for the underlying next/font declarations.
  *
  * To change the default for new visitors, change DEFAULT_PAIRING_ID in
- * ./pairings and the matching values in the `:root` block of globals.css.
+ * ./pairings and the matching values in the `defaults` section of DESIGN.md.
  */
 export { fontsClasses } from './faces';
 

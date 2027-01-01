@@ -9,7 +9,7 @@ const EMPTY: ResolvedTokens = { light: {}, dim: {}, dark: {} };
 /**
  * Resolves each token in all three themes at once.
  *
- * The theme blocks in globals.css are plain `[data-theme='…']` selectors, so a
+ * The theme blocks in theme.generated.css are plain `[data-theme='…']` selectors, so a
  * detached-looking `<div data-theme="dark">` redeclares the whole palette for
  * its own subtree. Probing inside one of those per theme gets us dark's values
  * while the visitor is still sitting in light — which is what lets the swatches
