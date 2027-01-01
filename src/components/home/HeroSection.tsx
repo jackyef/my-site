@@ -1,38 +1,56 @@
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
-import { useCallback, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/router';
 
 import { Heading } from '@/components/common/Heading';
 
 import { HeroCTA } from './HeroCTA';
+import { defaults, playRipple, type PortraitMotion } from './portraitMotion';
 
+const MotionControls = dynamic(() => import('./MotionControls'), {
+  ssr: false,
+});
 const Portrait = dynamic(() => import('./Portrait'), { ssr: false });
 
 export function HeroSection() {
   const intro = useRef<HTMLDivElement>(null);
   const portrait = useRef<HTMLDivElement>(null);
-  const ripple = useCallback((button: HTMLDivElement) => {
-    const stage = intro.current;
-    const face = portrait.current;
-    if (!stage || !face) return;
-
-    // The wave and the blueprint clip share a radius, but have different origins.
-    const source = button.getBoundingClientRect();
-    const target = face.getBoundingClientRect();
-    const x = source.left + source.width / 2;
-    const y = source.top + source.height / 2;
-    for (const layer of [stage, face]) {
-      const rect = layer.getBoundingClientRect();
-      layer.style.setProperty('--wave-x', x - rect.left + 'px');
-      layer.style.setProperty('--wave-y', y - rect.top + 'px');
-    }
-    const distance = Math.hypot(
-      target.left + target.width / 2 - x,
-      target.top + target.height / 2 - y,
-    );
-    stage.style.setProperty('--wave-end', distance + target.width * 0.6 + 'px');
-    stage.dataset.ripple = 'true';
+  const { query } = useRouter();
+  const [take, setTake] = useState(0);
+  const config = useRef(defaults);
+  const blueprint = useRef<HTMLImageElement>(null);
+  const stop = useRef<() => void>(undefined);
+  const source = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const image = new window.Image();
+    image.src = '/avatar/blueprint.png';
+    blueprint.current = image;
+    return () => stop.current?.();
   }, []);
+
+  const ripple = useCallback((button: HTMLDivElement) => {
+    if (!intro.current || !portrait.current || !blueprint.current) return;
+    stop.current?.();
+    source.current = button;
+    stop.current = playRipple(
+      intro.current,
+      portrait.current,
+      button,
+      blueprint.current,
+      config.current,
+    );
+  }, []);
+
+  function replay(settings: PortraitMotion, full: boolean) {
+    config.current = settings;
+    if (!full && source.current?.isConnected) {
+      ripple(source.current);
+    } else {
+      stop.current?.();
+      setTake((t) => t + 1);
+    }
+  }
   const grid = useRef<HTMLSpanElement>(null);
   return (
     <div
@@ -61,6 +79,7 @@ export function HeroSection() {
             loading="eager"
           />
           <Portrait />
+          <canvas className="portrait-grid" width={384} height={384} />
         </div>
         <div>
           {/* Heading */}
@@ -92,10 +111,11 @@ export function HeroSection() {
 
           {/* CTAs */}
           <div className="flex gap-2.5 flex-wrap">
-            <HeroCTA onImpact={ripple} />
+            <HeroCTA key={take} onImpact={ripple} />
           </div>
         </div>
       </div>
+      {query.debug === 'avatar' && <MotionControls replay={replay} />}
     </div>
   );
 }

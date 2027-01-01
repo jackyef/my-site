@@ -372,19 +372,15 @@ h2 em {
   visibility: hidden;
 }
 
-@property --wave-radius {
-  syntax: '<length>';
-  inherits: true;
-  initial-value: 0px;
+.portrait-grid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  color: var(--color-accent);
+  display: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hero-intro[data-ripple] {
-    --travel: 780ms;
-    --pop: calc(var(--travel) + 220ms);
-    animation: hero-wave var(--travel) 60ms cubic-bezier(.25, .35, .5, 1) both;
-  }
-
   .hero-intro[data-ripple]::before {
     content: '';
     position: absolute;
@@ -404,32 +400,23 @@ h2 em {
     animation: wave-fade var(--travel) 60ms both;
   }
 
-  .hero-portrait::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: var(--color-accent);
-    mask: url('/avatar/blueprint.png') center / contain no-repeat;
-    clip-path: circle(var(--wave-radius, 0px) at var(--wave-x, 0px) var(--wave-y, 0px));
+  .hero-portrait {
+    transform: scale(var(--portrait-scale, 1));
   }
   .hero-portrait > * {
     opacity: 0;
   }
-  [data-ripple] .hero-portrait::before {
-    animation: grid-pulse 480ms calc(var(--travel) - 180ms) both;
+  [data-ripple] .portrait-grid {
+    display: block;
+    animation: grid-pulse var(--travel) 60ms both;
   }
-  [data-ripple] .hero-portrait {
-    animation: portrait-pop 720ms calc(var(--pop) - 240ms) both;
+  [data-solid] .portrait-grid {
+    animation: grid-release 65ms ease-out forwards;
   }
-  [data-ripple] .hero-portrait > * {
+  [data-solid] .hero-portrait > * {
     opacity: 1;
-    transition: opacity 80ms var(--pop);
+    transition: opacity 65ms ease-out;
   }
-}
-
-@keyframes hero-wave {
-  from { --wave-radius: 0px; }
-  to { --wave-radius: var(--wave-end); }
 }
 
 @keyframes wave-fade {
@@ -438,21 +425,16 @@ h2 em {
   75% { opacity: 0.28; }
 }
 
-@keyframes grid-pulse {
-  0% { opacity: 0.65; }
-  30% { opacity: 1; }
-  56% { opacity: 0.6; }
-  83% { opacity: 1; }
-  100% { opacity: 0; }
+@keyframes grid-release {
+  from { opacity: 0.95; }
+  to { opacity: 0; }
 }
 
-@keyframes portrait-pop {
-  0% { transform: scale(1); }
-  33% { transform: scale(1.095); }
-  50% { transform: scale(0.94); }
-  68% { transform: scale(1.035); }
-  84% { transform: scale(0.988); }
-  100% { transform: scale(1); }
+@keyframes grid-pulse {
+  0%, 42% { opacity: 0.65; }
+  63% { opacity: 1; }
+  80% { opacity: 0.63; }
+  100% { opacity: 0.95; }
 }
 
 .widget-grid {

@@ -52,9 +52,33 @@ test('the portrait materializes even without WebGL', async ({ page }) => {
   await expect(intro).toHaveAttribute('data-ripple', 'true', {
     timeout: 10000,
   });
-  await expect(intro).toHaveCSS('animation-name', 'hero-wave');
-  await expect(portrait).toHaveCSS('animation-name', 'portrait-pop');
+  await expect(intro).toHaveAttribute('data-solid', 'true', { timeout: 10000 });
   await expect(portrait.locator('img')).toHaveCSS('opacity', '1', {
     timeout: 10000,
   });
+});
+
+test('portrait controls replay and export the selected settings', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/?debug=avatar');
+  const travel = page.getByRole('slider', { name: /Travel/ });
+  await travel.fill('1280');
+  await page.getByRole('button', { name: 'Replay all' }).click();
+  const intro = page.locator('.hero-intro');
+  await expect(intro).toHaveCSS('--travel', '1280ms', { timeout: 15000 });
+  await expect(intro).toHaveAttribute('data-solid', 'true');
+  await page.getByRole('button', { name: 'Replay ripple' }).click();
+  await expect(intro).not.toHaveAttribute('data-solid');
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export JSON' }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe('portrait-motion.json');
+  const stream = await file.createReadStream();
+  let json = '';
+  for await (const chunk of stream) json += chunk;
+  expect(JSON.parse(json)).toMatchObject({ travelMs: 1280 });
+  await page.getByRole('button', { name: 'Reset' }).click();
+  await expect(travel).toHaveValue('980');
 });
