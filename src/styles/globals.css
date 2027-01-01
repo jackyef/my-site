@@ -513,7 +513,7 @@ h2 em {
   }
   [data-ripple] .portrait-grid {
     display: block;
-    animation: grid-pulse var(--travel) 60ms both;
+    opacity: 0.95;
   }
   [data-solid] .portrait-grid {
     animation: grid-release 65ms ease-out forwards;
@@ -544,13 +544,6 @@ h2 em {
 @keyframes grid-release {
   from { opacity: 0.95; }
   to { opacity: 0; }
-}
-
-@keyframes grid-pulse {
-  0%, 42% { opacity: 0.65; }
-  63% { opacity: 1; }
-  80% { opacity: 0.63; }
-  100% { opacity: 0.95; }
 }
 
 .widget-grid {
