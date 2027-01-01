@@ -234,7 +234,7 @@ export function ContactSection() {
             href={social.href}
             target={social.href.startsWith('mailto:') ? undefined : '_blank'}
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-(--color-border-hi) px-3 py-[6px] text-[13px] font-medium text-(--color-ink-2) transition-colors hover:border-(--color-accent) hover:text-(--color-accent-text)"
+            className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-(--color-border-strong) px-3 py-[6px] text-[13px] font-medium text-(--color-content-secondary) transition-colors hover:border-(--color-accent) hover:text-(--color-accent-text)"
           >
             {social.icon}
             {social.label}

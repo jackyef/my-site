@@ -39,7 +39,11 @@ test.describe('About page', () => {
           .locator('#writings')
           .evaluate((el) => Math.round(el.getBoundingClientRect().top)),
       )
-      .toBe(48);
+      .toBe(80);
+    const dockBottom = await sectionNav(page).evaluate(
+      (el) => el.getBoundingClientRect().bottom,
+    );
+    expect(dockBottom).toBeLessThanOrEqual(80);
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
     await expect(page.locator('.sidebar')).toBeInViewport({ ratio: 1 });
     await sectionNav(page).getByRole('link', { name: 'Bio' }).click();
@@ -111,10 +115,7 @@ test.describe('Career timeline', () => {
     // First bar (index 0 in chart = last item in list)
     const listItems = page.locator('[role="listitem"]');
     const lastListItem = listItems.last();
-    // Expanded content has a left border div with detail text
-    await expect(
-      lastListItem.locator('.text-\\[14px\\].leading-\\[1\\.75\\]'),
-    ).toBeVisible();
+    await expect(lastListItem.getByTestId('career-details')).toBeVisible();
   });
 
   test('clicking a different bar switches selection', async ({ page }) => {
@@ -174,9 +175,7 @@ test.describe('Career timeline', () => {
     const firstListItem = page.locator('[role="listitem"]').first();
 
     // Check that expanded details content is visible
-    const details = firstListItem.locator(
-      '.text-\\[14px\\].leading-\\[1\\.75\\]',
-    );
+    const details = firstListItem.getByTestId('career-details');
     await expect(details).toBeVisible();
   });
 
@@ -193,14 +192,10 @@ test.describe('Career timeline', () => {
 
     // Card should be expanded
     const secondListItem = page.locator('[role="listitem"]').nth(1);
-    await expect(
-      secondListItem.locator('.text-\\[14px\\].leading-\\[1\\.75\\]'),
-    ).toBeVisible();
+    await expect(secondListItem.getByTestId('career-details')).toBeVisible();
 
     // Click same card again — should still be selected (toggles via chart sync)
     await secondListButton.click();
-    await expect(
-      secondListItem.locator('.text-\\[14px\\].leading-\\[1\\.75\\]'),
-    ).toBeVisible();
+    await expect(secondListItem.getByTestId('career-details')).toBeVisible();
   });
 });

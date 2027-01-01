@@ -167,7 +167,7 @@ function ScenePanel({
             initial={{ opacity: 0, scale: 0.92, y: 14 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ type: 'spring', stiffness: 480, damping: 32 }}
-            className="flex w-[360px] flex-col overflow-hidden rounded-2xl border border-(--color-border) bg-(--color-bg-panel) shadow-(--shadow-lg)"
+            className="flex w-[360px] flex-col overflow-hidden rounded-2xl border border-(--color-border) bg-(--color-surface-raised) shadow-(--shadow-overlay)"
             onClick={(event) => event.stopPropagation()}
             onPointerDown={(event) => event.stopPropagation()}
             onPointerUp={(event) => event.stopPropagation()}
@@ -179,7 +179,7 @@ function ScenePanel({
                 scroll surface — and the section keeps naming itself, and
                 stays closeable, however far down the reader is */}
             <ScrollArea className="max-h-[430px]">
-              <div className="sticky top-0 z-10 flex items-center justify-between gap-2 bg-(--color-bg-panel) px-5 pt-4 pb-3">
+              <div className="sticky top-0 z-10 flex items-center justify-between gap-2 bg-(--color-surface-raised) px-5 pt-4 pb-3">
                 <Heading level={3} as="h2" id={headingId}>
                   {SECTION_TITLES[section]}
                 </Heading>
@@ -188,7 +188,7 @@ function ScenePanel({
                   type="button"
                   aria-label={`Close ${SECTION_TITLES[section]}`}
                   onClick={onClose}
-                  className="cursor-pointer rounded-full p-1.5 text-(--color-ink-3) transition-[color,background-color,transform] duration-150 hover:bg-(--color-bg-hover) hover:text-(--color-ink) active:scale-[0.96]"
+                  className="cursor-pointer rounded-full p-1.5 text-(--color-content-tertiary) transition-[color,background-color,transform] duration-150 hover:bg-(--color-surface-hover) hover:text-(--color-content-primary) active:scale-[0.96]"
                 >
                   <XIcon size={18} aria-hidden="true" />
                 </button>
@@ -463,7 +463,7 @@ export function Room({
                   // in the scene that their extended areas overlapped —
                   // whichever painted last would have swallowed taps meant for
                   // the other.
-                  className="relative cursor-pointer whitespace-nowrap rounded-full border border-(--color-border-hi) bg-(--color-bg-panel) px-3 pt-[7px] pb-[5px] text-[12px] leading-none font-medium text-(--color-ink-2) shadow-(--shadow-md) transition-colors after:absolute after:-inset-y-3 after:inset-x-0 after:content-[''] hover:border-(--color-accent) hover:text-(--color-accent-text)"
+                  className="relative cursor-pointer whitespace-nowrap rounded-full border border-(--color-border-strong) bg-(--color-surface-raised) px-3 pt-[7px] pb-[5px] text-[12px] leading-none font-medium text-(--color-content-secondary) shadow-(--shadow-lift) transition-colors after:absolute after:-inset-y-3 after:inset-x-0 after:content-[''] hover:border-(--color-accent) hover:text-(--color-accent-text)"
                   onMouseEnter={() => onHover(hotspot.id)}
                   onMouseLeave={() => onHover(null)}
                   onClick={(event) => {

@@ -87,7 +87,6 @@ function periodLabel(from: Date, to: Date, isCurrent: boolean): string {
 // Matches motion.div transition duration (0.2s) + small buffer
 const COLLAPSE_DURATION_MS = 220;
 const EXPAND_DELAY_MS = 100;
-const STICKY_OFFSET_PX = 44; // top-11 = 2.75rem
 const SCROLL_GAP_PX = 8;
 
 export function CareerView() {
@@ -138,7 +137,8 @@ export function CareerView() {
 
       const containerTop = scrollContainer.getBoundingClientRect().top;
       const chartHeight = sticky.offsetHeight;
-      const stuckBottom = containerTop + STICKY_OFFSET_PX + chartHeight;
+      const stuckBottom =
+        containerTop + parseFloat(getComputedStyle(sticky).top) + chartHeight;
 
       const elTop = el.getBoundingClientRect().top;
       const offset = elTop - stuckBottom - SCROLL_GAP_PX;
@@ -216,10 +216,10 @@ export function CareerView() {
       {/* Compact single-row Gantt swimlane — sticky below section tabs */}
       <div
         ref={stickyRef}
-        className="sticky top-11 z-5 pt-2 pb-3 -mt-2"
+        className="career-chart sticky z-5 pt-2 pb-3 -mt-2"
         style={{
           overflowX: 'auto',
-          background: 'var(--color-bg)',
+          background: 'var(--color-surface-page)',
           boxShadow: '0 4px 12px -4px rgba(0,0,0,0.08)',
         }}
       >
@@ -244,7 +244,7 @@ export function CareerView() {
                     // ink-3, not ink-4. These years are the only scale the
                     // chart has — you cannot read the bars without them, which
                     // rules out the decorative tier (~2.9:1).
-                    color: 'var(--color-ink-3)',
+                    color: 'var(--color-content-tertiary)',
                     fontWeight: 500,
                     userSelect: 'none',
                   }}
@@ -331,10 +331,10 @@ export function CareerView() {
                     opacity: isSelected ? 1 : 0.35,
                     background: isSelected
                       ? barColor
-                      : `color-mix(in srgb, ${barColor} 40%, var(--color-bg-hover))`,
+                      : `color-mix(in srgb, ${barColor} 40%, var(--color-surface-hover))`,
                     border: `1.5px solid ${barColor}`,
                     boxShadow: isSelected
-                      ? `0 0 0 2px var(--color-bg), 0 0 0 4px ${barColor}`
+                      ? `0 0 0 2px var(--color-surface-page), 0 0 0 4px ${barColor}`
                       : 'none',
                     cursor: 'pointer',
                     transition:
@@ -388,7 +388,7 @@ export function CareerView() {
                   // which fought the rounded corner and repeated a colour the
                   // dot was already showing.
                   background: isSelected
-                    ? 'var(--color-bg-hover)'
+                    ? 'var(--color-surface-hover)'
                     : 'transparent',
                 }}
               >
@@ -412,7 +412,7 @@ export function CareerView() {
                   {/* Title + company */}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-baseline gap-x-2 gap-y-0.5 flex-wrap">
-                      <span className="text-[14px] font-semibold text-(--color-ink)">
+                      <span className="text-base font-bold text-(--color-content-primary)">
                         {item.title}
                       </span>
                       {orgUrl ? (
@@ -420,14 +420,14 @@ export function CareerView() {
                           href={orgUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-[12px] font-medium hover:underline"
+                          className="text-sm font-medium hover:underline"
                           style={{ color: labelColor }}
                           onClick={(e) => e.stopPropagation()}
                         >
                           {item.description} ↗
                         </a>
                       ) : (
-                        <span className="text-[12px] text-(--color-ink-3)">
+                        <span className="text-[12px] text-(--color-content-tertiary)">
                           {item.description}
                         </span>
                       )}
@@ -445,7 +445,7 @@ export function CareerView() {
                       size={14}
                       className="shrink-0 transition-transform duration-200"
                       style={{
-                        color: 'var(--color-ink-3)',
+                        color: 'var(--color-content-tertiary)',
                         transform: isExpanded
                           ? 'rotate(180deg)'
                           : 'rotate(0deg)',
@@ -476,7 +476,10 @@ export function CareerView() {
                     style={{ overflow: 'hidden' }}
                   >
                     <div className="pl-[30px] pr-3 pb-3">
-                      <div className="max-w-[66ch] text-[14px] leading-[1.75] text-(--color-ink-3)">
+                      <div
+                        data-testid="career-details"
+                        className="max-w-[66ch] text-base leading-relaxed text-content-secondary"
+                      >
                         {item.details}
                       </div>
                     </div>

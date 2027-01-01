@@ -177,7 +177,7 @@ export default function About({ featuredWritings }: Props) {
             id="career"
             aria-label="Career"
             tabIndex={-1}
-            className="scroll-mt-12 focus:outline-none"
+            className="scroll-mt-20 focus:outline-none"
           >
             <CareerView />
           </section>
@@ -185,7 +185,7 @@ export default function About({ featuredWritings }: Props) {
             id="projects"
             aria-label="Projects"
             tabIndex={-1}
-            className="scroll-mt-12 focus:outline-none"
+            className="scroll-mt-20 focus:outline-none"
           >
             <ProjectsView />
           </section>
@@ -193,7 +193,7 @@ export default function About({ featuredWritings }: Props) {
             id="writings"
             aria-label="Writing"
             tabIndex={-1}
-            className="min-h-[calc(100dvh-3rem)] scroll-mt-12 focus:outline-none"
+            className="min-h-[calc(100dvh-5rem)] scroll-mt-20 focus:outline-none"
           >
             <WritingView featuredWritings={featuredWritings} />
           </section>
