@@ -32,6 +32,7 @@ export default function MotionControls({
   return (
     <Surface
       as="aside"
+      data-motion-controls=""
       elevation="lg"
       className="fixed bottom-20 lg:bottom-3 right-3 z-50 w-80 max-w-[calc(100vw-1.5rem)] max-h-[70dvh] overflow-auto"
     >

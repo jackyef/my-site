@@ -82,8 +82,16 @@ function Head({
       if (!visible) reset();
     });
     observer.observe(canvas);
+    function canTrack() {
+      return !reduced.current && visible && canvas.closest('[data-solid]');
+    }
     function follow(event: PointerEvent) {
-      if (reduced.current || !visible || event.pointerType === 'touch') return;
+      if (event.pointerType === 'touch' || !canTrack()) return;
+      if (
+        event.target instanceof Element &&
+        event.target.closest('[data-motion-controls]')
+      )
+        return;
       const box = canvas.getBoundingClientRect();
       const dx = event.clientX - box.left - box.width / 2;
       const dy = event.clientY - box.top - box.height / 2;
@@ -94,8 +102,7 @@ function Head({
       invalidate();
     }
     function orient({ beta, gamma }: DeviceOrientationEvent) {
-      if (reduced.current || !visible || beta === null || gamma === null)
-        return;
+      if (beta === null || gamma === null || !canTrack()) return;
       // Calibrate relative to the user's grip and rotate the axes for landscape.
       const angle = MathUtils.degToRad(screen.orientation?.angle ?? 0);
       const x = gamma * Math.cos(angle) + beta * Math.sin(angle);
@@ -137,12 +144,15 @@ function Head({
       painted.current = true;
       ready();
     }
+    // During a replay, keep the hidden canvas still and aligned with its grid.
+    const solid = gl.domElement.closest('[data-solid]');
+    if (!solid) target.current = rest;
     const rotation = head.current!.rotation;
     const { yaw, pitch } = target.current;
     // Keep angular velocity across direction changes. Small steps keep the
     // spring stable when an idle demand-rendered canvas starts up again.
     const speed = velocity.current;
-    if (!reduced.current) {
+    if (!reduced.current && solid) {
       const elapsed = Math.min(delta, 0.04);
       const steps = Math.max(1, Math.ceil(elapsed * 120));
       const dt = elapsed / steps;
