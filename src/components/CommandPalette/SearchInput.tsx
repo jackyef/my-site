@@ -37,7 +37,7 @@ export const SearchInput = ({
           'bg-transparent',
           'outline-none',
           'w-full',
-          'placeholder:text-(--color-ink-4)',
+          'placeholder:text-(--color-ink-3)',
           'text-(--color-ink)',
         )}
         type="text"

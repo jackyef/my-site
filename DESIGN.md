@@ -511,3 +511,19 @@ Use Heading for a section title and choose its HTML tag from the document
 outline. For a compact group caption, SectionLabel accepts a heading tag.
 Aim for one primary action per independent group. Review selectors with more
 than five choices and check standalone touch targets at 44 × 44px or larger.
+
+## Verification
+
+Run `pnpm lint` for ESLint and the design validator. Layout is caller-owned.
+Use variant props for shared visuals. Keep illustration palettes in the artwork
+paths listed above. Shared controls inside artwork still use component contracts.
+Arbitrary visual values and extra primary actions prompt review. A warning
+does not block CI. Use explicit layout style objects on shared components.
+
+The initial ESLint errors are counted by file and rule in
+`eslint-suppressions.json`. When fixing one, run
+`pnpm exec eslint src --prune-suppressions`. The validator tracks other
+findings and legacy warnings by file, rule and source in `ds-baseline.json`.
+Local lint prunes resolved entries. CI rejects stale counts. Commit reductions
+with the fix. To debug a single edit, pipe hook JSON containing
+`tool_input.file_path` into `node scripts/ds-validate.ts --hook`.

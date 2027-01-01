@@ -40,7 +40,7 @@ jobs:
       - name: Conventions
         run: pnpm test:conventions
 
-      - name: Lint
+      - name: Lint and validate design system baselines
         run: pnpm lint
 
       - name: Typecheck

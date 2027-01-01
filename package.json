@@ -11,7 +11,7 @@
     "analyze": "cross-env ANALYZE=true next build --webpack",
     "ds:theme": "node scripts/ds-theme.ts",
     "ds:check": "node scripts/ds-theme.ts --check",
-    "lint": "pnpm ds:check && eslint src",
+    "lint": "node scripts/ds-validate.ts",
     "typecheck": "tsc --noEmit",
     "test:conventions": "node --test --test-isolation=none scripts/*.test.mjs",
     "test:e2e": "playwright test",
