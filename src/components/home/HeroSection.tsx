@@ -105,15 +105,18 @@ export function HeroSection() {
 
           <div className="max-w-[58ch] space-y-3 mb-7 leading-[1.7] text-(--color-ink-2) text-pretty">
             <p>
-              I build web interfaces, design systems, and developer tools. My
-              work on web performance takes me from the browser to the
-              infrastructure behind it.
+              I build for the web: performance, design systems, developer
+              tooling, and the product interfaces people actually use. Frontend
+              is where I go deepest, but I&apos;ve spent enough time in the
+              surrounding infrastructure to understand how the whole thing fits
+              together.
             </p>
             <p>
-              I’ve spent five of my eight years in engineering working remotely
-              with teams across five continents. That’s taught me to write
-              things down clearly, ask questions early, and keep moving while I
-              wait for answers.
+              8 years in, 5 fully remote across teams on 5 continents. I&apos;ve
+              come to believe async work runs on a few things: writings that
+              leave little room for guessing, questions asked early but not
+              treated as blockers, a bias toward making progress with what you
+              have and trust that everyone is doing the same.
             </p>
           </div>
 
