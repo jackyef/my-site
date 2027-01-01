@@ -397,7 +397,7 @@ h2 em {
       linear-gradient(to bottom, transparent, black 24px, black calc(100% - 24px), transparent),
       radial-gradient(circle at calc(var(--wave-x) + 16px) calc(var(--wave-y) + 16px),
       transparent calc(var(--wave-radius) - 46px),
-      rgb(0 0 0 / 15%) calc(var(--wave-radius) - 4px),
+      color-mix(in srgb, currentColor 15%, transparent) calc(var(--wave-radius) - 4px),
       black calc(var(--wave-radius) - 2px),
       transparent var(--wave-radius));
     mask-composite: intersect;
