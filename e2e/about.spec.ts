@@ -85,7 +85,7 @@ test.describe('Career timeline', () => {
     page,
   }) => {
     const career = page.locator('#career');
-    await expect(career.locator('h3')).toHaveText([
+    await expect(career.locator('header > h3')).toHaveText([
       'Sticker Mule',
       'Tokopedia',
       'Early career',
