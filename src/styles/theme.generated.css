@@ -27,8 +27,8 @@
   --color-code-white: var(--code-base);
   --color-code-teal: var(--code-teal);
   --color-code-comment: var(--code-comment);
-  --font-display: var(--font-fraunces);
-  --font-text: var(--font-source-sans);
+  --font-display: var(--font-bricolage);
+  --font-text: var(--font-figtree);
   --font-mono-face: var(--font-jetbrains-mono);
   --type-body-lh: 1.62;
   --font-action: var(--font-source-sans), sans-serif;
@@ -171,36 +171,42 @@
 }
 
 [data-type-pairing='source-sans'] {
+  --font-display: var(--font-fraunces);
   --font-text: var(--font-source-sans);
   --font-mono-face: var(--font-jetbrains-mono);
   --type-body-lh: 1.62;
 }
 
 [data-type-pairing='inter-tight'] {
+  --font-display: var(--font-fraunces);
   --font-text: var(--font-inter-tight);
   --font-mono-face: var(--font-jetbrains-mono);
   --type-body-lh: 1.65;
 }
 
 [data-type-pairing='public-sans'] {
+  --font-display: var(--font-fraunces);
   --font-text: var(--font-public-sans);
   --font-mono-face: var(--font-jetbrains-mono);
   --type-body-lh: 1.65;
 }
 
 [data-type-pairing='plex-sans'] {
+  --font-display: var(--font-fraunces);
   --font-text: var(--font-plex-sans);
   --font-mono-face: var(--font-plex-mono);
   --type-body-lh: 1.65;
 }
 
 [data-type-pairing='libre-franklin'] {
+  --font-display: var(--font-fraunces);
   --font-text: var(--font-libre-franklin);
   --font-mono-face: var(--font-jetbrains-mono);
   --type-body-lh: 1.65;
 }
 
 [data-type-pairing='figtree'] {
+  --font-display: var(--font-bricolage);
   --font-text: var(--font-figtree);
   --font-mono-face: var(--font-jetbrains-mono);
   --type-body-lh: 1.62;

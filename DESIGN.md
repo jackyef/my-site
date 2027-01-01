@@ -229,8 +229,8 @@ theme:
   color-code-white: var(--code-base)
   color-code-teal: var(--code-teal)
   color-code-comment: var(--code-comment)
-  font-display: var(--font-fraunces)
-  font-text: var(--font-source-sans)
+  font-display: var(--font-bricolage)
+  font-text: var(--font-figtree)
   font-mono-face: var(--font-jetbrains-mono)
   type-body-lh: "1.62"
   font-action: var(--font-source-sans), sans-serif
@@ -429,26 +429,32 @@ modes:
     shadow-action: inset 0 0.08em 0.08em rgb(255 255 255 / 50%), inset 0 -0.12em 0.2em color-mix(in srgb, var(--color-action-edge) 15%, transparent), 0 0.17em var(--color-action-edge), 0 0.32em 0.35em rgb(0 0 0 / 40%)
 pairings:
   source-sans:
+    font-display: var(--font-fraunces)
     font-text: var(--font-source-sans)
     font-mono-face: var(--font-jetbrains-mono)
     type-body-lh: "1.62"
   inter-tight:
+    font-display: var(--font-fraunces)
     font-text: var(--font-inter-tight)
     font-mono-face: var(--font-jetbrains-mono)
     type-body-lh: "1.65"
   public-sans:
+    font-display: var(--font-fraunces)
     font-text: var(--font-public-sans)
     font-mono-face: var(--font-jetbrains-mono)
     type-body-lh: "1.65"
   plex-sans:
+    font-display: var(--font-fraunces)
     font-text: var(--font-plex-sans)
     font-mono-face: var(--font-plex-mono)
     type-body-lh: "1.65"
   libre-franklin:
+    font-display: var(--font-fraunces)
     font-text: var(--font-libre-franklin)
     font-mono-face: var(--font-jetbrains-mono)
     type-body-lh: "1.65"
   figtree:
+    font-display: var(--font-bricolage)
     font-text: var(--font-figtree)
     font-mono-face: var(--font-jetbrains-mono)
     type-body-lh: "1.62"
@@ -533,7 +539,7 @@ Edit the front matter, then run `pnpm ds:theme`. Light uses colors plus modes.li
 
 ## Type, geometry and placement
 
-- **font-display** — Use for titles using the selected display face.
+- **font-display** — Use Bricolage Grotesque 700 with Figtree for the default pairing. Use Fraunces for the other reading choices, including the original Source Sans 3 pairing. Keep navigation and action type fixed across pairings.
 - **font-text** — Use for prose using the selected reading face.
 - **font-mono** — Use for code using the selected mono face.
 - **text-hero** — Use for the home title.
