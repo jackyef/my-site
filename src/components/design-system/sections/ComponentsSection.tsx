@@ -1,6 +1,10 @@
 import { useState } from 'react';
 import { CircleDotIcon, MoonIcon, SunIcon } from 'lucide-react';
 
+import { PageHeader } from '@/components/common/PageHeader';
+import { Heading } from '@/components/common/Heading';
+import { Mark } from '@/components/common/Mark';
+import { HorizontalDivider } from '@/components/common/Divider';
 import { Button } from '@/components/common/Button';
 import { Card } from '@/components/common/Card';
 import { Chip } from '@/components/common/Chip';
@@ -15,7 +19,7 @@ import { TextLink } from '@/components/common/TextLink';
 import { AnimatedNumber } from '@/components/common/AnimatedNumber';
 import { TypewriterText } from '@/components/common/TypewriterText';
 
-import { Block, PropTable, Section, Snippet, type PropRow } from '../Scaffold';
+import { PropTable, Section, Snippet, type PropRow } from '../Scaffold';
 
 /** One primitive: what it is, what it looks like, and how to call it. */
 function Spec({
@@ -526,27 +530,163 @@ import { Button } from '@/components/common/Button';
 <TypewriterText text="Hello there" charSpeed={45} />`}
       />
 
-      <Block
-        title="More shared components"
-        description="Other shared components and helpers in src/components/common."
-      >
-        <div className="flex flex-wrap gap-2">
-          {[
-            'Heading',
-            'Text',
-            'SectionLabel',
-            'PageHeader',
-            'Mark',
-            'Divider',
-            'CodeHighlight',
-            'MDX',
-          ].map((n) => (
-            <Chip key={n} variant="muted" size="sm">
-              {n}
-            </Chip>
-          ))}
-        </div>
-      </Block>
+      <Spec
+        name="PageHeader"
+        file="common/PageHeader"
+        summary="Use the page title once. Set level to 2 when another title already leads the page."
+        demo={
+          <PageHeader
+            level={2}
+            eyebrow="Field notes"
+            title="Writing about the web"
+            titleSpacing="mb-0"
+          />
+        }
+        props={[
+          {
+            name: 'title',
+            type: 'ReactNode',
+            description: 'The visible heading.',
+          },
+          {
+            name: 'eyebrow',
+            type: 'string',
+            description: 'Optional context above the title.',
+          },
+          {
+            name: 'level',
+            type: '1 | 2',
+            description: 'Defaults to h1. Both tags share the same appearance.',
+          },
+          {
+            name: 'titleSpacing',
+            type: 'string',
+            description: 'Bottom margin, mb-8 by default.',
+          },
+        ]}
+        snippet={`import { PageHeader } from '@/components/common/PageHeader';
+
+<PageHeader eyebrow="Field notes" title="Writing about the web" />`}
+      />
+      <Spec
+        name="Heading"
+        file="common/Heading"
+        summary="Choose the visual scale with level and the document outline with as."
+        demo={
+          <Heading level={3} as="h4">
+            What happens between a click and the next paint?
+          </Heading>
+        }
+        props={[
+          {
+            name: 'level',
+            type: "'hero' | 'page' | 1 | 2 | 3 | 4",
+            description: 'Controls the visual scale.',
+          },
+          {
+            name: 'as',
+            type: 'React.ElementType',
+            description: 'Overrides the default heading tag.',
+          },
+        ]}
+        snippet={`import { Heading } from '@/components/common/Heading';
+
+<Heading level={3} as="h4">What happens between a click and the next paint?</Heading>`}
+      />
+      <Spec
+        name="Text"
+        file="common/Text"
+        summary="Use a lead for the opening thought, body for reading and a caption for supporting details."
+        demo={
+          <div className="space-y-3">
+            <Text variant="lead">A slow train to Jakarta.</Text>
+            <Text>
+              I used the ride to trace a layout shift that only appeared after
+              the fonts loaded.
+            </Text>
+            <Text variant="caption">Field notes · 4 min read</Text>
+          </div>
+        }
+        props={[
+          {
+            name: 'variant',
+            type: "'lead' | 'body' | 'body-sm' | 'caption' | 'caption-sm'",
+            description: 'Defaults to body.',
+          },
+          {
+            name: 'color',
+            type: 'TextColor',
+            description:
+              'Each variant has a readable default. Reserve ink-4 for decoration.',
+          },
+          {
+            name: 'as',
+            type: 'React.ElementType',
+            description: 'Defaults to a paragraph.',
+          },
+        ]}
+        snippet={`import { Text } from '@/components/common/Text';
+
+<Text variant="caption">Field notes · 4 min read</Text>`}
+      />
+      <Spec
+        name="SectionLabel"
+        file="common/SectionLabel"
+        summary="Introduce a compact group of related items."
+        demo={
+          <div className="space-y-2">
+            <SectionLabel as="h4">On this page</SectionLabel>
+            <Text variant="body-sm">Color, typography and components</Text>
+          </div>
+        }
+        props={[
+          {
+            name: 'as',
+            type: 'React.ElementType',
+            description:
+              'Use a heading tag when the label introduces a section.',
+          },
+        ]}
+        snippet={`import { SectionLabel } from '@/components/common/SectionLabel';
+
+<SectionLabel as="h4">On this page</SectionLabel>`}
+      />
+      <Spec
+        name="Mark"
+        file="common/Mark"
+        summary="Scroll this passage into view to see the highlight. Use strong or em for semantic emphasis."
+        demo={
+          <Text>
+            I believe <Mark>we work better when we are in sync</Mark>.
+          </Text>
+        }
+        props={[
+          {
+            name: 'children',
+            type: 'ReactNode',
+            description: 'The phrase to highlight inside a sentence.',
+          },
+        ]}
+        snippet={`import { Mark } from '@/components/common/Mark';
+
+<p>I believe <Mark>we work better when we are in sync</Mark>.</p>`}
+      />
+      <Spec
+        name="HorizontalDivider"
+        file="common/Divider"
+        summary="Separate two parts of an article when the topic changes."
+        demo={
+          <div>
+            <Text>That was the last frame of the animation.</Text>
+            <HorizontalDivider />
+            <Text>How does the transition feel with reduced motion?</Text>
+          </div>
+        }
+
+        snippet={`import { HorizontalDivider } from '@/components/common/Divider';
+
+<HorizontalDivider />`}
+      />
     </Section>
   );
 }

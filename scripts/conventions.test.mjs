@@ -6,12 +6,14 @@
  * Run: pnpm test:conventions
  */
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { Linter } from 'eslint';
+import ts from 'typescript';
+import { readDesign } from './ds-theme.ts';
 import tseslint from 'typescript-eslint';
 
 import site from '../eslint-rules/index.mjs';
@@ -138,16 +140,14 @@ describe('token registry vs generated theme', () => {
   test('every documented token is declared in the generated theme', () => {
     const constants = read('src/components/design-system/constants.ts');
     const css = read('src/styles/theme.generated.css');
-    const tokens = [
-      ...constants.matchAll(/token:\s*'(--[a-z0-9-]+)'/g),
-    ].map((m) => m[1]);
+    const tokens = [...constants.matchAll(/token:\s*'(--[a-z0-9-]+)'/g)].map(
+      (m) => m[1],
+    );
 
     assert.ok(tokens.length > 10, 'expected to find registry tokens');
 
     const missing = tokens.filter((token) => {
-      const declared = new RegExp(
-        `${token.replaceAll('-', '\\-')}\\s*:`,
-      );
+      const declared = new RegExp(`${token.replaceAll('-', '\\-')}\\s*:`);
       return !declared.test(css);
     });
 
@@ -156,31 +156,56 @@ describe('token registry vs generated theme', () => {
 });
 
 describe('common primitives are on /design', () => {
-  test('every common/ directory is named in ComponentsSection', () => {
-    const commonRoot = join(ROOT, 'src/components/common');
-    const dirs = readdirSync(commonRoot, { withFileTypes: true })
-      .filter((e) => e.isDirectory())
-      .map((e) => e.name)
-      .sort();
-
-    const section = read(
-      'src/components/design-system/sections/ComponentsSection.tsx',
+  test('each registered component has a live demo in its own Spec', () => {
+    const path = 'src/components/design-system/sections/ComponentsSection.tsx';
+    const tree = ts.createSourceFile(
+      path,
+      read(path),
+      ts.ScriptTarget.Latest,
+      true,
     );
-    const named = new Set(
-      [...section.matchAll(/name="([A-Za-z]+)"/g)].map((m) => m[1]),
-    );
-    const also = [...section.matchAll(/'([A-Za-z]+)'/g)]
-      .map((m) => m[1])
-      .filter((n) => dirs.includes(n));
-
-    for (const n of also) named.add(n);
-
-    const missing = dirs.filter((d) => !named.has(d));
-    assert.deepEqual(
-      missing,
-      [],
-      'add a <Spec> (or an Also-in-common chip) when adding a primitive',
-    );
+    const { sharedComponents, componentDirectory } = readDesign();
+    const imported = new Set();
+    const demos = [];
+    function visit(node) {
+      if (
+        ts.isImportDeclaration(node) &&
+        node.moduleSpecifier.text.startsWith(
+          componentDirectory.replace(/^src/, '@') + '/',
+        )
+      ) {
+        const bindings = node.importClause?.namedBindings;
+        if (bindings && ts.isNamedImports(bindings)) {
+          for (const binding of bindings.elements)
+            imported.add(binding.name.text);
+        }
+      }
+      if (
+        ts.isJsxSelfClosingElement(node) &&
+        node.tagName.getText() === 'Spec'
+      ) {
+        const prop = (key) =>
+          node.attributes.properties.find(
+            (a) => ts.isJsxAttribute(a) && a.name.text === key,
+          )?.initializer;
+        const name = prop('name')?.text;
+        assert.ok(imported.has(name), 'Missing shared import for ' + name);
+        function renders(child) {
+          if (
+            (ts.isJsxOpeningElement(child) ||
+              ts.isJsxSelfClosingElement(child)) &&
+            child.tagName.getText() === name
+          )
+            return true;
+          return ts.forEachChild(child, renders);
+        }
+        assert.ok(renders(prop('demo')), 'Missing live demo for ' + name);
+        demos.push(name);
+      }
+      ts.forEachChild(node, visit);
+    }
+    visit(tree);
+    assert.deepEqual(demos.sort(), sharedComponents.sort());
   });
 });
 
