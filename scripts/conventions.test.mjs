@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { Linter } from 'eslint';
 import tseslint from 'typescript-eslint';
 
+import { readDesign, resolveTheme, themeOutputs, themePath } from './ds-theme.ts';
 import site from '../eslint-rules/index.mjs';
 
 const tsParser = tseslint.parser;
@@ -134,10 +135,16 @@ describe('eslint: no-removed-typography', () => {
   });
 });
 
-describe('token registry vs globals.css', () => {
-  test('every documented token is declared in globals.css', () => {
+describe('generated design tokens', () => {
+  test('the active theme matches DESIGN.md', () => {
+    assert.match(read('src/styles/globals.css'), /@import ['"]\.\/theme\.generated\.css['"]/);
+    for (const [path, expected] of Object.entries(themeOutputs())) {
+      assert.equal(read(path), expected, 'Run pnpm ds:theme');
+    }
+  });
+  test('every documented token is declared in the generated theme', () => {
     const constants = read('src/components/design-system/constants.ts');
-    const css = read('src/styles/globals.css');
+    const css = read(themePath);
     const tokens = [
       ...constants.matchAll(/token:\s*'(--[a-z0-9-]+)'/g),
     ].map((m) => m[1]);
@@ -156,6 +163,28 @@ describe('token registry vs globals.css', () => {
 });
 
 describe('common primitives are on /design', () => {
+  test('shared component contracts use registered design tokens', async () => {
+    const { common, modes } = resolveTheme(readDesign());
+    const root = 'src/components/common';
+    const design = read('DESIGN.md');
+    for (const entry of readdirSync(join(ROOT, root), { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue;
+      const path = `${root}/${entry.name}/${entry.name}.meta.ts`;
+      assert.ok(design.includes(path), `Link ${path} from DESIGN.md`);
+      const exports = Object.values(await import(`../${path}`));
+      assert.equal(exports.length, 1, path);
+      const [meta] = exports;
+      assert.ok(meta.example.includes(meta.component), path);
+      for (const token of meta.tokens) {
+        assert.ok(
+          Object.hasOwn(common, token) ||
+            Object.values(modes).every((mode) => Object.hasOwn(mode, token)),
+          `${path} references unknown role ${token}`,
+        );
+      }
+    }
+  });
+
   test('every common/ directory is named in ComponentsSection', () => {
     const commonRoot = join(ROOT, 'src/components/common');
     const dirs = readdirSync(commonRoot, { withFileTypes: true })
@@ -204,7 +233,11 @@ describe('Tailwind is CSS-first', () => {
 
 describe('agent-text budget', () => {
   test('root instructions stay small', () => {
-    const agents = read('AGENTS.md').length;
+    // Count hand-written instructions separately from Next's injected blocks.
+    const agents = read('AGENTS.md').replace(
+      /<!-- BEGIN:(nextjs-agent-(?:rules|upgrade)) -->[\s\S]*?<!-- END:\1 -->/g,
+      '',
+    ).length;
     const claude = read('CLAUDE.md').length;
     assert.ok(agents < 800, `AGENTS.md is ${agents} bytes`);
     assert.ok(claude < 1200, `CLAUDE.md is ${claude} bytes`);

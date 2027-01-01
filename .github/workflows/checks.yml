@@ -43,5 +43,8 @@ jobs:
       - name: Lint
         run: pnpm lint
 
+      - name: Design system
+        run: pnpm ds:validate --ci
+
       - name: Typecheck
         run: pnpm typecheck

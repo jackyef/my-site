@@ -1,3 +1,4 @@
+import { plugin as shadcn } from '@shadcn/lint';
 import { defineConfig } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 import reactHooks from 'eslint-plugin-react-hooks';
@@ -43,8 +44,13 @@ export default defineConfig(
       'import-x': importX,
       prettier: prettierPlugin,
       site,
+      shadcn,
     },
     settings: {
+      shadcn: {
+        ui: '@/components/common',
+        note: "See DESIGN.md and the component's .meta.ts for what to use instead.",
+      },
       'import-x/resolver': {
         typescript: {
           alwaysTryTypes: true,
@@ -53,6 +59,10 @@ export default defineConfig(
       },
     },
     rules: {
+      'shadcn/no-restyle': ['error', { allow: ['layout'] }],
+      'shadcn/no-raw-colors': 'error',
+      'shadcn/no-arbitrary-values': 'error',
+
       // TypeScript
       '@typescript-eslint/no-explicit-any': 'off',
       '@typescript-eslint/no-empty-function': 'off',
@@ -110,6 +120,13 @@ export default defineConfig(
       'site/canonical-css-var-utilities': 'error',
       'site/no-removed-typography': 'error',
       'site/no-default-export-common': 'error',
+    },
+  },
+  {
+    files: ['src/components/common/**/*.{ts,tsx}'],
+    rules: {
+      'shadcn/no-restyle': 'off',
+      'shadcn/no-arbitrary-values': 'off',
     },
   },
 );
