@@ -110,7 +110,7 @@
   },
   "src/components/about/CareerView.tsx": {
     "shadcn/no-arbitrary-values": {
-      "count": 5
+      "count": 1
     }
   },
   "src/components/about/MessyCarousel.tsx": {

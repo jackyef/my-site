@@ -142,11 +142,9 @@ primitives:
     "317": oklch(0.683 0.114 162.37)
     "720": oklch(0.28 0.034 156.99)
   h260:
-    "289": oklch(0.711 0.035 256.788)
     "334": oklch(0.666 0.024 256.762)
     "454": oklch(0.546 0.215 262.881)
     "549": oklch(0.451 0.164 258.179)
-    "628": oklch(0.372 0.039 257.287)
     "718": oklch(0.282 0.034 255.804)
     "765": oklch(0.235 0.033 263.623)
   h60:
@@ -156,7 +154,6 @@ primitives:
   h30:
     "423": oklch(0.577 0.215 27.325)
     "495": oklch(0.505 0.19 27.518)
-    "556": oklch(0.444 0.161 26.899)
   h150:
     "200": oklch(0.8 0.182 151.711)
     "552": oklch(0.448 0.108 151.328)
@@ -166,9 +163,7 @@ primitives:
   h40:
     "534": oklch(0.466 0.137 43.346)
   h290:
-    "291": oklch(0.709 0.159 293.541)
     "437": oklch(0.563 0.207 294.969)
-    "568": oklch(0.432 0.211 292.759)
   h20:
     "251": oklch(0.749 0.151 21.33)
     "289": oklch(0.711 0.166 22.216)
@@ -177,15 +172,6 @@ primitives:
   h250:
     "286": oklch(0.714 0.143 254.624)
     "497": oklch(0.503 0.021 253.465)
-  h240:
-    "557": oklch(0.443 0.1 240.79)
-  h270:
-    "576": oklch(0.424 0.181 265.638)
-  h320:
-    "252": oklch(0.748 0.207 322.16)
-    "548": oklch(0.452 0.192 324.591)
-  h190:
-    "563": oklch(0.437 0.071 188.216)
   h80:
     "163": oklch(0.837 0.164 84.429)
   h90:
@@ -198,10 +184,8 @@ primitives:
     "191": oklch(0.809 0.128 309.295)
   h230:
     "140": oklch(0.86 0.086 227.1)
-    "246": oklch(0.754 0.139 232.661)
   h180:
     "171": oklch(0.829 0.092 180.699)
-    "215": oklch(0.785 0.133 181.912)
 theme:
   font-sans: var(--font-text), system-ui, sans-serif
   font-serif: var(--font-display), Georgia, serif
@@ -274,15 +258,6 @@ modes:
     code-comment: "{primitives.h250.497}"
     image-outline: rgb(0 0 0 / 0.1)
     scroll-gutter: hsl(0deg 0% 92%)
-    career-amber: "{primitives.h50.527}"
-    career-sky: "{primitives.h240.557}"
-    career-green: "{primitives.h150.552}"
-    career-blue: "{primitives.h270.576}"
-    career-fuchsia: "{primitives.h320.548}"
-    career-teal: "{primitives.h190.563}"
-    career-red: "{primitives.h30.556}"
-    career-slate: "{primitives.h260.628}"
-    career-violet: "{primitives.h290.568}"
     background-image-action-face: linear-gradient(175deg, color-mix(in srgb, white 14%, var(--color-accent)), var(--color-accent) 85%)
     background-image-dock-face: "linear-gradient(#373430, #211f1d)"
     background-image-cap-face: "linear-gradient(165deg, #fffef9, #f4ede2)"
@@ -343,15 +318,6 @@ modes:
     scroll-gutter: hsl(225deg 13% 15%)
     color-selection-bg: var(--color-accent)
     color-selection-text: var(--color-on-accent)
-    career-amber: "{primitives.h80.163}"
-    career-sky: "{primitives.h230.246}"
-    career-green: "{primitives.h150.200}"
-    career-blue: "{primitives.h250.286}"
-    career-fuchsia: "{primitives.h320.252}"
-    career-teal: "{primitives.h180.215}"
-    career-slate: "{primitives.h260.289}"
-    career-red: "{primitives.h20.289}"
-    career-violet: "{primitives.h290.291}"
     color-action-edge: "color-mix(in srgb, var(--color-accent) 47%, #101013)"
     background-image-action-face: linear-gradient(175deg, color-mix(in srgb, white 34%, var(--color-accent)), var(--color-accent) 85%)
     background-image-dock-face: linear-gradient(var(--color-surface-hover), var(--color-surface-sidebar))
@@ -413,15 +379,6 @@ modes:
     scroll-gutter: hsl(240deg 10% 9%)
     color-selection-bg: var(--color-accent)
     color-selection-text: var(--color-on-accent)
-    career-amber: "{primitives.h80.163}"
-    career-sky: "{primitives.h230.246}"
-    career-green: "{primitives.h150.200}"
-    career-blue: "{primitives.h250.286}"
-    career-fuchsia: "{primitives.h320.252}"
-    career-teal: "{primitives.h180.215}"
-    career-slate: "{primitives.h260.289}"
-    career-red: "{primitives.h20.289}"
-    career-violet: "{primitives.h290.291}"
     color-action-edge: "color-mix(in srgb, var(--color-accent) 47%, #101013)"
     background-image-action-face: linear-gradient(175deg, color-mix(in srgb, white 34%, var(--color-accent)), var(--color-accent) 85%)
     background-image-dock-face: linear-gradient(var(--color-surface-hover), var(--color-surface-sidebar))
@@ -532,7 +489,6 @@ Edit the front matter, then run `pnpm ds:theme`. Light uses colors plus modes.li
 - **grid-faint** — Use for minor blueprint lines.
 - **image-outline** — Use for the thin boundary around images.
 - **scroll-gutter** — Use for the scrollbar track.
-- **career colors** — Chart label ink. Use for organization labels tied to chart colors.
 - Avoid content-decorative for readable labels. It reaches only 2.31–3.20 across supported surfaces. Use content-tertiary instead.
 - Avoid white text on Dim and Dark teal. It reaches 3.45. Use on-accent instead.
 - Avoid marker fills as small grade text. The light success marker measured 2.13 on its badge. Use the corresponding status text token instead.
@@ -607,6 +563,7 @@ Edit the front matter, then run `pnpm ds:theme`. Light uses colors plus modes.li
 - [SectionLabel](src/components/common/SectionLabel/SectionLabel.meta.ts) — Name a group of controls or a navigation section.
 - [Heading](src/components/common/Heading/Heading.meta.ts) — Select visual hierarchy with level and document semantics with as.
 - [Surface](src/components/common/Surface/Surface.meta.ts) — Provide elevation, corner shape and a boundary for composed contents.
+- [Timeline](src/components/common/Timeline/Timeline.meta.ts) — Show consecutive periods at their true relative durations. Pair short segments with full-size step buttons and a readable list.
 - [SegmentedControl](src/components/common/SegmentedControl/SegmentedControl.meta.ts) — Choose a single value from a short list. Null leaves the track empty.
 - [Chip](src/components/common/Chip/Chip.meta.ts) — Label a category or a short piece of metadata.
 - [TextLink](src/components/common/TextLink/TextLink.meta.ts) — Link a phrase in prose or use standalone for an independent destination.

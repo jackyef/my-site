@@ -92,6 +92,42 @@ test.describe('Career timeline', () => {
     await expect(lastBar).toHaveAttribute('aria-pressed', 'true');
   });
 
+  test('the full timeline fits a phone and supports stepping and keyboard selection', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 375, height: 812 });
+    const timeline = page.getByRole('group', { name: 'Timeline' });
+    const bars = timeline.locator('[aria-pressed]');
+    const count = await bars.count();
+    expect(
+      await timeline.evaluate((el) => el.scrollWidth <= el.clientWidth),
+    ).toBe(true);
+    await expect(bars.first()).toBeInViewport();
+    await expect(bars.last()).toBeInViewport();
+    await timeline.getByRole('button', { name: 'Previous period' }).click();
+    await expect(bars.nth(count - 2)).toHaveAttribute('aria-pressed', 'true');
+    await bars.nth(count - 2).press('Home');
+    await expect(bars.first()).toBeFocused();
+    await expect(
+      timeline.getByRole('button', { name: 'Previous period' }),
+    ).toBeDisabled();
+    await bars.first().press('ArrowRight');
+    await expect(bars.nth(1)).toBeFocused();
+    await expect(bars.nth(1)).toHaveAttribute('aria-pressed', 'true');
+    await expect(
+      page
+        .locator('[role="listitem"]')
+        .nth(count - 2)
+        .getByTestId('career-details'),
+    ).toBeVisible();
+    await bars.nth(1).press('End');
+    await expect(bars.last()).toBeFocused();
+    await expect(
+      timeline.getByRole('button', { name: 'Next period' }),
+    ).toBeDisabled();
+  });
+
   test('career list renders with items', async ({ page }) => {
     const listItems = page.locator('[role="listitem"]');
     const count = await listItems.count();
@@ -107,9 +143,6 @@ test.describe('Career timeline', () => {
 
     // Bar should become selected
     await expect(firstBar).toHaveAttribute('aria-pressed', 'true');
-
-    // Wait for collapse + expand animation sequence (220ms + 100ms + buffer)
-    await page.waitForTimeout(500);
 
     // The corresponding list item's expanded details should be visible
     // First bar (index 0 in chart = last item in list)
@@ -179,16 +212,15 @@ test.describe('Career timeline', () => {
     await expect(details).toBeVisible();
   });
 
-  test('clicking same list card toggles expansion', async ({ page }) => {
+  test('clicking the selected role keeps its details visible', async ({
+    page,
+  }) => {
     // Click a different card first to change selection
     const secondListButton = page
       .locator('[role="listitem"]')
       .nth(1)
       .locator('button');
     await secondListButton.click();
-
-    // Wait for expand
-    await page.waitForTimeout(200);
 
     // Card should be expanded
     const secondListItem = page.locator('[role="listitem"]').nth(1);

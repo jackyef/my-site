@@ -9,6 +9,7 @@ import { SectionLabel } from '@/components/common/SectionLabel';
 import { SegmentedControl } from '@/components/common/SegmentedControl';
 import { StatusDot } from '@/components/common/StatusDot';
 import { Surface } from '@/components/common/Surface';
+import { Timeline } from '@/components/common/Timeline';
 import { Table } from '@/components/common/Table';
 import { Text } from '@/components/common/Text';
 import { TextLink } from '@/components/common/TextLink';
@@ -96,6 +97,7 @@ const Row = ({
 );
 
 export function ComponentsSection() {
+  const [period, setPeriod] = useState(1);
   const [segment, setSegment] = useState('dim');
 
   return (
@@ -313,6 +315,40 @@ import { Button } from '@/components/common/Button';
       />
 
       <Spec
+        name="Timeline"
+        file="common/Timeline"
+        summary="Compare durations on one scale. Step through short periods with the arrows."
+        demo={
+          <Timeline
+            id="example"
+            items={[
+              {
+                from: new Date('2020-01-01'),
+                to: new Date('2021-12-31'),
+                label: 'Engineering',
+                period: '2020 – 2021',
+              },
+              {
+                from: new Date('2022-01-01'),
+                to: new Date('2024-12-31'),
+                label: 'Team lead',
+                period: '2022 – 2024',
+              },
+              {
+                from: new Date('2025-01-01'),
+                to: new Date('2025-12-31'),
+                label: 'Product engineering',
+                period: '2025',
+              },
+            ]}
+            selected={period}
+            onSelect={setPeriod}
+          />
+        }
+        snippet={`<Timeline id="career" items={periods} selected={index} onSelect={setIndex} />`}
+      />
+
+      <Spec
         name="SegmentedControl"
         file="common/SegmentedControl"
         summary="Pick one option. The recessed track follows the theme, and only the current choice is raised."
@@ -460,7 +496,8 @@ import { Button } from '@/components/common/Button';
             </Table.TBody>
           </Table>
         }
-        snippet={`import { Table } from '@/components/common/Table';
+        snippet={`import { Timeline } from '@/components/common/Timeline';
+import { Table } from '@/components/common/Table';
 
 <Table>
   <Table.THead><Table.Tr><Table.Th>Name</Table.Th></Table.Tr></Table.THead>

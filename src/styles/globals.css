@@ -547,22 +547,6 @@ h2 em {
    COMMAND PALETTE
 ═══════════════════════════════════════ */
 
-/* Career swimlane bars: the drawn bar stays the width of the stint it
-   represents, but the thing you can hit is 44px tall. Vertical only —
-   the bars sit shoulder to shoulder, so widening the hit area would have
-   each one stealing taps from its neighbour. */
-.career-bar::after {
-  content: '';
-  position: absolute;
-  inset: -12px 0;
-}
-
-@media (pointer: fine) {
-  .career-bar::after {
-    inset: 0;
-  }
-}
-
 /* Ensure CMD palette items have nice rounding on last item */
 [role='listbox'] .focusable-cmd-item:last-of-type {
   border-bottom-right-radius: 0.375rem;
