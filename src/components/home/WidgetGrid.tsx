@@ -34,7 +34,7 @@ function Widget({ label, children, span = 1, mobileFullWidth }: WidgetProps) {
   );
 
   return (
-    <Card hover className={cn('px-[16px] py-[14px] cursor-default', gridClass)}>
+    <Card padding="md" className={gridClass}>
       <SectionLabel className="mb-2">{label}</SectionLabel>
       {children}
     </Card>
@@ -43,7 +43,7 @@ function Widget({ label, children, span = 1, mobileFullWidth }: WidgetProps) {
 
 function WidgetValue({ children }: { children: React.ReactNode }) {
   return (
-    <div className="font-serif text-[20px] font-semibold text-(--color-ink) leading-[1.2] mb-[3px]">
+    <div className="font-serif text-[20px] font-semibold text-(--color-content-primary) leading-[1.2] mb-[3px]">
       {children}
     </div>
   );
@@ -57,7 +57,7 @@ function WidgetSub({
   className?: string;
 }) {
   return (
-    <div className={cn('text-[13px] text-(--color-ink-3)', className)}>
+    <div className={cn('text-sm text-(--color-content-tertiary)', className)}>
       {children}
     </div>
   );
@@ -78,7 +78,7 @@ function NowWidget() {
         {NOW_ITEMS.map((item) => (
           <li
             key={item.text}
-            className="flex items-start gap-2 text-[14px] text-(--color-ink-2)"
+            className="flex items-start gap-2 text-sm text-(--color-content-secondary)"
           >
             <span className="text-[16px] leading-[1.4] shrink-0">
               {item.emoji}
@@ -93,12 +93,14 @@ function NowWidget() {
 
 function ChessWidgetSkeleton() {
   return (
-    <Card hover className="px-[16px] py-[14px] cursor-default">
+    <Card padding="md">
       <SectionLabel className="mb-2">Chess.com</SectionLabel>
       <div className="min-h-[180px] flex items-center justify-center">
         {/* ink-3: this is the only thing in the card while it loads, so it is
             not repeating information anything else carries. */}
-        <span className="text-[13px] text-(--color-ink-3)">Loading…</span>
+        <span className="text-sm text-(--color-content-tertiary)">
+          Loading…
+        </span>
       </div>
     </Card>
   );
@@ -110,20 +112,17 @@ export type BlogStats = {
 
 function AboutWidget({ blogStats }: { blogStats: BlogStats }) {
   return (
-    <Card
-      hover
-      className="px-[16px] py-[14px] cursor-default widget-mobile-full md:row-span-2 self-start"
-    >
+    <Card padding="md" className="widget-mobile-full md:row-span-2 self-start">
       <SectionLabel className="mb-3">Writing</SectionLabel>
-      <div className="font-serif text-[56px] font-bold text-(--color-ink) leading-none">
+      <div className="font-serif text-[56px] font-bold text-(--color-content-primary) leading-none">
         {blogStats.postCount}
       </div>
-      <div className="text-[13px] text-(--color-ink-3) mt-1">
+      <div className="text-sm text-(--color-content-tertiary) mt-1">
         writings total
       </div>
       <Link
         href="/blog"
-        className="inline-block mt-2 py-1 pointer-coarse:py-3 text-[13px] text-(--color-accent-text) no-underline hover:underline"
+        className="inline-block mt-2 py-1 pointer-coarse:py-3 text-sm text-(--color-accent-text) no-underline hover:underline"
       >
         Read the blog →
       </Link>
@@ -131,12 +130,12 @@ function AboutWidget({ blogStats }: { blogStats: BlogStats }) {
       <hr className="border-(--color-border) my-4" />
 
       <SectionLabel className="mb-2">Resume</SectionLabel>
-      <div className="text-[13px] text-(--color-ink-3)">
+      <div className="text-sm text-(--color-content-tertiary)">
         A cozy little 3D room you can click around
       </div>
       <Link
         href="/resume"
-        className="inline-block mt-1.5 py-1 pointer-coarse:py-3 text-[13px] text-(--color-accent-text) no-underline hover:underline"
+        className="inline-block mt-1.5 py-1 pointer-coarse:py-3 text-sm text-(--color-accent-text) no-underline hover:underline"
       >
         🛋️ Step into the room →
       </Link>
@@ -154,9 +153,9 @@ function AboutWidget({ blogStats }: { blogStats: BlogStats }) {
               href={href}
               target={'_blank'}
               rel="noopener noreferrer"
-              className="flex items-center gap-2 py-1 pointer-coarse:py-3 text-[14px] text-(--color-ink-2) hover:text-(--color-accent-text) transition-colors"
+              className="flex items-center gap-2 py-1 pointer-coarse:py-3 text-sm text-(--color-content-secondary) hover:text-(--color-accent-text) transition-colors"
             >
-              <span className="text-(--color-ink-4) transform -translate-y-0.5">
+              <span className="text-(--color-content-decorative) transform -translate-y-0.5">
                 {icon}
               </span>
               <span>{label}</span>
@@ -204,7 +203,7 @@ function ChessBoardDeco() {
       height="70"
       viewBox="0 0 70 70"
       fill="currentColor"
-      className="text-(--color-ink)"
+      className="text-(--color-content-primary)"
     >
       {cells}
     </svg>
@@ -219,13 +218,13 @@ function WLDBar({ w, d, l }: { w: number; d: number; l: number }) {
       <div className="flex rounded-full overflow-hidden h-[6px] mb-[6px]">
         {total > 0 ? (
           <>
+            <div className="bg-accent rounded-l-full" style={{ flex: w }} />
             <div
-              className="bg-(--color-success) rounded-l-full"
-              style={{ flex: w }}
+              className="bg-(--color-content-decorative) mx-[1px]"
+              style={{ flex: d }}
             />
-            <div className="bg-(--color-ink-4) mx-[1px]" style={{ flex: d }} />
             <div
-              className="bg-[oklch(0.6407_0.1681_23.0773)] rounded-r-full"
+              className="bg-content-secondary rounded-r-full"
               style={{ flex: l }}
             />
           </>
@@ -238,13 +237,13 @@ function WLDBar({ w, d, l }: { w: number; d: number; l: number }) {
           tokens rather than the fills \u2014 including the draws, which were on the
           decorative ink tier. */}
       <div className="flex justify-between text-[12px] font-medium">
-        <span className="text-(--color-success-text)">
+        <span className="text-accent-text">
           {total > 0 ? `${w}W` : '\u00A0'}
         </span>
-        <span className="text-(--color-ink-3)">
+        <span className="text-(--color-content-tertiary)">
           {total > 0 ? `${d}D` : '\u00A0'}
         </span>
-        <span className="text-(--color-danger-text)">
+        <span className="text-content-secondary">
           {total > 0 ? `${l}L` : '\u00A0'}
         </span>
       </div>
@@ -312,13 +311,13 @@ function ChessWidget() {
         <div className="mt-4">
           <div
             className={cn(
-              'font-serif text-[42px] font-bold text-(--color-ink) leading-none transition-opacity duration-300',
+              'font-serif text-[42px] font-bold text-(--color-content-primary) leading-none transition-opacity duration-300',
               stats ? 'opacity-100' : 'opacity-30',
             )}
           >
             <AnimatedNumber value={stats?.rating_last} />
           </div>
-          <div className="text-[13px] text-(--color-ink-3) mt-1">
+          <div className="text-sm text-(--color-content-tertiary) mt-1">
             {stats ? `Peak ${stats.rating_max}` : '\u00A0'}
           </div>
         </div>
@@ -328,7 +327,7 @@ function ChessWidget() {
           href="https://chess.com/member/pixelparser"
           target="_blank"
           rel="noopener noreferrer"
-          className="text-(--color-accent-text) font-serif text-[14px] font-semibold no-underline inline-block mt-0.5"
+          className="text-(--color-accent-text) font-serif text-sm font-semibold no-underline inline-block mt-0.5"
         >
           PixelParser ↗
         </a>
@@ -346,7 +345,7 @@ function ChessWidget() {
         {/* Recent + Streak */}
         <div
           className={cn(
-            'flex items-center justify-between mt-2 text-[12px] text-(--color-ink-3) transition-opacity duration-300',
+            'flex items-center justify-between mt-2 text-[12px] text-(--color-content-tertiary) transition-opacity duration-300',
             stats ? 'opacity-100' : 'opacity-0',
           )}
         >
@@ -374,7 +373,7 @@ export function WidgetGrid({ blogStats }: { blogStats: BlogStats }) {
         <WidgetValue>Senior Software Engineer at Sticker Mule</WidgetValue>
         <div className="flex items-center gap-1 mt-1.5">
           <StatusDot className="-translate-0.5" pulse />
-          <span className="text-[14px] text-(--color-ink-2)">
+          <span className="text-sm text-(--color-content-secondary)">
             <TypewriterText text="Navigating the AI-era of software engineering..." />
           </span>
         </div>
