@@ -425,15 +425,6 @@ h2 em {
   filter: drop-shadow(3px 3px 3px color-mix(in srgb, black 12%, transparent));
 }
 
-:is([data-theme='dim'], [data-theme='dark']) .portrait-piece::before {
-  content: '';
-  position: absolute;
-  inset: -18%;
-  background: radial-gradient(ellipse at 54% 54%,
-    color-mix(in srgb, var(--color-accent) 14%, transparent) 25%,
-    transparent 70%);
-}
-
 :is([data-theme='dim'], [data-theme='dark']) .portrait-shadow {
   opacity: 0.68;
 }
