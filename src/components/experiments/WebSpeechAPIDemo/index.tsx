@@ -52,7 +52,7 @@ export function WebSpeechAPIDemo() {
       <Surface rounded="xl" className="overflow-hidden">
         <div
           data-lab-stage
-          className="bg-(--color-bg-hover) flex flex-col items-center px-4 py-6 sm:py-8"
+          className="bg-(--color-surface-hover) flex flex-col items-center px-4 py-6 sm:py-8"
         >
           <fieldset
             disabled={busy}
@@ -62,7 +62,7 @@ export function WebSpeechAPIDemo() {
             <SegmentedControl<Language>
               value={language}
               onChange={setLanguage}
-              className="[&_button]:min-h-11 [&_button]:text-[13px]"
+              size="touch"
               options={[
                 { value: 'en-US', label: 'English' },
                 { value: 'id-ID', label: 'Indonesian' },
@@ -92,7 +92,7 @@ export function WebSpeechAPIDemo() {
             </p>
           ) : (
             <Button
-              className="min-h-12 min-w-44 justify-center gap-2 cursor-pointer disabled:opacity-70 shadow-(--shadow-sm)"
+              className="min-w-44"
               disabled={busy && !listening}
               onClick={toggle}
             >
@@ -107,7 +107,7 @@ export function WebSpeechAPIDemo() {
           {error && (
             <p
               role="alert"
-              className="mt-4 max-w-[44ch] text-center text-sm text-(--color-ink-2)"
+              className="mt-4 max-w-[44ch] text-center text-sm text-(--color-content-secondary)"
             >
               {error}
             </p>
@@ -122,7 +122,6 @@ export function WebSpeechAPIDemo() {
               variant="ghost"
               size="sm"
               aria-label="Copy transcript"
-              className="min-h-11 min-w-11 gap-1.5 cursor-pointer disabled:opacity-50"
               disabled={!output}
               onClick={copy}
             >
@@ -139,7 +138,6 @@ export function WebSpeechAPIDemo() {
               variant="ghost"
               size="sm"
               aria-label="Clear transcript"
-              className="min-h-11 min-w-11 gap-1.5 cursor-pointer disabled:opacity-50"
               disabled={!output || busy}
               onClick={clear}
             >
@@ -149,7 +147,7 @@ export function WebSpeechAPIDemo() {
           </div>
           <p className="min-h-20 leading-relaxed [overflow-wrap:anywhere]">
             <span aria-live="polite">{output}</span>
-            <span className="text-(--color-ink-3)">
+            <span className="text-(--color-content-tertiary)">
               {interim
                 ? ' ' + interim
                 : !output
@@ -157,12 +155,15 @@ export function WebSpeechAPIDemo() {
                   : ''}
             </span>
           </p>
-          <div role="status" className="text-xs text-(--color-ink-3)">
+          <div
+            role="status"
+            className="text-xs text-(--color-content-tertiary)"
+          >
             {feedback}
           </div>
         </div>
       </Surface>
-      <p className="mt-4 text-[13px] text-(--color-ink-3)">
+      <p className="mt-4 text-[13px] text-(--color-content-tertiary)">
         Your browser may send audio to its speech recognition service. This page
         doesn’t save your transcript.
       </p>

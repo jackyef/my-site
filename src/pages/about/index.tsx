@@ -81,7 +81,7 @@ export default function About({ featuredWritings }: Props) {
     const finish = () => {
       controller.abort();
       pendingScroll.current = null;
-      // The career chart and fonts can finish laying out during the scroll.
+      // Images and fonts can finish laying out during the scroll.
       // Only correct a completed jump, never one the reader interrupted.
       if (
         Math.abs(container.scrollTop - top) < 1 &&
@@ -110,7 +110,7 @@ export default function About({ featuredWritings }: Props) {
     section.focus({ preventScroll: true });
   }, []);
 
-  // A deep link can arrive before the career chart above Projects has its
+  // A deep link can arrive before the content above Projects has its
   // final height. Use the same alignment and focus as the section tabs.
   useEffect(() => {
     const id = location.hash.slice(1);
@@ -177,7 +177,7 @@ export default function About({ featuredWritings }: Props) {
             id="career"
             aria-label="Career"
             tabIndex={-1}
-            className="scroll-mt-12 focus:outline-none"
+            className="scroll-mt-20 focus:outline-none"
           >
             <CareerView />
           </section>
@@ -185,7 +185,7 @@ export default function About({ featuredWritings }: Props) {
             id="projects"
             aria-label="Projects"
             tabIndex={-1}
-            className="scroll-mt-12 focus:outline-none"
+            className="scroll-mt-20 focus:outline-none"
           >
             <ProjectsView />
           </section>
@@ -193,7 +193,7 @@ export default function About({ featuredWritings }: Props) {
             id="writings"
             aria-label="Writing"
             tabIndex={-1}
-            className="min-h-[calc(100dvh-3rem)] scroll-mt-12 focus:outline-none"
+            className="min-h-[calc(100dvh-5rem)] scroll-mt-20 focus:outline-none"
           >
             <WritingView featuredWritings={featuredWritings} />
           </section>

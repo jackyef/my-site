@@ -16,7 +16,7 @@ export function PatternsSection() {
         title="Page padding"
         description="Side padding grows from 20px to 52px at 768px."
       >
-        <div className="rounded-xl border border-(--color-border) bg-(--color-bg-panel) divide-y divide-(--color-border)">
+        <div className="rounded-xl border border-(--color-border) bg-(--color-surface-raised) divide-y divide-(--color-border)">
           {LAYOUT_UTILITIES.map((u) => (
             <div
               key={u.name}
@@ -46,7 +46,7 @@ export function PatternsSection() {
           {EFFECT_UTILITIES.map((u) => (
             <div
               key={u.name}
-              className="rounded-lg border border-(--color-border) bg-(--color-bg-panel) px-4 py-3"
+              className="rounded-lg border border-(--color-border) bg-(--color-surface-raised) px-4 py-3"
             >
               <CopyChip value={u.name} className="-ml-[6px]" />
               <Text variant="caption" className="px-[6px] mt-[2px]">
@@ -69,7 +69,7 @@ export function PatternsSection() {
         description="I use spacing between sections so the background grid stays visible."
       >
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-lg border border-(--color-border) bg-(--color-bg-panel) px-4 py-4">
+          <div className="rounded-lg border border-(--color-border) bg-(--color-surface-raised) px-4 py-4">
             <Text
               variant="caption"
               color="ink-2"
@@ -105,7 +105,7 @@ export function PatternsSection() {
             type="button"
             className={cn(
               'px-4 py-2 rounded-full text-[13px] font-medium cursor-pointer',
-              'border border-(--color-border-hi) bg-(--color-bg-panel) text-(--color-ink-2)',
+              'border border-(--color-border-strong) bg-(--color-surface-raised) text-(--color-content-secondary)',
             )}
           >
             Tab to me
@@ -137,7 +137,7 @@ export function PatternsSection() {
           {[
             [
               'Tailwind utilities',
-              'I use utilities for layout and colour, including text-(--color-ink).',
+              'I use utilities for layout and colour, including text-(--color-content-primary).',
             ],
             [
               'globals.css utility class',
@@ -151,9 +151,9 @@ export function PatternsSection() {
           ].map(([title, body], i) => (
             <li
               key={title}
-              className="flex gap-3 rounded-lg border border-(--color-border) bg-(--color-bg-panel) px-4 py-3"
+              className="flex gap-3 rounded-lg border border-(--color-border) bg-(--color-surface-raised) px-4 py-3"
             >
-              <span className="shrink-0 w-5 h-5 rounded-full bg-(--color-bg-active) text-(--color-accent-text) text-[11px] font-semibold flex items-center justify-center tabular-nums">
+              <span className="shrink-0 w-5 h-5 rounded-full bg-(--color-surface-selected) text-(--color-accent-text) text-[11px] font-semibold flex items-center justify-center tabular-nums">
                 {i + 1}
               </span>
               <div className="min-w-0">

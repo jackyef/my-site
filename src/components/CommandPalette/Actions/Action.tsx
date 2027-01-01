@@ -131,25 +131,27 @@ export const Action = ({
         'py-1.5 min-h-11 shrink-0 cursor-pointer',
         'text-left',
         'text-sm',
-        'hover:bg-(--color-bg-hover)',
-        'text-(--color-ink-2)',
+        'hover:bg-(--color-surface-hover)',
+        'text-(--color-content-secondary)',
         'transition-colors',
         'duration-150',
         'outline-none',
-        isActive && 'bg-(--color-bg-hover)',
+        isActive && 'bg-(--color-surface-hover)',
       )}
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="font-medium text-(--color-ink) truncate">
+        <span className="font-medium text-(--color-content-primary) truncate">
           <HighlightedQuery
             query={query}
             userSubmittedQuery={userSubmittedQuery}
           />
         </span>
-        <span className="text-(--color-ink-4) shrink-0">{icon}</span>
+        <span className="text-(--color-content-decorative) shrink-0">
+          {icon}
+        </span>
       </div>
       {description && (
-        <p className="text-xs text-(--color-ink-3) mt-0.5 truncate">
+        <p className="text-xs text-(--color-content-tertiary) mt-0.5 truncate">
           <HighlightedQuery
             query={description}
             userSubmittedQuery={userSubmittedQuery}

@@ -57,7 +57,7 @@ export function BallisticSlider() {
     <Surface rounded="xl" className="overflow-hidden">
       <div
         data-lab-stage
-        className="bg-(--color-bg-active) px-4 sm:px-8 py-5 sm:py-7 text-(--color-accent-text)"
+        className="bg-(--color-surface-selected) px-4 sm:px-8 py-5 sm:py-7 text-(--color-accent-text)"
       >
         <div className="flex justify-between items-baseline">
           <span className="eyebrow">Volume</span>
@@ -79,7 +79,7 @@ export function BallisticSlider() {
             aria-valuemin={0}
             aria-valuemax={90}
             aria-disabled={flying}
-            className="grid place-items-center shrink-0 size-12 rounded-full bg-(--color-accent) text-(--color-on-accent) shadow-(--shadow-md) cursor-grab active:cursor-grabbing select-none"
+            className="grid place-items-center shrink-0 size-12 rounded-full bg-(--color-accent) text-(--color-on-accent) shadow-(--shadow-lift) cursor-grab active:cursor-grabbing select-none"
             onPointerDown={(e) => {
               if (flying || !e.isPrimary || e.button !== 0) return;
               e.currentTarget.setPointerCapture(e.pointerId);
@@ -175,7 +175,7 @@ export function BallisticSlider() {
             </svg>
             <span
               aria-hidden
-              className="absolute bottom-0 size-5 rounded-full bg-(--color-bg-panel) border-[3px] border-current -translate-x-1/2 translate-y-1/2"
+              className="absolute bottom-0 size-5 rounded-full bg-(--color-surface-raised) border-[3px] border-current -translate-x-1/2 translate-y-1/2"
               style={{ left: (range / width) * 100 + '%' }}
             />
             <span
@@ -197,7 +197,7 @@ export function BallisticSlider() {
         </div>
       </div>
       <div className="flex items-center justify-between gap-2 px-4 sm:px-6 py-3 border-t border-(--color-border)">
-        <div className="flex gap-4 text-[13px] tabular-nums text-(--color-ink-2)">
+        <div className="flex gap-4 text-[13px] tabular-nums text-(--color-content-secondary)">
           <span>
             Angle <strong>{angle}°</strong>
           </span>
@@ -206,7 +206,7 @@ export function BallisticSlider() {
           </span>
         </div>
         <Button
-          className="gap-2 min-h-11 cursor-pointer justify-center min-w-24 disabled:opacity-60"
+          className="min-w-24"
           size="sm"
           disabled={flying}
           onClick={() => launch(angle)}
@@ -216,7 +216,7 @@ export function BallisticSlider() {
         </Button>
       </div>
       {debug && (
-        <div className="px-5 pb-4 text-sm text-(--color-ink-2) tabular-nums">
+        <div className="px-5 pb-4 text-sm text-(--color-content-secondary) tabular-nums">
           Peak height {peak.toFixed(1)} · Range {range.toFixed(1)} / 400 ·
           Flight {Math.round(duration)} ms
         </div>
@@ -225,7 +225,6 @@ export function BallisticSlider() {
         <Button
           variant="ghost"
           size="sm"
-          className="min-h-11 gap-2 cursor-pointer"
           aria-pressed={debug}
           onClick={() => setDebug(!debug)}
         >
@@ -235,7 +234,6 @@ export function BallisticSlider() {
         <Button
           variant="ghost"
           size="sm"
-          className="min-h-11 cursor-pointer"
           onClick={() => {
             cancelAnimationFrame(frame.current);
             aim(62);

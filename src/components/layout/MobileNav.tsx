@@ -31,6 +31,7 @@ import { Theme, useTheme } from '@/hooks/useTheme';
 
 import { cn } from '@/utils/styles/classNames';
 
+import { PwaInstallButton } from './PwaInstallButton';
 import { FontSwitcher } from './FontSwitcher';
 import {
   PAGE_LINKS,
@@ -57,7 +58,7 @@ const THEME_OPTS: { value: Theme; icon: React.ReactNode; label: string }[] = [
   },
 ];
 
-export function MobileNav() {
+export function MobileNav({ install }: { install?: () => void }) {
   const [open, setOpen] = useState(false);
   const { setIsOpen: setCommandPaletteOpen } = useCommandPaletteContext();
   const { theme, setTheme } = useTheme();
@@ -89,12 +90,13 @@ export function MobileNav() {
         key={item.href}
         href={item.href}
         onClick={() => setOpen(false)}
+        aria-label={item.label}
         aria-current={active ? 'page' : undefined}
         className={cn(
-          'flex items-center gap-3 px-3 min-h-12 rounded-xl text-[14px] no-underline',
+          'nav-choice flex items-center gap-3 px-3 min-h-12 rounded-xl text-[14px] no-underline',
           active
-            ? 'font-semibold text-(--color-accent-text) bg-(--color-bg-active)'
-            : 'font-normal text-(--color-ink-2) bg-transparent',
+            ? 'font-semibold text-on-accent bg-action-face shadow-action'
+            : 'font-normal text-(--color-content-secondary) bg-transparent',
         )}
       >
         <Icon size={16} aria-hidden="true" />
@@ -111,10 +113,10 @@ export function MobileNav() {
         aria-haspopup="dialog"
         aria-expanded={open}
         whileTap={{ scale: 0.97 }}
-        className="fixed right-5 z-(--z-chrome-fab) size-[52px] rounded-full bg-(--color-accent) [background-image:var(--fab-fill)] text-(--color-on-accent) cursor-pointer grid place-items-center shadow-(--shadow-fab)"
+        className="fixed right-5 z-(--z-chrome-fab) size-[52px] rounded-full bg-action-face text-on-accent cursor-pointer grid place-items-center shadow-action active:shadow-action-pressed"
         style={{ bottom: 'calc(1.5rem + env(safe-area-inset-bottom, 0px))' }}
       >
-        <MenuIcon size={20} aria-hidden />
+        <MenuIcon size={23} strokeWidth={2.6} aria-hidden />
       </motion.button>
       <AnimatePresence>
         {open && (
@@ -153,7 +155,7 @@ export function MobileNav() {
               onDragEnd={(_, info) => {
                 if (info.offset.y > 96 || info.velocity.y > 600) setOpen(false);
               }}
-              className="fixed inset-x-0 mx-auto bottom-0 w-full max-w-lg max-h-[calc(100dvh-1rem-env(safe-area-inset-top))] flex flex-col rounded-t-3xl overflow-hidden bg-(--color-bg-panel) [background-image:var(--panel-fill)] shadow-(--shadow-lg)"
+              className="fixed inset-x-0 mx-auto bottom-0 w-full max-w-lg max-h-[calc(100dvh-1rem-env(safe-area-inset-top))] flex flex-col rounded-t-3xl overflow-hidden bg-(--color-surface-raised) [background-image:var(--panel-fill)] shadow-(--shadow-overlay)"
             >
               <div
                 className="shrink-0 relative flex items-center justify-between pt-3 pl-5 pr-2 touch-none select-none"
@@ -164,9 +166,9 @@ export function MobileNav() {
               >
                 <span
                   aria-hidden
-                  className="absolute top-2 left-1/2 -translate-x-1/2 rounded-full w-10 h-1 bg-(--color-border-hi)"
+                  className="absolute top-2 left-1/2 -translate-x-1/2 rounded-full w-10 h-1 bg-(--color-border-strong)"
                 />
-                <DialogTitle className="text-[18px] font-serif font-semibold">
+                <DialogTitle className="text-lg font-action font-black uppercase">
                   Navigation
                 </DialogTitle>
                 <button
@@ -185,26 +187,26 @@ export function MobileNav() {
                   {TOOL_LINKS.map(renderLink)}
                 </nav>
 
-                <div className="border-t border-(--panel-tray-edge) px-3 py-2">
+                {install && (
+                  <div className="px-4 pb-3">
+                    <PwaInstallButton install={install} />
+                  </div>
+                )}
+                <div className="mobile-tools px-4 py-2">
                   <button
                     type="button"
                     onClick={openCommandPalette}
-                    className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-left text-[14px] font-[inherit] text-(--color-ink-2) bg-transparent border-0 cursor-pointer transition-colors duration-[130ms] hover:bg-(--color-bg-hover) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-focus-ring)"
+                    className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-left text-[14px] font-[inherit] text-(--color-content-secondary) bg-transparent border-0 cursor-pointer transition-colors duration-[130ms] hover:bg-(--color-surface-hover) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-focus-ring)"
                   >
                     <SearchIcon size={16} aria-hidden="true" />
                     <span className="flex-1">Quick actions</span>
-                    <span
-                      className="text-[11px] text-(--color-ink-4)"
-                      aria-hidden="true"
-                    >
-                      Search
-                    </span>
                   </button>
                 </div>
 
                 <div className="border-t border-(--panel-tray-edge) bg-(--panel-tray) px-5 py-3 flex items-center gap-2">
                   <div className="flex-1 min-w-0">
                     <SegmentedControl
+                      size="touch"
                       className="theme-control"
                       options={THEME_OPTS}
                       value={theme}

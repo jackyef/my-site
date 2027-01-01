@@ -1,4 +1,5 @@
 import {
+  Bricolage_Grotesque,
   Figtree,
   Fraunces,
   IBM_Plex_Mono,
@@ -16,12 +17,16 @@ import {
  * The pairing is switchable at runtime, so all of these have to be in the
  * bundle — but each only defines an @font-face rule. A browser downloads a
  * font file when a rule actually matches, so visitors still fetch just the
- * pairing they're using. Opening the font picker is what pulls in the rest,
- * because it previews each name in its own face.
- *
- * `preload` is therefore reserved for the two faces every first paint needs:
- * Fraunces (in every pairing) and the default text face.
+ * pairing they use. Preload the default display and reading faces.
  */
+
+export const bricolage = Bricolage_Grotesque({
+  subsets: ['latin'],
+  axes: ['opsz'],
+  variable: '--font-bricolage',
+  display: 'swap',
+  preload: true,
+});
 
 export const fraunces = Fraunces({
   subsets: ['latin'],
@@ -29,7 +34,7 @@ export const fraunces = Fraunces({
   style: ['normal', 'italic'],
   variable: '--font-fraunces',
   display: 'swap',
-  preload: true,
+  preload: false,
 });
 
 export const sourceSans = Source_Sans_3({
@@ -37,7 +42,7 @@ export const sourceSans = Source_Sans_3({
   style: ['normal', 'italic'],
   variable: '--font-source-sans',
   display: 'swap',
-  preload: true,
+  preload: false,
 });
 
 export const interTight = Inter_Tight({
@@ -77,7 +82,7 @@ export const figtree = Figtree({
   style: ['normal', 'italic'],
   variable: '--font-figtree',
   display: 'swap',
-  preload: false,
+  preload: true,
 });
 
 export const jetbrainsMono = JetBrains_Mono({
@@ -98,6 +103,7 @@ export const plexMono = IBM_Plex_Mono({
 
 /** Applied to <html>; defines every `--font-*` custom property at once. */
 export const fontsClasses = [
+  bricolage,
   fraunces,
   sourceSans,
   interTight,

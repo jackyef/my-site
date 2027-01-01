@@ -55,7 +55,7 @@ export function ContrastSection() {
       >
         <div
           data-theme={active}
-          className="overflow-x-auto rounded-xl border border-(--color-border) bg-(--color-bg-panel) p-3"
+          className="overflow-x-auto rounded-xl border border-(--color-border) bg-(--color-surface-raised) p-3"
         >
           <table className="w-full border-collapse min-w-[520px]">
             <thead>
@@ -65,7 +65,7 @@ export function ContrastSection() {
                   <th
                     key={bg}
                     scope="col"
-                    className="px-2 pb-2 font-mono text-[10px] font-medium text-(--color-ink-3) text-center whitespace-nowrap"
+                    className="px-2 pb-2 font-mono text-[10px] font-medium text-(--color-content-tertiary) text-center whitespace-nowrap"
                   >
                     {short(bg)}
                   </th>
@@ -77,7 +77,7 @@ export function ContrastSection() {
                 <tr key={fg}>
                   <th
                     scope="row"
-                    className="pr-3 py-1 font-mono text-[10px] font-medium text-(--color-ink-3) text-right whitespace-nowrap"
+                    className="pr-3 py-1 font-mono text-[10px] font-medium text-(--color-content-tertiary) text-right whitespace-nowrap"
                   >
                     {short(fg)}
                   </th>

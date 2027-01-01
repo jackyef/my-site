@@ -13,8 +13,8 @@ interface TaskItemProps extends Task {
 }
 
 const VARIANT_CLASS = {
-  'to-do': 'bg-(--color-accent-xl) text-(--color-ink)',
-  done: 'bg-(--color-success-bg) text-(--color-ink)',
+  'to-do': 'bg-(--color-accent-subtle) text-(--color-content-primary)',
+  done: 'bg-(--color-success-bg) text-(--color-content-primary)',
 } as const;
 
 const TaskItem = ({ id, title, onClick, variant }: TaskItemProps) => {
@@ -77,7 +77,7 @@ export const KanbanBoard = () => {
   };
 
   return (
-    <div className="border-2 border-(--color-border) p-4 rounded-md text-(--color-ink-2)">
+    <div className="border-2 border-(--color-border) p-4 rounded-md text-(--color-content-secondary)">
       <div className="flex space-x-2 min-h-[300px] mb-4">
         <TaskColumn title="To-do" count={todos.length}>
           {todos.map((task) => (
@@ -108,7 +108,7 @@ export const KanbanBoard = () => {
       </div>
 
       <button
-        className="py-2 px-4 text-base rounded-lg bg-(--color-bg-hover) text-(--color-ink)"
+        className="py-2 px-4 text-base rounded-lg bg-(--color-surface-hover) text-(--color-content-primary)"
         onClick={handleShuffle}
       >
         Shuffle tasks!

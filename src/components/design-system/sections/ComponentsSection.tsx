@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CircleDotIcon, MoonIcon, SunIcon } from 'lucide-react';
+import { CircleDotIcon, DownloadIcon, MoonIcon, SunIcon } from 'lucide-react';
 
 import { Button } from '@/components/common/Button';
 import { Card } from '@/components/common/Card';
@@ -38,14 +38,14 @@ function Spec({
   return (
     <div
       id={`component-${name.toLowerCase()}`}
-      className="scroll-mt-16 rounded-xl border border-(--color-border) bg-(--color-bg-panel) overflow-hidden"
+      className="scroll-mt-16 rounded-xl border border-(--color-border) bg-(--color-surface-raised) overflow-hidden"
     >
       <div className="px-5 pt-4 pb-3">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <h3 className="text-[17px] font-bold font-serif text-(--color-ink) m-0">
+          <h3 className="text-[17px] font-bold font-serif text-(--color-content-primary) m-0">
             {name}
           </h3>
-          <code className="font-mono text-[11px] text-(--color-ink-3)">
+          <code className="font-mono text-[11px] text-(--color-content-tertiary)">
             {file}
           </code>
         </div>
@@ -56,7 +56,7 @@ function Spec({
 
       {/* Demos sit on the page background, not the panel, so a component's own
           panel colour reads as a distinct layer the way it does in situ. */}
-      <div className="border-y border-(--color-border) bg-(--color-bg) px-5 py-6">
+      <div className="border-y border-(--color-border) bg-(--color-surface-page) px-5 py-6">
         {demo}
       </div>
 
@@ -118,6 +118,9 @@ export function ComponentsSection() {
             <Row label="Sizes">
               <Button size="sm">Small</Button>
               <Button size="md">Medium</Button>
+              <Button size="icon" variant="secondary" aria-label="Download">
+                <DownloadIcon aria-hidden />
+              </Button>
             </Row>
           </div>
         }
@@ -130,9 +133,10 @@ export function ComponentsSection() {
           },
           {
             name: 'size',
-            type: "'sm' | 'md'",
+            type: "'sm' | 'md' | 'icon'",
             defaultValue: "'md'",
-            description: '13px or 14px, with matching padding.',
+            description:
+              'Use a 44px square and an accessible name for icon-only actions. Small and medium labels are 18px and 20px.',
           },
           {
             name: 'as',
@@ -156,7 +160,7 @@ import { Button } from '@/components/common/Button';
           <div className="grid gap-4 sm:grid-cols-3">
             {(['sm', 'md', 'lg'] as const).map((e) => (
               <Surface key={e} elevation={e} className="px-4 py-5 text-center">
-                <code className="font-mono text-[12px] text-(--color-ink-2)">
+                <code className="font-mono text-[12px] text-(--color-content-secondary)">
                   elevation=&quot;{e}&quot;
                 </code>
               </Surface>
@@ -311,7 +315,7 @@ import { Button } from '@/components/common/Button';
       <Spec
         name="SegmentedControl"
         file="common/SegmentedControl"
-        summary="Pick one option. The theme switcher and contrast table both use this control."
+        summary="Pick one option. The recessed track follows the theme, and only the current choice is raised."
         demo={
           <div className="max-w-[280px]">
             <SegmentedControl
@@ -330,6 +334,12 @@ import { Button } from '@/components/common/Button';
           </div>
         }
         props={[
+          {
+            name: 'size',
+            type: "'compact' | 'touch'",
+            defaultValue: "'compact'",
+            description: 'Use touch for a 44px minimum segment height.',
+          },
           {
             name: 'options',
             type: 'SegmentOption<T>[]',
@@ -464,10 +474,10 @@ import { Button } from '@/components/common/Button';
         summary="The digits shuffle while a value loads, then count up to the result."
         demo={
           <div className="flex flex-wrap items-baseline gap-8">
-            <span className="text-3xl font-bold text-(--color-ink)">
+            <span className="text-3xl font-bold text-(--color-content-primary)">
               <AnimatedNumber value={1847} />
             </span>
-            <span className="text-3xl font-bold text-(--color-ink-4)">
+            <span className="text-3xl font-bold text-(--color-content-decorative)">
               <AnimatedNumber value={undefined} />
             </span>
           </div>

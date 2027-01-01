@@ -17,7 +17,7 @@ function ShadowSample({ token, usage }: { token: string; usage: string }) {
   return (
     <div className="flex flex-col gap-2">
       <div
-        className="h-24 rounded-xl border border-(--color-border) bg-(--color-bg-panel)"
+        className="h-24 rounded-xl border border-(--color-border) bg-(--color-surface-raised)"
         style={{ boxShadow: `var(${token})` }}
       />
       <div>
@@ -64,7 +64,7 @@ export function SurfaceSection() {
               rounded="xl"
               className="px-4 py-5 text-center"
             >
-              <code className="font-mono text-[12px] text-(--color-ink-2)">
+              <code className="font-mono text-[12px] text-(--color-content-secondary)">
                 elevation=&quot;{elevation}&quot;
               </code>
             </Surface>
@@ -81,15 +81,15 @@ export function SurfaceSection() {
             <div key={r.label} className="flex flex-col items-center gap-2">
               <div
                 className={cn(
-                  'w-20 h-20 border border-(--color-border-hi) bg-(--color-bg-active)',
+                  'w-20 h-20 border border-(--color-border-strong) bg-(--color-surface-selected)',
                   r.className,
                 )}
               />
               <div className="text-center">
-                <code className="block font-mono text-[11px] text-(--color-ink-2)">
+                <code className="block font-mono text-[11px] text-(--color-content-secondary)">
                   {r.className}
                 </code>
-                <span className="text-[10px] text-(--color-ink-3) tabular-nums">
+                <span className="text-[10px] text-(--color-content-tertiary) tabular-nums">
                   {r.value}
                 </span>
               </div>
@@ -109,7 +109,7 @@ export function SurfaceSection() {
           ].map(([token, label]) => (
             <div
               key={token}
-              className="rounded-lg border-2 bg-(--color-bg-panel) px-4 py-5"
+              className="rounded-lg border-2 bg-(--color-surface-raised) px-4 py-5"
               style={{ borderColor: `var(${token})` }}
             >
               <CopyChip value={token} className="-ml-[6px]" />
@@ -130,7 +130,7 @@ export function SurfaceSection() {
             onClick={() => setMotionKey((k) => k + 1)}
             className={cn(
               'text-[12px] font-medium px-[10px] py-[5px] rounded-full cursor-pointer',
-              'border border-(--color-border-hi) bg-transparent text-(--color-ink-2)',
+              'border border-(--color-border-strong) bg-transparent text-(--color-content-secondary)',
               'transition-[border-color,color] duration-[180ms]',
               'hover:border-(--color-accent) hover:text-(--color-accent-text)',
               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-focus-ring)',
@@ -144,7 +144,7 @@ export function SurfaceSection() {
           {MOTION_STEPS.map((m) => (
             <div
               key={m.label}
-              className="rounded-lg border border-(--color-border) bg-(--color-bg-panel) px-3 py-[10px]"
+              className="rounded-lg border border-(--color-border) bg-(--color-surface-raised) px-3 py-[10px]"
             >
               <code className="font-mono text-[12px] text-(--color-accent-text)">
                 {m.label}
@@ -160,7 +160,7 @@ export function SurfaceSection() {
           {KEYFRAMES.map((k) => (
             <div
               key={k.name}
-              className="flex items-center gap-3 rounded-lg border border-(--color-border) bg-(--color-bg-panel) px-4 py-3"
+              className="flex items-center gap-3 rounded-lg border border-(--color-border) bg-(--color-surface-raised) px-4 py-3"
             >
               <span
                 className={cn(
@@ -170,10 +170,10 @@ export function SurfaceSection() {
                 aria-hidden="true"
               />
               <div>
-                <code className="block font-mono text-[11px] text-(--color-ink-2)">
+                <code className="block font-mono text-[11px] text-(--color-content-secondary)">
                   {k.name}
                 </code>
-                <span className="text-[10px] text-(--color-ink-3)">
+                <span className="text-[10px] text-(--color-content-tertiary)">
                   {k.usage}
                 </span>
               </div>

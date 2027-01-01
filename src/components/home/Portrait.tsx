@@ -1,0 +1,167 @@
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Group, MathUtils } from 'three';
+
+import { AvatarHead } from '@/components/resume/CozyRoom/AvatarHead';
+import { SceneErrorBoundary } from '@/components/resume/SceneErrorBoundary';
+
+import { useTheme, type Theme } from '@/hooks/useTheme';
+
+// Key light travels from the window to the desk as the room gets darker.
+const lighting = {
+  light: {
+    fill: 1.8,
+    key: 2.15,
+    x: -4,
+    y: 6,
+    tint: 0xfff9ef,
+    rim: 3,
+    edge: 0xfff6e7,
+  },
+  dim: {
+    fill: 1.12,
+    key: 1.85,
+    x: 4,
+    y: 3,
+    tint: 0xffdda9,
+    rim: 4,
+    edge: 0xade6de,
+  },
+  dark: {
+    fill: 0.68,
+    key: 1.45,
+    x: 3,
+    y: -1,
+    tint: 0xb8efef,
+    rim: 6,
+    edge: 0x80e3d9,
+  },
+};
+const rest = { yaw: -0.29, pitch: 0.04 };
+
+function Head({ theme, ready }: { theme: Theme; ready: () => void }) {
+  const head = useRef<Group>(null);
+  const target = useRef(rest);
+  const reduced = useRef(false);
+  const { gl, invalidate, camera, size } = useThree();
+  const light = lighting[theme];
+
+  useLayoutEffect(() => {
+    camera.zoom = (size.width * 780) / 720;
+    camera.updateProjectionMatrix();
+    invalidate();
+  }, [camera, size.width, invalidate, theme]);
+
+  useEffect(() => {
+    const canvas = gl.domElement;
+    const reset = () => {
+      target.current = rest;
+      invalidate();
+    };
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const syncMotion = () => {
+      reduced.current = preference.matches;
+      reset();
+    };
+    syncMotion();
+    preference.addEventListener('change', syncMotion);
+    let visible = true;
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (!visible) reset();
+    });
+    observer.observe(canvas);
+    function follow(event: PointerEvent) {
+      if (reduced.current || !visible || event.pointerType === 'touch') return;
+      const box = canvas.getBoundingClientRect();
+      const dx = event.clientX - box.left - box.width / 2;
+      const dy = event.clientY - box.top - box.height / 2;
+      target.current = {
+        yaw: 0.46 * Math.tanh(dx / 285),
+        pitch: 0.26 * Math.tanh(dy / 240),
+      };
+      invalidate();
+    }
+    window.addEventListener('pointermove', follow, { passive: true });
+    document.documentElement.addEventListener('pointerleave', reset);
+    window.addEventListener('blur', reset);
+    return () => {
+      preference.removeEventListener('change', syncMotion);
+      observer.disconnect();
+      window.removeEventListener('pointermove', follow);
+      document.documentElement.removeEventListener('pointerleave', reset);
+      window.removeEventListener('blur', reset);
+    };
+  }, [gl, invalidate]);
+
+  const painted = useRef(false);
+  useFrame((_, delta) => {
+    if (!painted.current) {
+      painted.current = true;
+      ready();
+    }
+    const rotation = head.current!.rotation;
+    const { yaw, pitch } = target.current;
+    const dt = Math.min(delta, 0.04);
+    rotation.y = reduced.current
+      ? yaw
+      : MathUtils.damp(rotation.y, yaw, 10, dt);
+    rotation.x = reduced.current
+      ? pitch
+      : MathUtils.damp(rotation.x, pitch, 10, dt);
+    if (Math.abs(rotation.y - yaw) + Math.abs(rotation.x - pitch) > 0.001)
+      invalidate();
+  });
+  return (
+    <>
+      <hemisphereLight intensity={light.fill} groundColor={0xffdfcf} />
+      <directionalLight
+        position={[light.x, light.y, 5]}
+        color={light.tint}
+        intensity={light.key}
+      />
+      <directionalLight
+        position={[-light.x, 3, -3]}
+        color={light.edge}
+        intensity={light.rim}
+      />
+      <group
+        ref={head}
+        rotation={[rest.pitch, rest.yaw, 0, 'YXZ']}
+        scale={[1.83, 1.78, 1.9]}
+      >
+        {/* A clock-driven blink can freeze halfway on a demand-rendered canvas. */}
+        <AvatarHead reduceMotion />
+      </group>
+    </>
+  );
+}
+
+export default function Portrait() {
+  const { theme } = useTheme();
+  const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
+  if (!theme || failed || !window.WebGL2RenderingContext) return null;
+  return (
+    <SceneErrorBoundary onError={() => setFailed(true)}>
+      <div className="portrait-live" data-ready={ready}>
+        <Canvas
+          orthographic
+          camera={{ position: [0, 0.085, 3] }}
+          dpr={[1.5, 2]}
+          frameloop="demand"
+          gl={{ alpha: true, antialias: true }}
+          onCreated={({ gl }) => {
+            gl.domElement.addEventListener(
+              'webglcontextlost',
+              () => setFailed(true),
+              { once: true },
+            );
+          }}
+        >
+          <Head theme={theme} ready={() => setReady(true)} />
+        </Canvas>
+      </div>
+    </SceneErrorBoundary>
+  );
+}

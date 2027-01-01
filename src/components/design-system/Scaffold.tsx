@@ -37,7 +37,7 @@ export function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} className="scroll-mt-16 pt-12 first:pt-0">
+    <section id={id} className="scroll-mt-20 pt-12 first:pt-0">
       <SectionLabel className="mb-[10px] text-(--color-accent-text)">
         {String(
           SECTIONS.findIndex((section) => section.id === id) + 1,
@@ -119,10 +119,10 @@ export function CopyChip({
         // cursor; on touch the same row is a coin toss. Coarse pointers get
         // the padding, fine ones keep the density.
         'font-mono text-[12px] leading-none px-[6px] py-[4px] pointer-coarse:py-[16px] rounded-md',
-        'border border-transparent bg-transparent text-(--color-ink-3)',
-        'decoration-dotted underline underline-offset-[3px] decoration-(--color-ink-4)',
+        'border border-transparent bg-transparent text-(--color-content-tertiary)',
+        'decoration-dotted underline underline-offset-[3px] decoration-(--color-content-decorative)',
         'transition-[background,border-color,color] duration-[130ms]',
-        'hover:border-(--color-border) hover:bg-(--color-bg-hover) hover:text-(--color-ink-2)',
+        'hover:border-(--color-border) hover:bg-(--color-surface-hover) hover:text-(--color-content-secondary)',
         'hover:no-underline',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-focus-ring)',
         className,
@@ -155,7 +155,7 @@ export function Snippet({
   return (
     <div
       className={cn(
-        'relative group rounded-lg border border-(--color-border) bg-(--code-bg) overflow-hidden',
+        'relative group rounded-2xl shadow-inset bg-(--code-bg) overflow-hidden',
         className,
       )}
     >
@@ -195,16 +195,16 @@ export function PropTable({ rows }: { rows: PropRow[] }) {
       <dl className="lg:hidden divide-y divide-(--color-border)">
         {rows.map((row) => (
           <div key={row.name} className="py-3">
-            <dt className="font-mono text-sm font-semibold text-(--color-ink)">
+            <dt className="font-mono text-sm font-semibold text-(--color-content-primary)">
               {row.name}
             </dt>
-            <dd className="mt-1 text-[13px] text-(--color-ink-2)">
+            <dd className="mt-1 text-[13px] text-(--color-content-secondary)">
               <code className="block text-xs text-(--color-accent-text) [overflow-wrap:anywhere] mb-1">
                 {row.type}
               </code>
               {row.description}
               {row.defaultValue && (
-                <span className="block text-(--color-ink-3) mt-1">
+                <span className="block text-(--color-content-tertiary) mt-1">
                   Default <code>{row.defaultValue}</code>
                 </span>
               )}
@@ -219,7 +219,7 @@ export function PropTable({ rows }: { rows: PropRow[] }) {
               <th
                 key={h}
                 scope="col"
-                className="py-2 pr-4 text-[11px] font-semibold tracking-[0.08em] uppercase text-(--color-ink-3) whitespace-nowrap"
+                className="py-2 pr-4 text-[11px] font-semibold tracking-[0.08em] uppercase text-(--color-content-tertiary) whitespace-nowrap"
               >
                 {h}
               </th>
@@ -232,16 +232,16 @@ export function PropTable({ rows }: { rows: PropRow[] }) {
               key={row.name}
               className="border-b border-(--color-border) last:border-0 align-top"
             >
-              <td className="py-2 pr-4 font-mono text-[12px] text-(--color-ink-2) whitespace-nowrap">
+              <td className="py-2 pr-4 font-mono text-[12px] text-(--color-content-secondary) whitespace-nowrap">
                 {row.name}
               </td>
               <td className="py-2 pr-4 font-mono text-[11px] text-(--color-accent-text) min-w-[140px]">
                 {row.type}
               </td>
-              <td className="py-2 pr-4 font-mono text-[11px] text-(--color-ink-3) whitespace-nowrap">
+              <td className="py-2 pr-4 font-mono text-[11px] text-(--color-content-tertiary) whitespace-nowrap">
                 {row.defaultValue ?? '—'}
               </td>
-              <td className="py-2 text-[12px] leading-[1.5] text-(--color-ink-3) min-w-[200px]">
+              <td className="py-2 text-[12px] leading-[1.5] text-(--color-content-tertiary) min-w-[200px]">
                 {row.description}
               </td>
             </tr>

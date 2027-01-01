@@ -69,12 +69,12 @@ export const TableOfContents = ({
                   'block py-1 no-underline transition-[color,transform] duration-150 leading-[1.4]',
                   onNavigate && 'flex items-center min-h-11',
                   heading.level === 3 ? 'text-[12px]' : 'text-[13px]',
-                  'hover:text-(--color-ink-2)',
+                  'hover:text-(--color-content-secondary)',
                   isActive
-                    ? 'font-bold text-(--color-ink-2) transform translate-x-0.5'
+                    ? 'font-bold text-(--color-content-secondary) transform translate-x-0.5'
                     : // These are navigation links, so they sit on ink-3.
                       // ink-4 is the decorative tier and reads at ~2.5:1.
-                      'font-normal text-(--color-ink-3)',
+                      'font-normal text-(--color-content-tertiary)',
                 )}
               >
                 {heading.text}

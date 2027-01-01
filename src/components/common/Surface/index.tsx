@@ -1,12 +1,15 @@
 import { asLooseComponent } from '@/utils/polymorphic';
 import { cn } from '@/utils/styles/classNames';
 
+import type { LayoutStyle } from '../ComponentMeta';
+
 interface SurfaceProps extends React.HTMLAttributes<HTMLElement> {
   elevation?: 'none' | 'sm' | 'md' | 'lg';
   rounded?: 'sm' | 'md' | 'lg' | 'xl';
   border?: boolean;
   as?: React.ElementType;
   className?: string;
+  style?: LayoutStyle;
   children: React.ReactNode;
   /**
    * React 19 hands `ref` to function components as an ordinary prop, so this
@@ -18,9 +21,9 @@ interface SurfaceProps extends React.HTMLAttributes<HTMLElement> {
 
 const elevationMap = {
   none: '',
-  sm: 'shadow-(--shadow-sm)',
-  md: 'shadow-(--shadow-md)',
-  lg: 'shadow-(--shadow-lg)',
+  sm: 'shadow-(--shadow-card)',
+  md: 'shadow-(--shadow-lift)',
+  lg: 'control-menu shadow-(--shadow-overlay)',
 };
 
 const roundedMap = {
@@ -44,7 +47,7 @@ export function Surface({
   return (
     <As
       className={cn(
-        'bg-(--color-bg-panel)',
+        'bg-(--color-surface-raised)',
         elevationMap[elevation],
         roundedMap[rounded],
         border && 'border border-(--color-border)',

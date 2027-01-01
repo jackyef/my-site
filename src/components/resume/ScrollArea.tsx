@@ -48,7 +48,7 @@ export function ScrollArea({ className, children }: ScrollAreaProps) {
       <div
         aria-hidden="true"
         className={cn(
-          'pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-(--color-bg-panel) to-transparent transition-opacity duration-200',
+          'pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-(--color-surface-raised) to-transparent transition-opacity duration-200',
           more ? 'opacity-100' : 'opacity-0',
         )}
       />

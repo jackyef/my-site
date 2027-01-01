@@ -38,14 +38,14 @@ const ClaymorphismToolsPage = () => {
         ← All experiments
       </Link>
       <PageHeader title={experiment.label} titleSpacing="mb-3" />
-      <p className="mb-7 text-(--color-ink-2)">
+      <p className="mb-7 text-(--color-content-secondary)">
         Move the light and lift the shapes off the page. Copy the shadow into
         your own CSS.
       </p>
       <div data-lab={'/experiments/' + experiment.slug}>
         <ClaymorphismTools />
 
-        <Text color="ink-2" className="mt-6 text-sm">
+        <Text variant="body-sm" color="ink-2" className="mt-6">
           Inspired by{' '}
           <ExternalLink href="https://uxdesign.cc/claymorphism-in-user-interfaces-1757fabaa377">
             Claymorphism in User Interfaces – Michal Malewicz

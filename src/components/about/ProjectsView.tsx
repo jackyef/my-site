@@ -30,7 +30,7 @@ export function ProjectsView() {
         {projects.map((project, i) => (
           <MessyCarouselItem key={project.name} index={i} className="w-[260px]">
             <Card hover className="overflow-hidden">
-              <div className="h-[140px] bg-(--color-bg-hover) overflow-hidden">
+              <div className="card-preview h-[140px] bg-(--color-surface-hover) overflow-hidden">
                 <img
                   src={project.coverImage}
                   alt={project.name}
@@ -40,10 +40,10 @@ export function ProjectsView() {
               </div>
 
               <div className="px-[14px] py-[12px] flex flex-col flex-1">
-                <div className="text-[14px] font-semibold text-(--color-ink) mb-1 leading-snug">
+                <div className="text-base font-bold text-(--color-content-primary) mb-1 leading-snug">
                   {project.name}
                 </div>
-                <div className="text-[12px] text-(--color-ink-3) leading-[1.4] mb-[10px]">
+                <div className="text-sm text-(--color-content-tertiary) leading-[1.4] mb-[10px]">
                   {project.description}
                 </div>
                 <div className="flex gap-2 mt-auto">
@@ -51,7 +51,7 @@ export function ProjectsView() {
                     href={project.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-[12px] text-(--color-accent-text) no-underline font-medium hover:underline"
+                    className="inline-flex items-center gap-1 text-sm text-(--color-accent-text) no-underline font-medium hover:underline"
                   >
                     <ArrowUpRightIcon size={12} aria-hidden="true" />
                     Visit
@@ -61,7 +61,7 @@ export function ProjectsView() {
                       href={project.repo}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[12px] text-(--color-ink-3) no-underline font-medium hover:text-(--color-ink)"
+                      className="inline-flex items-center gap-1 text-sm text-(--color-content-tertiary) no-underline font-medium hover:text-(--color-content-primary)"
                     >
                       <GithubIcon size={12} aria-hidden="true" />
                       Source
@@ -83,10 +83,10 @@ export function ProjectsView() {
             className="flex items-start justify-between gap-4 px-[18px] py-4"
           >
             <div className="flex-1">
-              <div className="text-[14px] font-semibold text-(--color-ink) mb-1 font-mono">
+              <div className="text-base font-bold text-(--color-content-primary) mb-1 font-mono">
                 {repo.title}
               </div>
-              <div className="text-[13px] text-(--color-ink-3) leading-[1.5] mb-[10px]">
+              <div className="text-sm text-(--color-content-tertiary) leading-[1.5] mb-[10px]">
                 {repo.description}
               </div>
               <div className="flex flex-wrap gap-[5px]">
@@ -102,7 +102,7 @@ export function ProjectsView() {
               href={repo.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-[12px] text-(--color-ink-3) no-underline font-medium hover:text-(--color-accent-text) shrink-0"
+              className="inline-flex items-center gap-1 text-sm text-(--color-content-tertiary) no-underline font-medium hover:text-(--color-accent-text) shrink-0"
               aria-label={`${repo.title} on GitHub`}
               title="View on GitHub"
             >

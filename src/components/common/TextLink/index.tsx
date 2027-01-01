@@ -27,7 +27,8 @@ export function TextLink({
       href={href}
       className={cn(
         'text-(--color-accent-text) no-underline hover:underline',
-        standalone && 'inline-block py-0.5 pointer-coarse:py-3',
+        standalone &&
+          'inline-flex items-center min-h-target text-sm font-semibold whitespace-nowrap',
         className,
       )}
     >

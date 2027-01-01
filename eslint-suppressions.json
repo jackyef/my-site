@@ -1,0 +1,358 @@
+{
+  "src/components/Blog/Post/Post.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 4
+    }
+  },
+  "src/components/Blog/Post/PostHeader.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 2
+    }
+  },
+  "src/components/Blog/Post/ReaderBar.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 4
+    }
+  },
+  "src/components/Blog/Post/TableOfContents.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 8
+    }
+  },
+  "src/components/Blog/PostRow.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 2
+    }
+  },
+  "src/components/ChessComStats/icons/BlitzIcon.tsx": {
+    "shadcn/no-raw-colors": {
+      "count": 1
+    }
+  },
+  "src/components/ChessComStats/icons/BulletIcon.tsx": {
+    "shadcn/no-raw-colors": {
+      "count": 1
+    }
+  },
+  "src/components/ChessComStats/icons/RapidIcon.tsx": {
+    "shadcn/no-raw-colors": {
+      "count": 1
+    }
+  },
+  "src/components/CommandPalette/CommandPalette.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 1
+    },
+    "shadcn/no-restyle": {
+      "count": 5
+    }
+  },
+  "src/components/CommandPalette/ResultSectionHeading.tsx": {
+    "shadcn/no-restyle": {
+      "count": 3
+    }
+  },
+  "src/components/ErrorView/Error404View.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 2
+    },
+    "shadcn/no-raw-colors": {
+      "count": 7
+    }
+  },
+  "src/components/FlipDemos/KanbanBoard.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 1
+    }
+  },
+  "src/components/FlipDemos/ProfileCard.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 3
+    }
+  },
+  "src/components/FlipDemos/ProfileHero.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 5
+    }
+  },
+  "src/components/LinkPreview/index.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 4
+    }
+  },
+  "src/components/ProgressBar/ProgressBar.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 1
+    }
+  },
+  "src/components/Social/TwitterShare.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 1
+    }
+  },
+  "src/components/Typography/Code.tsx": {
+    "shadcn/no-raw-colors": {
+      "count": 2
+    }
+  },
+  "src/components/Typography/Heading.tsx": {
+    "shadcn/no-restyle": {
+      "count": 1
+    }
+  },
+  "src/components/about/BioView.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 5
+    },
+    "shadcn/no-restyle": {
+      "count": 4
+    }
+  },
+  "src/components/about/MessyCarousel.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 11
+    }
+  },
+  "src/components/about/ProjectsView.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 10
+    },
+    "shadcn/no-restyle": {
+      "count": 3
+    }
+  },
+  "src/components/about/WritingView.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 1
+    },
+    "shadcn/no-restyle": {
+      "count": 1
+    }
+  },
+  "src/components/design-system/PageNav.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 8
+    }
+  },
+  "src/components/design-system/Scaffold.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 27
+    },
+    "shadcn/no-restyle": {
+      "count": 1
+    }
+  },
+  "src/components/design-system/sections/ColorSection.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 12
+    }
+  },
+  "src/components/design-system/sections/ComponentsSection.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 5
+    },
+    "shadcn/no-restyle": {
+      "count": 2
+    }
+  },
+  "src/components/design-system/sections/ContrastSection.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 12
+    }
+  },
+  "src/components/design-system/sections/PatternsSection.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 8
+    },
+    "shadcn/no-restyle": {
+      "count": 5
+    }
+  },
+  "src/components/design-system/sections/SurfaceSection.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 20
+    },
+    "shadcn/no-restyle": {
+      "count": 4
+    }
+  },
+  "src/components/design-system/sections/TypographySection.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 9
+    }
+  },
+  "src/components/experiments/BallisticSlider/index.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 4
+    }
+  },
+  "src/components/experiments/Claymorphism/ClayShapes.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 9
+    }
+  },
+  "src/components/experiments/Claymorphism/index.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 3
+    }
+  },
+  "src/components/experiments/ExperimentPreview.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 7
+    }
+  },
+  "src/components/experiments/WebSpeechAPIDemo/Waveform.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 1
+    }
+  },
+  "src/components/experiments/WebSpeechAPIDemo/index.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 4
+    }
+  },
+  "src/components/home/WidgetGrid.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 18
+    },
+    "shadcn/no-restyle": {
+      "count": 3
+    }
+  },
+  "src/components/layout/ContentArea.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 2
+    }
+  },
+  "src/components/layout/FontSwitcher.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 21
+    }
+  },
+  "src/components/layout/MobileNav.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 9
+    },
+    "shadcn/no-restyle": {
+      "count": 4
+    }
+  },
+  "src/components/layout/SectionTabs.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 3
+    }
+  },
+  "src/components/layout/Sidebar.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 10
+    }
+  },
+  "src/components/layout/SidebarNav.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 6
+    },
+    "shadcn/no-restyle": {
+      "count": 6
+    }
+  },
+  "src/components/layout/ThemeSwitcher.tsx": {
+    "shadcn/no-restyle": {
+      "count": 1
+    }
+  },
+  "src/components/resume/CozyRoom/AvatarDetails.tsx": {
+    "shadcn/no-raw-colors": {
+      "count": 5
+    }
+  },
+  "src/components/resume/CozyRoom/Room.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 8
+    },
+    "shadcn/no-raw-colors": {
+      "count": 1
+    }
+  },
+  "src/components/resume/CozyRoom/Workshop.tsx": {
+    "shadcn/no-raw-colors": {
+      "count": 2
+    }
+  },
+  "src/components/resume/CozyRoom/objects.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 7
+    },
+    "shadcn/no-raw-colors": {
+      "count": 17
+    }
+  },
+  "src/components/resume/ResumeOverlay.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 2
+    }
+  },
+  "src/components/resume/sections.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 3
+    },
+    "shadcn/no-restyle": {
+      "count": 9
+    }
+  },
+  "src/pages/about/index.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 1
+    }
+  },
+  "src/pages/about/readme.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 1
+    }
+  },
+  "src/pages/blog.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 2
+    }
+  },
+  "src/pages/design.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 4
+    }
+  },
+  "src/pages/experiments/ballistic-slider.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 1
+    },
+    "shadcn/no-restyle": {
+      "count": 1
+    }
+  },
+  "src/pages/experiments/claymorphism.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 1
+    }
+  },
+  "src/pages/experiments/index.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 1
+    }
+  },
+  "src/pages/experiments/playground.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 1
+    }
+  },
+  "src/pages/experiments/speech-to-text.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 1
+    }
+  },
+  "src/pages/resume.tsx": {
+    "shadcn/no-arbitrary-values": {
+      "count": 16
+    },
+    "shadcn/no-restyle": {
+      "count": 2
+    }
+  }
+}

@@ -15,7 +15,7 @@ export const HighlightedQuery = ({ query, userSubmittedQuery }: Props) => {
         index % 2 ? (
           <mark
             key={index}
-            className="rounded-xs bg-(--color-accent-l) text-inherit"
+            className="rounded-xs bg-(--color-accent-tint) text-inherit"
           >
             {text}
           </mark>

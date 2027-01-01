@@ -26,7 +26,7 @@ const STYLES: Record<PanelType, { accent: string; bg: string }> = {
   warning: { accent: '--color-warning', bg: 'bg-(--color-warning-bg)' },
   danger: { accent: '--color-danger', bg: 'bg-(--color-danger-bg)' },
   success: { accent: '--color-success', bg: 'bg-(--color-success-bg)' },
-  accent: { accent: '--color-accent', bg: 'bg-(--color-accent-xl)' },
+  accent: { accent: '--color-accent', bg: 'bg-(--color-accent-subtle)' },
 };
 
 export const Panel: React.FC<Props> = ({
@@ -54,11 +54,11 @@ export const Panel: React.FC<Props> = ({
           pulse={false}
           className="absolute left-0 top-[8px]"
         />
-        <p className="font-serif font-bold text-[17px] leading-snug text-(--color-ink) m-0">
+        <p className="font-serif font-bold text-[17px] leading-snug text-(--color-content-primary) m-0">
           {title}
         </p>
         {children && (
-          <div className="mt-2 text-[15px] leading-relaxed text-(--color-ink-2) [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
+          <div className="mt-2 text-[15px] leading-relaxed text-(--color-content-secondary) [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
             {children}
           </div>
         )}

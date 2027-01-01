@@ -1,27 +1,18 @@
 import { asLooseComponent } from '@/utils/polymorphic';
 import { cn } from '@/utils/styles/classNames';
 
+import type { LayoutStyle } from '../ComponentMeta';
+
+import styles from './Button.module.css';
+
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary' | 'ghost';
-  size?: 'sm' | 'md';
+  size?: 'sm' | 'md' | 'icon';
   as?: React.ElementType;
   className?: string;
+  style?: LayoutStyle;
   href?: string;
 }
-
-const variantMap = {
-  primary:
-    'bg-(--color-accent) text-(--color-on-accent) no-underline hover:[filter:brightness(1.1)] hover:-translate-y-px',
-  secondary:
-    'bg-transparent text-(--color-ink-2) font-medium border-[1.5px] border-(--color-border-hi) no-underline hover:border-(--color-accent) hover:text-(--color-accent-text)',
-  ghost:
-    'bg-transparent text-(--color-ink-3) font-medium no-underline hover:bg-(--color-bg-hover) hover:text-(--color-ink-2)',
-};
-
-const sizeMap = {
-  sm: 'px-3 py-[6px] text-[13px]',
-  md: 'px-5 py-[9px] text-[14px]',
-};
 
 export function Button({
   variant = 'primary',
@@ -36,14 +27,14 @@ export function Button({
   return (
     <As
       className={cn(
-        'inline-flex items-center rounded-full transition-[filter,transform,background,border-color,color] duration-[180ms]',
-        variantMap[variant],
-        sizeMap[size],
+        styles.target,
+        size !== 'md' && styles.small,
+        size === 'icon' && styles.icon,
         className,
       )}
       {...rest}
     >
-      {children}
+      <span className={cn(styles.face, styles[variant])}>{children}</span>
     </As>
   );
 }

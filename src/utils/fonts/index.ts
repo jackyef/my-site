@@ -1,13 +1,4 @@
-/**
- * The site's type system.
- *
- * Fraunces is fixed as the display face; the text face is switchable at
- * runtime via the font picker in the sidebar. See ./pairings for the options
- * and ./faces for the underlying next/font declarations.
- *
- * To change the default for new visitors, change DEFAULT_PAIRING_ID in
- * ./pairings and the matching values in the `:root` block of globals.css.
- */
+// Keep DEFAULT_PAIRING_ID in sync with the root tokens in DESIGN.md.
 export { fontsClasses } from './faces';
 
 export {

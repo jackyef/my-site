@@ -1,0 +1,205 @@
+/*
+  <div class="js-soft" data-theme="light">
+    <button class="js-action"><span>Ready up</span></button>
+    <div class="js-dock" role="group" aria-label="Playback">
+      <button aria-label="Previous">…</button>
+      <button class="js-cap" aria-label="Play">…</button>
+      <button aria-label="Next">…</button>
+    </div>
+    <button class="js-switch" role="switch" aria-checked="false" aria-label="Sound"></button>
+  </div>
+  Replace ellipses with 24-unit SVG icons. Bind aria-checked to application state.
+  Set --js-accent, --js-on and --js-shine together on the wrapper for a custom brand.
+*/
+.js-soft {
+  --js-accent: #2c6464;
+  --js-on: #fffdf7;
+  --js-shine: 14%;
+  --js-edge: color-mix(in srgb, var(--js-accent) 65%, #181615);
+  --js-rim: color-mix(in srgb, white var(--js-shine), var(--js-accent));
+  --js-glint: #ffffffbb;
+  --js-shadow: color-mix(in srgb, var(--js-edge) 28%, transparent);
+  --js-dock: linear-gradient(#373430, #211f1d);
+  --js-cap: linear-gradient(165deg, #fffef9, #f4ede2);
+  --js-ink: #28241f;
+  --js-focus: #222126;
+  --js-size: 20px;
+}
+.js-soft:is([data-theme='dim'], [data-theme='dark']) {
+  --js-accent: #4a9696;
+  --js-on: #101013;
+  --js-shine: 34%;
+  --js-edge: color-mix(in srgb, var(--js-accent) 47%, #101013);
+  --js-glint: #ffffff80;
+  --js-shadow: #0006;
+  --js-dock: linear-gradient(#25252a, #121215);
+  --js-cap: linear-gradient(160deg, #53535a, #26262c);
+  --js-ink: #f4f1eb;
+  --js-focus: #faf9f6;
+}
+.js-soft[data-theme='dim'] {
+  --js-dock: linear-gradient(#34343d, #1c1c24);
+  --js-cap: linear-gradient(160deg, #62626b, #33333c);
+}
+.js-soft :where(.js-action, .js-switch, .js-dock button) {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font:
+    800 var(--js-size)/1 'Inter Tight',
+    sans-serif;
+  color: inherit;
+  cursor: pointer;
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+}
+.js-soft :where(.js-action, .js-switch, .js-dock button):focus-visible {
+  outline: 2px solid var(--js-focus);
+  outline-offset: 3px;
+}
+.js-soft :where(.js-action, .js-switch, .js-dock button):disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.js-soft .js-action {
+  font-family: 'Source Sans 3', sans-serif;
+  font-weight: 900;
+  border-radius: 0.86em;
+}
+.js-action > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42em;
+  padding: 0.69em 1em;
+  border-radius: inherit;
+  text-transform: uppercase;
+  letter-spacing: -0.018em;
+  -webkit-text-stroke: 0.035em;
+  color: var(--js-on);
+  background: linear-gradient(175deg, var(--js-rim), var(--js-accent) 85%);
+  box-shadow:
+    inset 0 0.08em 0.08em var(--js-glint),
+    inset 0 -0.12em 0.2em color-mix(in srgb, var(--js-edge) 15%, transparent),
+    0 0.17em var(--js-edge),
+    0 0.32em 0.35em var(--js-shadow);
+  transition:
+    translate 250ms cubic-bezier(0.2, 1.8, 0.4, 1),
+    scale 220ms,
+    filter 200ms,
+    box-shadow 180ms;
+}
+.js-soft :is(.js-action, .js-dock) svg {
+  width: 1.12em;
+  height: 1.12em;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.js-soft .js-action svg {
+  stroke-width: 3;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .js-action:enabled:hover > span {
+    translate: 0 -0.1em;
+    scale: 1.045;
+  }
+}
+.js-action:enabled:active > span {
+  translate: 0 0.15em;
+  scale: 0.97;
+  filter: brightness(0.93);
+  transition-duration: 65ms;
+  box-shadow:
+    inset 0 0.1em 0.24em #0002,
+    0 0.04em var(--js-edge),
+    0 0.05em 0.1em var(--js-shadow);
+}
+.js-soft .js-dock {
+  font-size: var(--js-size);
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  gap: 0.32em;
+  padding: 0.36em 0.5em;
+  border-radius: 4em;
+  background: var(--js-dock);
+  color: white;
+  box-shadow:
+    inset 0 0.07em 0.1em #ffffff52,
+    0 0.13em #171512,
+    0 0.36em 0.5em var(--js-shadow);
+}
+.js-soft .js-dock button {
+  border-radius: 50%;
+}
+.js-soft .js-dock .js-cap {
+  position: relative;
+  isolation: isolate;
+  color: var(--js-ink);
+  width: 2.25em;
+  height: 2.25em;
+}
+.js-cap::before,
+.js-soft .js-switch::before {
+  content: '';
+  border-radius: 50%;
+  background: var(--js-cap);
+  box-shadow:
+    0 0.13em 0.19em #0006,
+    inset 0 0.055em 0.07em var(--js-glint);
+}
+.js-cap::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transition: scale 180ms;
+}
+.js-cap:enabled:active::before {
+  scale: 0.85;
+  filter: brightness(0.9);
+}
+.js-soft .js-switch {
+  display: inline-flex;
+  justify-content: flex-start;
+  box-sizing: border-box;
+  width: 5.5em;
+  padding: 0.23em;
+  border-radius: 4em;
+  background: var(--js-dock);
+  box-shadow:
+    inset 0 0.13em 0.28em #0006,
+    0 0.07em #ffffff70;
+}
+.js-soft .js-switch::before {
+  width: 2.5em;
+  height: 2.5em;
+  transition: translate 240ms ease;
+}
+.js-soft .js-switch[aria-checked='true'] {
+  background: var(--js-accent);
+}
+.js-soft .js-switch[aria-checked='true']::before {
+  translate: 2.54em 0;
+}
+.js-soft .js-switch[aria-checked='true']:dir(rtl)::before {
+  translate: -2.54em 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .js-action:enabled:active > span,
+  .js-action > span,
+  .js-cap:enabled:active::before,
+  .js-cap::before {
+    transition: none;
+    translate: none;
+    scale: none;
+  }
+  .js-soft .js-switch::before {
+    transition: none;
+  }
+}

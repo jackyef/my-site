@@ -27,7 +27,7 @@ function Trajectory() {
           cx="172"
           cy="86"
           r="7"
-          fill="var(--color-bg-panel)"
+          fill="var(--color-surface-raised)"
           stroke="currentColor"
           strokeWidth="3"
         />
@@ -72,12 +72,12 @@ const illustrations: Record<string, { art: typeof Clay; background: string }> =
   {
     'ballistic-slider': {
       art: Trajectory,
-      background: 'bg-(--color-bg-active)',
+      background: 'bg-(--color-surface-selected)',
     },
     playground: { art: Playground, background: 'bg-[#25323c]' },
     'speech-to-text': {
       art: SpeechSample,
-      background: 'bg-(--color-bg-hover)',
+      background: 'bg-(--color-surface-hover)',
     },
     claymorphism: { art: Clay, background: 'bg-[#fce1c9]' },
   };

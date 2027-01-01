@@ -5,33 +5,12 @@ import { ExternalLink } from '@/components/Typography/ExternalLink';
 import { ExternalMedia, ExternalMediaList } from './ExternalMedia';
 import { UnorderedList } from './UnorderedList';
 
-/**
- * One entry on the career timeline.
- *
- * Previously imported from the Timeline component, which rendered these as a
- * scrollable gantt inside HistoryCalendar. Both were removed once nothing
- * mounted them; the shape is the data's own, so it lives with the data.
- */
-export type BaseEvent = {
+type JobHistoryEvent = {
   from: Date;
   to: Date;
   title: string;
-  description: string;
-  variant:
-    | 'amber'
-    | 'green'
-    | 'blue'
-    | 'slate'
-    | 'violet'
-    | 'red'
-    | 'fuchsia'
-    | 'sky'
-    | 'teal';
-};
-
-export const TIMELINE_START = new Date('2017-01-01');
-
-export type JobHistoryEvent = BaseEvent & {
+  company?: 'Sticker Mule' | 'Tokopedia';
+  description?: string;
   details?: React.ReactNode;
 };
 
@@ -41,8 +20,7 @@ export const timelineEvents = [
         from: new Date('2025-10-01'),
         to: TODAY,
         title: 'Senior Software Engineer',
-        description: 'Sticker Mule',
-        variant: 'amber',
+        company: 'Sticker Mule',
         details: (
           <>
             <p>
@@ -65,8 +43,7 @@ export const timelineEvents = [
     from: new Date('2023-12-01'),
     to: new Date('2025-09-30'),
     title: 'Tech Lead',
-    description: 'Sticker Mule',
-    variant: 'sky',
+    company: 'Sticker Mule',
     details: (
       <>
         <p>
@@ -100,8 +77,7 @@ export const timelineEvents = [
     from: new Date('2020-12-05'),
     to: new Date('2023-11-30'),
     title: 'Senior Software Engineer',
-    description: 'Sticker Mule',
-    variant: 'amber',
+    company: 'Sticker Mule',
     details: (
       <>
         <p>
@@ -129,7 +105,6 @@ export const timelineEvents = [
     to: new Date('2020-11-30'),
     title: 'Taking a break 🛏',
     description: 'Unemployed',
-    variant: 'blue',
     details: (
       <>
         <p>
@@ -149,8 +124,7 @@ export const timelineEvents = [
     from: new Date('2020-01-01'),
     to: new Date('2020-10-28'),
     title: 'Principal Engineer - Web Platform',
-    description: 'Tokopedia',
-    variant: 'green',
+    company: 'Tokopedia',
     details: (
       <>
         <p>I got promoted! 🎉</p>
@@ -210,8 +184,7 @@ export const timelineEvents = [
     from: new Date('2019-07-01'),
     to: new Date('2019-12-31'),
     title: 'Senior Software Engineer - Web Platform',
-    description: 'Tokopedia',
-    variant: 'fuchsia',
+    company: 'Tokopedia',
     details: (
       <>
         <p>
@@ -255,8 +228,7 @@ export const timelineEvents = [
     from: new Date('2019-01-01'),
     to: new Date('2019-06-30'),
     title: 'Senior Software Engineer - Mobile Web',
-    description: 'Tokopedia',
-    variant: 'fuchsia',
+    company: 'Tokopedia',
     details: (
       <>
         <p>I got promoted! 🎉</p>
@@ -299,8 +271,7 @@ export const timelineEvents = [
     from: new Date('2017-11-05'),
     to: new Date('2018-12-31'),
     title: 'Software Engineer - Mobile Web',
-    description: 'Tokopedia',
-    variant: 'teal',
+    company: 'Tokopedia',
     details: (
       <>
         <p>
@@ -349,7 +320,6 @@ export const timelineEvents = [
     to: new Date('2017-10-31'),
     title: 'Self-study and preparation 📝',
     description: 'Signed an offer from Tokopedia, started preparation',
-    variant: 'red',
     details: (
       <>
         <p>
@@ -371,7 +341,6 @@ export const timelineEvents = [
     title: 'Programmer',
     description:
       'My very first full-time job at a local company in my hometown',
-    variant: 'slate',
     details: (
       <>
         <p>
@@ -386,7 +355,6 @@ export const timelineEvents = [
     to: new Date('2017-05-31'),
     title: '🎓 College Student and 🤓 Part-Time English Teacher',
     description: 'Doing what I can to survive',
-    variant: 'violet',
     details: (
       <>
         <p>

@@ -1,15 +1,5 @@
-/**
- * The switchable type systems.
- *
- * Fraunces is the display face in all of them; what varies is the face that
- * carries the reading, and the mono that goes with it.
- *
- * `id` is the value stored in localStorage and stamped on <html> as
- * `data-type-pairing`. The CSS that each id selects — its font variables and
- * leading — lives in the TYPE SYSTEM block of globals.css, which also sets the
- * one reading size every face shares.
- */
-
+// Pairing IDs are persisted in localStorage. Define their CSS in DESIGN.md
+// and run pnpm ds:theme after changing the display, text or mono faces.
 export type PairingId =
   | 'source-sans'
   | 'inter-tight'
@@ -28,13 +18,19 @@ export interface FontPairing {
   cssVar: string;
 }
 
-export const DEFAULT_PAIRING_ID: PairingId = 'source-sans';
+export const DEFAULT_PAIRING_ID: PairingId = 'figtree';
 
 export const FONT_PAIRINGS: FontPairing[] = [
   {
+    id: 'figtree',
+    label: 'Figtree',
+    description: 'Bricolage Grotesque headings',
+    cssVar: '--font-figtree',
+  },
+  {
     id: 'source-sans',
     label: 'Source Sans 3',
-    description: 'Built for reading',
+    description: 'Fraunces headings',
     cssVar: '--font-source-sans',
   },
   {
@@ -60,12 +56,6 @@ export const FONT_PAIRINGS: FontPairing[] = [
     label: 'Libre Franklin',
     description: 'Editorial grotesque',
     cssVar: '--font-libre-franklin',
-  },
-  {
-    id: 'figtree',
-    label: 'Figtree',
-    description: 'Warm geometric',
-    cssVar: '--font-figtree',
   },
 ];
 

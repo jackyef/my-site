@@ -50,7 +50,7 @@ function TypeSample({
   }, []);
   return (
     <div className="px-4 py-4">
-      <div className="flex flex-wrap justify-between gap-1 font-mono text-[11px] text-(--color-ink-3) mb-2">
+      <div className="flex flex-wrap justify-between gap-1 font-mono text-[11px] text-(--color-content-tertiary) mb-2">
         <span>{label}</span>
         <span className="tabular-nums">{metrics}</span>
       </div>
@@ -87,13 +87,13 @@ export function TypographySection() {
                   'transition-[background,border-color] duration-[180ms]',
                   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-focus-ring)',
                   isActive
-                    ? 'border-(--color-accent-l) bg-(--color-bg-active)'
-                    : 'border-(--color-border) bg-(--color-bg-panel) hover:border-(--color-border-hi)',
+                    ? 'border-(--color-accent-tint) bg-(--color-surface-selected)'
+                    : 'border-(--color-border) bg-(--color-surface-raised) hover:border-(--color-border-strong)',
                 )}
               >
                 <div className="flex items-center justify-between gap-2 mb-[6px]">
                   <span
-                    className="text-[15px] font-semibold text-(--color-ink)"
+                    className="text-[15px] font-semibold text-(--color-content-primary)"
                     style={{ fontFamily: `var(${option.cssVar})` }}
                   >
                     {option.label}
@@ -107,7 +107,7 @@ export function TypographySection() {
                   )}
                 </div>
                 <p
-                  className="text-base leading-[1.55] text-(--color-ink-2) m-0"
+                  className="text-base leading-[1.55] text-(--color-content-secondary) m-0"
                   style={{ fontFamily: `var(${option.cssVar})` }}
                 >
                   A slow train to Jakarta, 07:45.
@@ -125,7 +125,7 @@ export function TypographySection() {
         {/* Specimen under its own spec rather than beside it. Side by side, the
             largest steps only got a fraction of the column and clipped after a
             few letters — which is the one thing a type ladder must not do. */}
-        <div className="rounded-xl border border-(--color-border) bg-(--color-bg-panel) divide-y divide-(--color-border)">
+        <div className="rounded-xl border border-(--color-border) bg-(--color-surface-raised) divide-y divide-(--color-border)">
           {DISPLAY_SCALE.map((level) => (
             <TypeSample key={level} label={'Heading · ' + level}>
               <Heading level={level} as="p">
@@ -140,7 +140,7 @@ export function TypographySection() {
         title="Text scale"
         description="Each sample uses the default colour for its Text variant."
       >
-        <div className="rounded-xl border border-(--color-border) bg-(--color-bg-panel) divide-y divide-(--color-border)">
+        <div className="rounded-xl border border-(--color-border) bg-(--color-surface-raised) divide-y divide-(--color-border)">
           {TEXT_SCALE.map((variant) => (
             <TypeSample key={variant} label={'Text · ' + variant}>
               <Text variant={variant}>A slow train to Jakarta, 07:45.</Text>
@@ -154,15 +154,15 @@ export function TypographySection() {
         description="The accent label introduces a page. The quieter label groups related links or controls."
       >
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-lg border border-(--color-border) bg-(--color-bg-panel) px-4 py-4">
+          <div className="rounded-lg border border-(--color-border) bg-(--color-surface-raised) px-4 py-4">
             <p className="eyebrow mb-2">Latest writing</p>
-            <code className="font-mono text-[11px] text-(--color-ink-3)">
+            <code className="font-mono text-[11px] text-(--color-content-tertiary)">
               .eyebrow
             </code>
           </div>
-          <div className="rounded-lg border border-(--color-border) bg-(--color-bg-panel) px-4 py-4">
+          <div className="rounded-lg border border-(--color-border) bg-(--color-surface-raised) px-4 py-4">
             <SectionLabel className="mb-2">On this page</SectionLabel>
-            <code className="font-mono text-[11px] text-(--color-ink-3)">
+            <code className="font-mono text-[11px] text-(--color-content-tertiary)">
               &lt;SectionLabel&gt;
             </code>
           </div>
@@ -176,8 +176,8 @@ export function TypographySection() {
         <Snippet
           lang="css"
           code={`/* Font stacks */
---font-sans:  var(--font-text-face), system-ui, sans-serif;
---font-serif: var(--font-display-face), Georgia, serif;
+--font-sans:  var(--font-text), system-ui, sans-serif;
+--font-serif: var(--font-display), Georgia, serif;
 --font-mono:  var(--font-mono-face), ui-monospace, SFMono-Regular, monospace;`}
         />
       </Block>

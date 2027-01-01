@@ -36,7 +36,7 @@ const SpeechToolsPage = () => {
         ← All experiments
       </Link>
       <PageHeader title={experiment.label} titleSpacing="mb-3" />
-      <p className="mb-7 text-(--color-ink-2)">
+      <p className="mb-7 text-(--color-content-secondary)">
         Choose a language and speak into your microphone. The Web Speech API
         turns your words into text as you talk.
       </p>

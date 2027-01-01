@@ -12,7 +12,7 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<ChoiceResult>;
 }
 
-let deferredPrompt: BeforeInstallPromptEvent;
+let deferredPrompt: BeforeInstallPromptEvent | null = null;
 let prompted = false;
 
 if (canUseDOM) {
@@ -26,12 +26,13 @@ if (canUseDOM) {
 }
 
 export const usePwaInstall = () => {
-  const promptRef = useRef<BeforeInstallPromptEvent | null>(null);
+  const promptRef = useRef<BeforeInstallPromptEvent | null>(deferredPrompt);
   const [ready, setReady] = useState(Boolean(deferredPrompt));
   const triggerInstallPrompt = (
     onAccepted?: () => void,
     onDismissed?: () => void,
   ) => {
+    deferredPrompt = null;
     setReady(false);
     prompted = true;
 

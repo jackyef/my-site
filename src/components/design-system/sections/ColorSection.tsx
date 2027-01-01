@@ -33,7 +33,7 @@ function SwatchCell({
         className="h-9 rounded-md border border-(--color-border)"
         style={{ backgroundColor: value }}
       />
-      <span className="font-mono text-[11px] leading-none text-(--color-ink-3) tabular-nums truncate">
+      <span className="font-mono text-[11px] leading-none text-(--color-content-tertiary) tabular-nums truncate">
         {/* The column headers are desktop-only, so each swatch names its own
             theme once the grid stacks. */}
         <span className="block mb-1 md:hidden uppercase tracking-[0.06em]">
@@ -86,7 +86,7 @@ export function ColorSection() {
           title={group.title}
           description={group.description}
         >
-          <div className="rounded-xl border border-(--color-border) bg-(--color-bg-panel) px-4 py-1">
+          <div className="rounded-xl border border-(--color-border) bg-(--color-surface-raised) px-4 py-1">
             {/* Column headers, desktop only — on mobile each swatch is wide
                 enough to read without one. */}
             <div className="hidden md:grid grid-cols-[minmax(0,1fr)_repeat(3,minmax(72px,110px))] gap-x-4 pt-3 pb-1">
@@ -94,7 +94,7 @@ export function ColorSection() {
               {THEMES.map((theme) => (
                 <span
                   key={theme}
-                  className="text-[10px] font-semibold tracking-[0.08em] uppercase text-(--color-ink-3)"
+                  className="text-[10px] font-semibold tracking-[0.08em] uppercase text-(--color-content-tertiary)"
                 >
                   {theme}
                 </span>
@@ -113,22 +113,22 @@ export function ColorSection() {
       >
         <div className="grid gap-3 sm:grid-cols-2">
           {[
-            ['bg-(--color-bg-panel)', 'Backgrounds'],
-            ['text-(--color-ink-2)', 'Text'],
+            ['bg-(--color-surface-raised)', 'Backgrounds'],
+            ['text-(--color-content-secondary)', 'Text'],
             ['border-(--color-border)', 'Borders'],
-            ['shadow-(--shadow-md)', 'Shadows'],
+            ['shadow-(--shadow-lift)', 'Shadows'],
           ].map(([cls, label]) => (
             <div
               key={cls}
               className={cn(
                 'flex flex-wrap items-center justify-between gap-2 rounded-lg px-3 py-[10px]',
-                'border border-(--color-border) bg-(--color-bg-panel)',
+                'border border-(--color-border) bg-(--color-surface-raised)',
               )}
             >
               <code className="font-mono text-[12px] text-(--color-accent-text)">
                 {cls}
               </code>
-              <span className="text-[11px] text-(--color-ink-3) shrink-0">
+              <span className="text-[11px] text-(--color-content-tertiary) shrink-0">
                 {label}
               </span>
             </div>

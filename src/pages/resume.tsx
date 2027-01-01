@@ -38,7 +38,7 @@ const CozyRoomScene = dynamic(() => import('@/components/resume/CozyRoom'), {
     <div className="flex h-full flex-col items-center justify-center gap-4">
       <span
         aria-hidden="true"
-        className="h-9 w-9 animate-pulse rounded-full bg-(--color-accent-xl) shadow-[0_0_36px_12px_var(--color-accent-xl)] motion-reduce:animate-none"
+        className="h-9 w-9 animate-pulse rounded-full bg-(--color-accent-subtle) shadow-[0_0_36px_12px_var(--color-accent-subtle)] motion-reduce:animate-none"
       />
       <Text variant="caption">Warming up the room…</Text>
     </div>
@@ -286,7 +286,7 @@ export default function Resume({ featuredWritings }: Props) {
               <button
                 type="button"
                 onClick={() => setResetSignal((signal) => signal + 1)}
-                className="absolute top-3 right-3 z-20 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-(--color-border-hi) bg-(--color-bg-panel) px-3 py-[7px] pointer-coarse:py-[15px] text-[12px] leading-none font-medium text-(--color-ink-2) shadow-(--shadow-md) transition-[color,border-color,transform] duration-150 hover:-translate-y-px hover:border-(--color-accent) hover:text-(--color-accent-text) active:scale-[0.96]"
+                className="absolute top-3 right-3 z-20 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-(--color-border-strong) bg-(--color-surface-raised) px-3 py-[7px] pointer-coarse:py-[15px] text-[12px] leading-none font-medium text-(--color-content-secondary) shadow-(--shadow-lift) transition-[color,border-color,transform] duration-150 hover:-translate-y-px hover:border-(--color-accent) hover:text-(--color-accent-text) active:scale-[0.96]"
               >
                 <RotateCcwIcon size={13} aria-hidden="true" />
                 Reset position
@@ -320,7 +320,7 @@ export default function Resume({ featuredWritings }: Props) {
             <div className="relative">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-linear-to-l from-(--color-bg) to-transparent md:hidden"
+                className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-linear-to-l from-(--color-surface-page) to-transparent md:hidden"
               />
               <div className="-my-2 flex items-center gap-2 overflow-x-auto py-2 pr-16 [scrollbar-width:none] md:flex-wrap md:overflow-x-visible md:pr-0 [&::-webkit-scrollbar]:hidden">
                 {HOTSPOT_BUTTONS.map((button) => (
@@ -335,8 +335,8 @@ export default function Resume({ featuredWritings }: Props) {
                       // a thumb. The touch bump is scoped to coarse pointers.
                       'inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-[7px] pointer-coarse:py-[14px] text-[13px] leading-none font-medium whitespace-nowrap transition-[color,border-color,background-color,transform] duration-150 hover:-translate-y-px active:scale-[0.96]',
                       view === button.id
-                        ? 'border-(--color-accent-l) bg-(--color-accent-xl) text-(--color-accent-text)'
-                        : 'border-(--color-border-hi) text-(--color-ink-2) hover:border-(--color-accent) hover:text-(--color-accent-text)',
+                        ? 'border-(--color-accent-tint) bg-(--color-accent-subtle) text-(--color-accent-text)'
+                        : 'border-(--color-border-strong) text-(--color-content-secondary) hover:border-(--color-accent) hover:text-(--color-accent-text)',
                     )}
                   >
                     {button.icon}
@@ -349,7 +349,7 @@ export default function Resume({ featuredWritings }: Props) {
                 <button
                   type="button"
                   onClick={() => setFlatMode(true)}
-                  className="ml-auto shrink-0 cursor-pointer pl-2 py-1 pointer-coarse:py-3 text-[13px] font-medium whitespace-nowrap text-(--color-ink-3) hover:text-(--color-ink-2) hover:underline"
+                  className="ml-auto shrink-0 cursor-pointer pl-2 py-1 pointer-coarse:py-3 text-[13px] font-medium whitespace-nowrap text-(--color-content-tertiary) hover:text-(--color-content-secondary) hover:underline"
                 >
                   Prefer plain text?
                 </button>

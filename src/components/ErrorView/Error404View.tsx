@@ -244,7 +244,7 @@ export const Error404View = () => {
               message was a paragraph, so the document outline was empty. This
               sentence is what the page is actually about. */}
           <motion.h1
-            className="text-lg md:text-xl font-normal text-(--color-ink-2) mb-2 max-w-md"
+            className="text-lg md:text-xl font-normal text-(--color-content-secondary) mb-2 max-w-md"
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4, duration: 0.5 }}
@@ -253,7 +253,7 @@ export const Error404View = () => {
           </motion.h1>
 
           <motion.p
-            className="text-sm text-(--color-ink-3) mb-10"
+            className="text-sm text-(--color-content-tertiary) mb-10"
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.6, duration: 0.5 }}
