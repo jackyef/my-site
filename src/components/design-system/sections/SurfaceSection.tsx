@@ -1,5 +1,7 @@
 import { useState } from 'react';
 
+import { Button } from '@/components/common/Button';
+import { SegmentedControl } from '@/components/common/SegmentedControl';
 import { Surface } from '@/components/common/Surface';
 import { Text } from '@/components/common/Text';
 
@@ -12,6 +14,10 @@ import {
   SHADOW_TOKENS,
 } from '../constants';
 import { Block, CopyChip, Section } from '../Scaffold';
+
+import styles from './Motion.module.css';
+
+const longest = Math.max(...MOTION_STEPS.map(({ label }) => parseFloat(label)));
 
 function ShadowSample({ token, usage }: { token: string; usage: string }) {
   return (
@@ -31,8 +37,7 @@ function ShadowSample({ token, usage }: { token: string; usage: string }) {
 }
 
 export function SurfaceSection() {
-  // Remounting the demo restarts the CSS animations from zero — the only way to
-  // replay a keyframe without reaching for the Web Animations API.
+  const [speed, setSpeed] = useState<'normal' | 'slow'>('normal');
   const [motionKey, setMotionKey] = useState(0);
 
   return (
@@ -123,40 +128,79 @@ export function SurfaceSection() {
 
       <Block
         title="Motion"
-        description="Replay restarts the dot and caret animations."
+        description={
+          <>
+            <span className="motion-reduce:hidden">
+              Replay starts all tracks together. Slow them down to compare
+              finish times.
+            </span>
+            <span className="motion-safe:hidden">
+              Reduced motion is on. The tracks show relative durations without
+              animation.
+            </span>
+          </>
+        }
         aside={
-          <button
-            type="button"
-            onClick={() => setMotionKey((k) => k + 1)}
-            className={cn(
-              'text-[12px] font-medium px-[10px] py-[5px] rounded-full cursor-pointer',
-              'border border-(--color-border-hi) bg-transparent text-(--color-ink-2)',
-              'transition-[border-color,color] duration-[180ms]',
-              'hover:border-(--color-accent) hover:text-(--color-accent-text)',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-focus-ring)',
-            )}
-          >
-            Replay
-          </button>
+          <div className="flex items-center gap-3 motion-reduce:hidden">
+            <SegmentedControl<'normal' | 'slow'>
+              options={[
+                { value: 'normal', label: '1×' },
+                { value: 'slow', label: '¼×' },
+              ]}
+              value={speed}
+              onChange={(value) => {
+                setSpeed(value);
+                setMotionKey((k) => k + 1);
+              }}
+            />
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => setMotionKey((k) => k + 1)}
+            >
+              Replay
+            </Button>
+          </div>
         }
       >
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 mb-6">
-          {MOTION_STEPS.map((m) => (
-            <div
-              key={m.label}
-              className="rounded-lg border border-(--color-border) bg-(--color-bg-panel) px-3 py-[10px]"
+        <ul className="divide-y divide-(--color-border) mb-6">
+          {MOTION_STEPS.map(({ label, usage }) => (
+            <li
+              key={label}
+              className="grid grid-cols-6 items-center gap-x-3 gap-y-1 py-3"
             >
-              <code className="font-mono text-[12px] text-(--color-accent-text)">
-                {m.label}
+              <code className="font-mono text-xs tabular-nums text-(--color-accent-text)">
+                {label}
               </code>
-              <Text variant="caption-sm" className="mt-[3px]">
-                {m.usage}
+              <div
+                aria-hidden="true"
+                className="col-span-5 sm:col-span-2 h-2 rounded-full bg-(--color-bg-active) overflow-hidden"
+              >
+                <div
+                  key={motionKey}
+                  className={cn(
+                    styles.track,
+                    'h-full origin-left rounded-full bg-(--color-accent)',
+                  )}
+                  style={{
+                    animationDuration:
+                      speed === 'normal' ? label : parseFloat(label) * 4 + 'ms',
+                    width: (parseFloat(label) / longest) * 100 + '%',
+                  }}
+                />
+              </div>
+              <Text
+                as="span"
+                variant="caption"
+                className="col-span-5 col-start-2 sm:col-span-3"
+              >
+                {usage}
               </Text>
-            </div>
+            </li>
           ))}
-        </div>
-
-        <div key={motionKey} className="flex flex-wrap gap-4">
+        </ul>
+        <div className="flex flex-wrap gap-4">
           {KEYFRAMES.map((k) => (
             <div
               key={k.name}
@@ -164,7 +208,10 @@ export function SurfaceSection() {
             >
               <span
                 className={cn(
-                  'w-[9px] h-[9px] rounded-full bg-(--color-accent) shrink-0',
+                  'bg-(--color-accent) shrink-0',
+                  k.name === 'cursor-blink'
+                    ? 'w-0.5 h-5'
+                    : 'size-3 rounded-full',
                   k.className,
                 )}
                 aria-hidden="true"

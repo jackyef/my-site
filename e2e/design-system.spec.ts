@@ -295,3 +295,51 @@ test('heading measurements follow the responsive type scale', async ({
       .toBe(0);
   }
 });
+
+test('motion tracks replay together at the selected speed and respect reduced motion', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/design');
+  const section = page.locator('#surfaces');
+  const replay = section.getByRole('button', { name: 'Replay' });
+  const tracks = section.locator('li [aria-hidden] > div');
+  const durations = () =>
+    tracks.evaluateAll((nodes) =>
+      nodes.flatMap((node) =>
+        node
+          .getAnimations()
+          .map((animation) => animation.effect?.getTiming().duration),
+      ),
+    );
+  await section.getByRole('button', { name: /¼×/ }).click();
+  await replay.click();
+  expect(await durations()).toEqual([520, 600, 720, 800, 840, 960, 1360]);
+  const first = await tracks.first().elementHandle();
+  await replay.click();
+  expect(await first?.evaluate((el) => el.isConnected)).toBe(false);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(replay).toBeHidden();
+  expect(await durations()).toEqual([]);
+});
+
+test('button sizes have distinct visible heights and a compact hit area of at least 44px', async ({
+  page,
+}) => {
+  await page.goto('/design');
+  const spec = page.locator('#component-button');
+  for (const [name, height] of [
+    ['Small', 36],
+    ['Medium', 44],
+    ['Large', 52],
+  ] as const) {
+    const button = spec.getByRole('button', { name, exact: true });
+    await expect(button).toHaveCSS('height', height + 'px');
+    if (name === 'Small')
+      expect(
+        await button.evaluate((el) =>
+          parseFloat(getComputedStyle(el, '::before').height),
+        ),
+      ).toBeGreaterThanOrEqual(44);
+  }
+});

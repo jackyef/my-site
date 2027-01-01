@@ -137,7 +137,8 @@ export function ComponentsSection() {
             name: 'size',
             type: "'sm' | 'md' | 'lg'",
             defaultValue: "'md'",
-            description: '44px minimum target, or 48px with a shadow for lg.',
+            description:
+              'Minimum heights of 36, 44 and 52px. Small keeps a 44px hit area.',
           },
           {
             name: 'as',
