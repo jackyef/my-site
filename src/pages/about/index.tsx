@@ -81,7 +81,7 @@ export default function About({ featuredWritings }: Props) {
     const finish = () => {
       controller.abort();
       pendingScroll.current = null;
-      // The career chart and fonts can finish laying out during the scroll.
+      // Images and fonts can finish laying out during the scroll.
       // Only correct a completed jump, never one the reader interrupted.
       if (
         Math.abs(container.scrollTop - top) < 1 &&
@@ -110,7 +110,7 @@ export default function About({ featuredWritings }: Props) {
     section.focus({ preventScroll: true });
   }, []);
 
-  // A deep link can arrive before the career chart above Projects has its
+  // A deep link can arrive before the content above Projects has its
   // final height. Use the same alignment and focus as the section tabs.
   useEffect(() => {
     const id = location.hash.slice(1);

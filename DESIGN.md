@@ -563,7 +563,6 @@ Edit the front matter, then run `pnpm ds:theme`. Light uses colors plus modes.li
 - [SectionLabel](src/components/common/SectionLabel/SectionLabel.meta.ts) — Name a group of controls or a navigation section.
 - [Heading](src/components/common/Heading/Heading.meta.ts) — Select visual hierarchy with level and document semantics with as.
 - [Surface](src/components/common/Surface/Surface.meta.ts) — Provide elevation, corner shape and a boundary for composed contents.
-- [Timeline](src/components/common/Timeline/Timeline.meta.ts) — Show consecutive periods at their true relative durations. Pair short segments with full-size step buttons and a readable list.
 - [SegmentedControl](src/components/common/SegmentedControl/SegmentedControl.meta.ts) — Choose a single value from a short list. Null leaves the track empty.
 - [Chip](src/components/common/Chip/Chip.meta.ts) — Label a category or a short piece of metadata.
 - [TextLink](src/components/common/TextLink/TextLink.meta.ts) — Link a phrase in prose or use standalone for an independent destination.

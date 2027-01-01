@@ -1,12 +1,13 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { ArrowUpRightIcon, ChevronDownIcon } from 'lucide-react';
 
 import { Chip } from '@/components/common/Chip';
 import { PageHeader } from '@/components/common/PageHeader';
-import { Timeline, TimelineRow } from '@/components/common/Timeline';
-import { timelineEvents } from '@/components/about/careerEvents';
 import { TODAY, getTimeDifference } from '@/lib/datetime';
 
-const ORG_URLS: Record<string, string> = {
+import { timelineEvents } from './careerEvents';
+import styles from './CareerView.module.css';
+
+const companies = {
   'Sticker Mule': 'https://www.stickermule.com',
   Tokopedia: 'https://www.tokopedia.com',
 };
@@ -17,52 +18,41 @@ const month = new Intl.DateTimeFormat('en-US', {
   timeZone: 'UTC',
 });
 
-const items = [...timelineEvents].reverse().map((item) => {
-  const current = item.to >= TODAY;
-  const from = month.format(item.from);
-  const to = current ? 'Present' : month.format(item.to);
-  const org = ORG_URLS[item.description];
-  return {
-    ...item,
-    org,
-    current,
-    label: org ? item.description + ' · ' + item.title : item.title,
-    shortLabel: org ? item.description : item.shortLabel,
-    period: from === to ? from : from + ' – ' + to,
-    duration: getTimeDifference(item.from, item.to),
-  };
-});
+type Role = (typeof timelineEvents)[number];
+
+// Only merge consecutive roles. A return to an employer starts a new tenure.
+const groups: Role[][] = [];
+for (const role of timelineEvents) {
+  const previous = groups[groups.length - 1];
+  if (previous && role.company === previous[0].company) previous.push(role);
+  else groups.push([role]);
+}
+
+function period(from: Date, to: Date) {
+  const start = month.format(from);
+  const end = to >= TODAY ? 'Present' : month.format(to);
+  return start === end ? start : start + ' – ' + end;
+}
+
+function RoleDetails({ role }: { role: Role }) {
+  return (
+    <details className={styles.role}>
+      <summary>
+        <span className={styles.title}>{role.title}</span>
+        <span className={styles.date}>{period(role.from, role.to)}</span>
+        <ChevronDownIcon size={17} aria-hidden />
+      </summary>
+      <div className={styles.description}>
+        {role.description && (
+          <p className={styles.context}>{role.description}</p>
+        )}
+        {role.details}
+      </div>
+    </details>
+  );
+}
 
 export function CareerView() {
-  const [selected, setSelected] = useState(items.length - 1);
-  const stickyRef = useRef<HTMLDivElement>(null);
-  const jump = useRef(false);
-  const list = useRef<HTMLDivElement>(null);
-
-  // Measure after the previous role has collapsed so changing direction
-  // never scrolls to the former position of the selected row.
-  function reveal(index: number) {
-    const chart = stickyRef.current;
-    const main = chart?.closest('main');
-    const row = list.current?.children[items.length - 1 - index];
-    if (!chart || !main || !row) return;
-    const top =
-      main.getBoundingClientRect().top +
-      parseFloat(getComputedStyle(chart).top) +
-      chart.offsetHeight +
-      8;
-    main.scrollBy({
-      top: row.getBoundingClientRect().top - top,
-      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
-        ? 'instant'
-        : 'smooth',
-    });
-  }
-  useLayoutEffect(() => {
-    if (jump.current) reveal(selected);
-    jump.current = false;
-  }, [selected]);
-
   return (
     <div className="page-pad">
       <PageHeader
@@ -74,67 +64,44 @@ export function CareerView() {
           </>
         }
       />
-      <div
-        ref={stickyRef}
-        className="career-chart sticky z-5 bg-surface-page py-3"
-      >
-        <Timeline
-          id="career"
-          items={items}
-          selected={selected}
-          onSelect={(index) => {
-            if (index === selected) return reveal(index);
-            jump.current = true;
-            setSelected(index);
-          }}
-        />
-      </div>
-      <div ref={list} className="flex flex-col gap-2 mt-2" role="list">
-        {items
-          .map((item, index) => (
-            <TimelineRow
-              key={item.from.getTime()}
-              index={index}
-              title={item.title}
-              period={item.period + ' · ' + item.duration}
-              selected={selected === index}
-              onSelect={() => {
-                if (index === selected) return;
-                jump.current = true;
-                setSelected(index);
-              }}
-              organization={
-                <>
-                  {item.org ? (
-                    <a
-                      href={item.org}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {item.description} ↗
-                    </a>
-                  ) : (
-                    item.description
-                  )}
-                  {item.current && (
-                    <Chip variant="highlight" size="xs">
-                      Current
-                    </Chip>
-                  )}
-                </>
-              }
+      <div className={styles.history}>
+        {groups.map((roles) => {
+          const { company, to } = roles[0];
+          const from = roles[roles.length - 1].from;
+          const standalone = !company && roles.length === 1;
+          return (
+            <div
+              key={from.getTime()}
+              className={standalone ? styles.break : styles.group}
             >
-              {item.details && (
-                <div
-                  data-testid="career-details"
-                  className="max-w-[66ch] text-base leading-relaxed text-content-secondary"
-                >
-                  {item.details}
-                </div>
+              {!standalone && (
+                <header>
+                  <h3>
+                    {company ? (
+                      <a
+                        href={companies[company]}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {company}
+                        <ArrowUpRightIcon size={18} aria-hidden />
+                      </a>
+                    ) : (
+                      'Early career'
+                    )}
+                  </h3>
+                  {to >= TODAY && <Chip variant="highlight">Current</Chip>}
+                  <span className={styles.tenure}>
+                    {period(from, to)} · {getTimeDifference(from, to)}
+                  </span>
+                </header>
               )}
-            </TimelineRow>
-          ))
-          .reverse()}
+              {roles.map((role) => (
+                <RoleDetails key={role.from.getTime()} role={role} />
+              ))}
+            </div>
+          );
+        })}
       </div>
     </div>
   );

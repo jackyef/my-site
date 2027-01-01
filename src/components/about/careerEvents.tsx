@@ -9,8 +9,8 @@ type JobHistoryEvent = {
   from: Date;
   to: Date;
   title: string;
-  shortLabel?: string;
-  description: string;
+  company?: 'Sticker Mule' | 'Tokopedia';
+  description?: string;
   details?: React.ReactNode;
 };
 
@@ -20,7 +20,7 @@ export const timelineEvents = [
         from: new Date('2025-10-01'),
         to: TODAY,
         title: 'Senior Software Engineer',
-        description: 'Sticker Mule',
+        company: 'Sticker Mule',
         details: (
           <>
             <p>
@@ -43,7 +43,7 @@ export const timelineEvents = [
     from: new Date('2023-12-01'),
     to: new Date('2025-09-30'),
     title: 'Tech Lead',
-    description: 'Sticker Mule',
+    company: 'Sticker Mule',
     details: (
       <>
         <p>
@@ -77,7 +77,7 @@ export const timelineEvents = [
     from: new Date('2020-12-05'),
     to: new Date('2023-11-30'),
     title: 'Senior Software Engineer',
-    description: 'Sticker Mule',
+    company: 'Sticker Mule',
     details: (
       <>
         <p>
@@ -124,7 +124,7 @@ export const timelineEvents = [
     from: new Date('2020-01-01'),
     to: new Date('2020-10-28'),
     title: 'Principal Engineer - Web Platform',
-    description: 'Tokopedia',
+    company: 'Tokopedia',
     details: (
       <>
         <p>I got promoted! 🎉</p>
@@ -184,7 +184,7 @@ export const timelineEvents = [
     from: new Date('2019-07-01'),
     to: new Date('2019-12-31'),
     title: 'Senior Software Engineer - Web Platform',
-    description: 'Tokopedia',
+    company: 'Tokopedia',
     details: (
       <>
         <p>
@@ -228,7 +228,7 @@ export const timelineEvents = [
     from: new Date('2019-01-01'),
     to: new Date('2019-06-30'),
     title: 'Senior Software Engineer - Mobile Web',
-    description: 'Tokopedia',
+    company: 'Tokopedia',
     details: (
       <>
         <p>I got promoted! 🎉</p>
@@ -271,7 +271,7 @@ export const timelineEvents = [
     from: new Date('2017-11-05'),
     to: new Date('2018-12-31'),
     title: 'Software Engineer - Mobile Web',
-    description: 'Tokopedia',
+    company: 'Tokopedia',
     details: (
       <>
         <p>
@@ -318,7 +318,6 @@ export const timelineEvents = [
   {
     from: new Date('2017-09-01'),
     to: new Date('2017-10-31'),
-    shortLabel: 'Self-study',
     title: 'Self-study and preparation 📝',
     description: 'Signed an offer from Tokopedia, started preparation',
     details: (
@@ -354,7 +353,6 @@ export const timelineEvents = [
   {
     from: new Date('2013-06-01'),
     to: new Date('2017-05-31'),
-    shortLabel: 'College and teaching',
     title: '🎓 College Student and 🤓 Part-Time English Teacher',
     description: 'Doing what I can to survive',
     details: (

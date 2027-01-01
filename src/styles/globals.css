@@ -1066,10 +1066,6 @@ h2 em {
   border-radius: 1.25rem;
   scrollbar-width: none;
 }
-/* One target plus the dock inset and sticky wrapper padding. */
-.career-chart {
-  top: calc(var(--spacing-target) + 2.125rem);
-}
 .section-dock a {
   border-radius: 0.9375rem;
   min-height: var(--spacing-target);
