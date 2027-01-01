@@ -7,7 +7,7 @@ import { Heading } from '@/components/common/Heading';
 
 import { DraggablePortrait } from './DraggablePortrait';
 import { HeroCTA } from './HeroCTA';
-import { defaults, playRipple, type PortraitMotion } from './portraitMotion';
+import { defaults, playRipple } from './portraitMotion';
 
 const MotionControls = dynamic(() => import('./MotionControls'), {
   ssr: false,
@@ -43,8 +43,7 @@ export function HeroSection() {
     );
   }, []);
 
-  function replay(settings: PortraitMotion, full: boolean) {
-    config.current = settings;
+  function replay(full: boolean) {
     if (!full && source.current?.isConnected) {
       ripple(source.current);
     } else {
@@ -71,7 +70,7 @@ export function HeroSection() {
       <span aria-hidden ref={grid} className="hero-grid blueprint-bg" />
       <div ref={intro} className="hero-intro">
         <div ref={portrait} className="hero-portrait">
-          <DraggablePortrait>
+          <DraggablePortrait config={config}>
             <Image
               draggable={false}
               src="/avatar/resume-face.webp"
@@ -124,7 +123,14 @@ export function HeroSection() {
           </div>
         </div>
       </div>
-      {query.debug === 'avatar' && <MotionControls replay={replay} />}
+      {query.debug === 'avatar' && (
+        <MotionControls
+          onChange={(settings) => {
+            config.current = settings;
+          }}
+          replay={replay}
+        />
+      )}
     </div>
   );
 }

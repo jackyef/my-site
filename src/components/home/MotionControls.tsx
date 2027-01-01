@@ -18,16 +18,23 @@ const controls: Record<
   growMs: ['Grow time', 100, 640, 10, 'ms'],
   stiffness: ['Stiffness', 140, 900, 10, ''],
   damping: ['Damping', 8, 38, 1, ''],
+  throwMomentum: ['Throw momentum', 50, 200, 5, '%'],
 };
 
 export default function MotionControls({
   replay,
+  onChange,
 }: {
-  replay: (settings: PortraitMotion, full: boolean) => void;
+  onChange: (settings: PortraitMotion) => void;
+  replay: (full: boolean) => void;
 }) {
   const [settings, setSettings] = useState(defaults);
   const [copy, setCopy] = useState<'idle' | 'copied' | 'manual'>('idle');
   const json = JSON.stringify(settings, null, 2);
+  function update(next: PortraitMotion) {
+    setSettings(next);
+    onChange(next);
+  }
   const reduced = useReducedMotion();
   return (
     <Surface
@@ -58,7 +65,7 @@ export default function MotionControls({
                     step={step}
                     value={settings[key]}
                     onChange={(e) =>
-                      setSettings({
+                      update({
                         ...settings,
                         [key]: e.target.valueAsNumber,
                       })
@@ -78,7 +85,7 @@ export default function MotionControls({
               size="sm"
               variant="ghost"
               onClick={() => {
-                setSettings(defaults);
+                update(defaults);
                 setCopy('idle');
               }}
             >
@@ -115,18 +122,14 @@ export default function MotionControls({
           )}
         </details>
         <div className="mt-3 flex gap-2">
-          <Button
-            size="sm"
-            disabled={!!reduced}
-            onClick={() => replay(settings, false)}
-          >
+          <Button size="sm" disabled={!!reduced} onClick={() => replay(false)}>
             Replay ripple
           </Button>
           <Button
             size="sm"
             variant="secondary"
             disabled={!!reduced}
-            onClick={() => replay(settings, true)}
+            onClick={() => replay(true)}
           >
             Replay all
           </Button>

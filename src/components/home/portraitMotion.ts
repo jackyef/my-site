@@ -9,6 +9,7 @@ export const defaults = {
   growMs: 280,
   stiffness: 840,
   damping: 17,
+  throwMomentum: 140,
 };
 
 export type PortraitMotion = typeof defaults;

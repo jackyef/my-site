@@ -1,4 +1,5 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode, type RefObject } from 'react';
+import type { PortraitMotion } from './portraitMotion';
 
 const arrows: Record<string, [number, number]> = {
   ArrowLeft: [-1, 0],
@@ -10,7 +11,13 @@ const arrows: Record<string, [number, number]> = {
 const clamp = (value: number, limit: number) =>
   Math.max(-limit, Math.min(limit, value));
 
-export function DraggablePortrait({ children }: { children: ReactNode }) {
+export function DraggablePortrait({
+  children,
+  config,
+}: {
+  children: ReactNode;
+  config: RefObject<PortraitMotion>;
+}) {
   const piece = useRef<HTMLDivElement>(null);
   const handle = useRef<HTMLButtonElement>(null);
   const box = useRef<HTMLDivElement>(null);
@@ -31,6 +38,7 @@ export function DraggablePortrait({ children }: { children: ReactNode }) {
       vy = 0,
       angle = 0,
       spin = 0;
+    let momentum = 1;
     let drag: {
       id: number;
       x: number;
@@ -83,9 +91,11 @@ export function DraggablePortrait({ children }: { children: ReactNode }) {
           vy = clamp(vy + ay * dt, 4);
           spin += (drag.armX * ay - drag.armY * ax + 0.16 * ax) * 4 * dt;
         } else {
-          vx *= Math.exp(-2.6 * dt);
-          vy *= Math.exp(-2.6 * dt);
+          const decay = Math.exp((-2.6 * dt) / momentum);
+          vx *= decay;
+          vy *= decay;
         }
+        const rebound = drag ? 0.45 : 1 - 0.26 / momentum;
         x += vx * dt;
         y += vy * dt;
 
@@ -94,14 +104,14 @@ export function DraggablePortrait({ children }: { children: ReactNode }) {
           const side = x <= left ? -1 : 1;
           x = side < 0 ? left : right;
           spin -= side * vy * 0.85;
-          vx *= drag ? -0.45 : -0.74;
+          vx *= -rebound;
           contact = true;
         }
         if (vy && (y <= top || y >= bottom)) {
           const side = y <= top ? -1 : 1;
           y = side < 0 ? top : bottom;
           spin += side * vx * 0.85;
-          vy *= drag ? -0.45 : -0.74;
+          vy *= -rebound;
           contact = true;
         }
         spin = clamp(spin - (angle * 38 + spin * 5) * dt, 8);
@@ -172,8 +182,10 @@ export function DraggablePortrait({ children }: { children: ReactNode }) {
         event.type === 'pointerup' &&
         event.timeStamp - drag.time < 85
       ) {
-        vx = clamp(vx + 12 * (drag.x - x), 4);
-        vy = clamp(vy + 12 * (drag.y - y), 4);
+        momentum = config.current.throwMomentum / 100;
+        const boost = Math.sqrt(momentum);
+        vx = clamp(vx + 12 * (drag.x - x), 4) * boost;
+        vy = clamp(vy + 12 * (drag.y - y), 4) * boost;
         spin += 3 * (drag.armX * vy - drag.armY * vx) + vx * 0.55;
       }
       drag = null;
@@ -198,6 +210,7 @@ export function DraggablePortrait({ children }: { children: ReactNode }) {
         place(x + dx * 0.08, y + dy * 0.08);
         return;
       }
+      momentum = 1;
       vx = dx * 2;
       vy = dy * 2;
       spin = dx * 4 - dy * 2;
@@ -219,7 +232,7 @@ export function DraggablePortrait({ children }: { children: ReactNode }) {
       observer.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [config]);
 
   return (
     <>

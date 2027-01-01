@@ -65,6 +65,8 @@ test('portrait controls replay and copy the selected settings', async ({
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/?debug=avatar');
   const travel = page.getByRole('slider', { name: /Travel/ });
+  const momentum = page.getByRole('slider', { name: /Throw momentum/ });
+  await momentum.fill('180');
   await travel.fill('1280');
   await page.getByRole('button', { name: 'Replay all' }).click();
   const intro = page.locator('.hero-intro');
@@ -80,9 +82,11 @@ test('portrait controls replay and copy the selected settings', async ({
     travelMs: 1280,
     stiffness: 840,
     damping: 17,
+    throwMomentum: 180,
   });
   await page.getByRole('button', { name: 'Reset' }).click();
   await expect(travel).toHaveValue('1620');
+  await expect(momentum).toHaveValue('140');
 });
 
 test('the portrait keeps its shadow and reveals its bounds only at contact', async ({
