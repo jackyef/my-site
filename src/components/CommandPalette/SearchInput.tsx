@@ -24,7 +24,7 @@ export const SearchInput = ({
     <div className="relative flex items-center">
       <SearchIcon
         size={16}
-        className="absolute left-3 text-(--color-ink-4)"
+        className="absolute left-3 text-(--color-content-decorative)"
         aria-hidden="true"
       />
       <input
@@ -34,11 +34,11 @@ export const SearchInput = ({
           // 16px, not 14px: iOS Safari zooms the page in when a focused input
           // is any smaller, and it does not zoom back out afterwards.
           'text-base',
-          'bg-transparent',
+          'command-search',
           'outline-none',
           'w-full',
-          'placeholder:text-(--color-ink-4)',
-          'text-(--color-ink)',
+          'placeholder:text-content-tertiary',
+          'text-(--color-content-primary)',
         )}
         type="text"
         role="combobox"

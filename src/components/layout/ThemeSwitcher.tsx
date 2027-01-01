@@ -1,5 +1,6 @@
 import { CircleDotIcon, MoonIcon, SunIcon } from 'lucide-react';
 
+import { Button } from '@/components/common/Button';
 import { SegmentedControl } from '@/components/common/SegmentedControl';
 
 import { Theme } from '@/hooks/useTheme';
@@ -50,21 +51,23 @@ export function ThemeSwitcher({
       onThemeChange(next);
     };
     return (
-      <button
+      <Button
+        variant="secondary"
+        size="icon"
         onClick={cycleTheme}
         title="Cycle theme"
         aria-label={
           theme ? `Current theme: ${theme}. Click to cycle.` : 'Cycle theme'
         }
-        className="w-full flex items-center justify-center p-[7px] rounded-lg border border-(--color-border) bg-(--color-bg-active) text-(--color-accent-text) cursor-pointer font-[inherit] transition-[background,color] duration-[130ms]"
       >
         {currentOption.icon}
-      </button>
+      </Button>
     );
   }
 
   return (
     <SegmentedControl
+      size="touch"
       options={THEME_OPTIONS}
       value={theme}
       onChange={onThemeChange}

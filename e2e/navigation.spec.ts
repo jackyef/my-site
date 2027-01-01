@@ -84,3 +84,65 @@ test('the theme pill slides to the selected button and respects reduced motion',
   expect(await pill.evaluate((el) => el.getAnimations().length)).toBe(0);
   await expect.poll(aligned).toBe(true);
 });
+
+test('navigation follows the theme and shares one install prompt across layouts', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1200, height: 800 });
+  await page.goto('/about');
+  const sidebar = page.locator('.sidebar');
+  await expect(sidebar.locator('.nav-choice').first()).toHaveCSS(
+    'text-transform',
+    'uppercase',
+  );
+  const track = sidebar.locator('.theme-control');
+  const fills = new Set<string>();
+  for (const theme of ['Dark', 'Dim', 'Light']) {
+    await track.getByLabel('Switch to ' + theme).click();
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-theme',
+      theme.toLowerCase(),
+    );
+    await expect(track).toHaveCSS('background-image', 'none');
+    await expect
+      .poll(() =>
+        track.evaluate((el) => {
+          const probe = document.createElement('div');
+          probe.style.backgroundColor = 'var(--color-surface-hover)';
+          el.append(probe);
+          const matches =
+            getComputedStyle(el).backgroundColor ===
+            getComputedStyle(probe).backgroundColor;
+          probe.remove();
+          return matches;
+        }),
+      )
+      .toBe(true);
+    fills.add(
+      await track.evaluate((el) => getComputedStyle(el).backgroundColor),
+    );
+  }
+  expect(fills.size).toBe(3);
+  await page.evaluate(() => {
+    const event = Object.assign(new Event('beforeinstallprompt'), {
+      prompt() {
+        document.body.dataset.prompted = 'true';
+      },
+      userChoice: Promise.resolve({ outcome: 'dismissed' }),
+    });
+    window.dispatchEvent(event);
+  });
+  const install = page.getByRole('button', { name: 'Install app' });
+  await expect(install).toBeVisible();
+  await page.setViewportSize({ width: 820, height: 780 });
+  await expect(install).toHaveCSS('width', '44px');
+  await page.setViewportSize({ width: 375, height: 780 });
+  await expect(install).toBeHidden();
+  await expect(
+    page.getByRole('link', { name: 'Writing', exact: true }),
+  ).toBeInViewport({ ratio: 1 });
+  await page.getByLabel('Open navigation menu').click();
+  await install.click();
+  await expect(page.locator('body')).toHaveAttribute('data-prompted', 'true');
+  await expect(install).toBeHidden();
+});

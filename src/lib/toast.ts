@@ -8,10 +8,10 @@ type NotifyParams = {
 export const toast = ({ text, duration = 5000 }: NotifyParams) => {
   hotToast(text, {
     duration,
-    className: 'bg-(--color-bg-panel) shadow-(--shadow-md)',
+    className: 'bg-(--color-surface-raised) shadow-(--shadow-lift)',
     style: {
       padding: '10px 20px',
-      color: 'var(--color-ink-2)',
+      color: 'var(--color-content-secondary)',
       border: '1px solid var(--color-border)',
     },
   });

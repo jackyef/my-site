@@ -168,7 +168,7 @@ export default () => {
               'animate-palette-in',
               'transition-colors',
               'duration-200',
-              'text-(--color-ink-2)',
+              'text-(--color-content-secondary)',
               // Centred with auto margins rather than a -50% translate, so the
               // entrance keyframe owns `transform` outright and cannot fight a
               // layout offset baked into the same property.
@@ -197,7 +197,7 @@ export default () => {
               <button
                 type="button"
                 aria-label="Close command palette"
-                className="absolute right-2 top-2 flex size-8 items-center justify-center rounded-md border-0 bg-transparent text-(--color-ink-3) cursor-pointer md:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-focus-ring)"
+                className="absolute right-2 top-2 flex size-8 items-center justify-center rounded-md border-0 bg-transparent text-(--color-content-tertiary) cursor-pointer md:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-focus-ring)"
               >
                 <XIcon size={16} aria-hidden="true" />
               </button>
@@ -248,7 +248,7 @@ export default () => {
             )}
             {!hasResults && !isLoading && !isError && search && (
               <div
-                className="border-t border-(--color-border) px-3 py-8 text-center text-sm text-(--color-ink-3)"
+                className="border-t border-(--color-border) px-3 py-8 text-center text-sm text-(--color-content-tertiary)"
                 role="status"
               >
                 No actions, pages, or posts match “{query.trim()}”.
@@ -257,14 +257,14 @@ export default () => {
             {(isLoading || isError) && (
               <div
                 role="status"
-                className="px-3 py-2 text-xs text-(--color-ink-3)"
+                className="px-3 py-2 text-xs text-(--color-content-tertiary)"
               >
                 {isLoading
                   ? 'Searching articles…'
                   : 'Article search is unavailable. Try again shortly.'}
               </div>
             )}
-            <div className="hidden md:flex items-center gap-4 border-t border-(--color-border) px-3 pt-2 pb-1 text-xs text-(--color-ink-3)">
+            <div className="hidden md:flex items-center gap-4 border-t border-(--color-border) px-3 pt-2 pb-1 text-xs text-(--color-content-tertiary)">
               <span>
                 <kbd>↑ ↓</kbd> Navigate
               </span>

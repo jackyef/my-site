@@ -41,53 +41,46 @@ export function SectionTabs({
   return (
     <div
       className={cn(
-        'bg-(--color-bg) shrink-0 sticky top-0 z-(--z-sticky) transition-[background-color] duration-[220ms] ease-out',
+        'bg-(--color-surface-page) shrink-0 sticky top-0 z-(--z-sticky) transition-[background-color] duration-[220ms] ease-out',
         className,
       )}
     >
       <nav
         aria-label="Sections"
-        className="max-w-[880px] mx-auto px-5 md:px-13 overflow-y-hidden overflow-x-auto flex items-center gap-[2px]"
+        className="mx-auto max-w-[880px] px-5 py-3 md:px-13"
       >
-        {tabs.map((tab) => {
-          const isActive = tab.id === activeTab;
-          return (
-            <a
-              key={tab.id}
-              href={`#${tab.id}`}
-              id={`tab-${tab.id}`}
-              aria-current={isActive ? 'location' : undefined}
-              onClick={(event) => {
-                // Leave modified clicks alone — open-in-new-tab still works.
-                if (
-                  event.metaKey ||
-                  event.ctrlKey ||
-                  event.shiftKey ||
-                  event.altKey
-                ) {
-                  return;
-                }
+        <div className="section-dock flex w-fit max-w-full overflow-x-auto">
+          {tabs.map((tab) => {
+            const isActive = tab.id === activeTab;
+            return (
+              <a
+                key={tab.id}
+                aria-label={tab.label}
+                href={`#${tab.id}`}
+                id={`tab-${tab.id}`}
+                aria-current={isActive ? 'location' : undefined}
+                onClick={(event) => {
+                  // Leave modified clicks alone — open-in-new-tab still works.
+                  if (
+                    event.metaKey ||
+                    event.ctrlKey ||
+                    event.shiftKey ||
+                    event.altKey
+                  ) {
+                    return;
+                  }
 
-                event.preventDefault();
-                onTabChange(tab.id);
-              }}
-              className={cn(
-                // Colour and the 2px underline already carry the active state.
-                // Swapping font-weight on top of them nudged every label to
-                // its right by a fraction of a pixel on each click — small,
-                // but measurable, and it reads as a shimmer along the row.
-                'flex items-center gap-[5px] px-3 pt-[13px] pb-[11px] -mb-px text-[13px] font-medium whitespace-nowrap relative cursor-pointer no-underline border-x-0 border-t-0 border-b-2 transition-[border-color,color] duration-150',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--color-focus-ring) focus-visible:rounded-t-sm',
-                isActive
-                  ? 'text-(--color-accent-text) border-b-(--color-accent)'
-                  : 'text-(--color-ink-3) border-b-transparent hover:text-(--color-ink)',
-              )}
-            >
-              <span className="shrink-0 flex items-center">{tab.icon}</span>
-              {tab.label}
-            </a>
-          );
-        })}
+                  event.preventDefault();
+                  onTabChange(tab.id);
+                }}
+                className="flex shrink-0 items-center gap-1.5 whitespace-nowrap no-underline"
+              >
+                <span className="shrink-0 flex items-center">{tab.icon}</span>
+                {tab.label}
+              </a>
+            );
+          })}
+        </div>
       </nav>
     </div>
   );

@@ -1,6 +1,7 @@
 import { SearchIcon } from 'lucide-react';
 import Link from 'next/link';
 
+import { Button } from '@/components/common/Button';
 import { useCommandPaletteContext } from '@/components/CommandPalette/hooks/useCommandPaletteContext';
 
 import { useFontPairing } from '@/hooks/useFontPairing';
@@ -14,21 +15,23 @@ import { ThemeSwitcher } from './ThemeSwitcher';
 
 function LogoMark() {
   return (
-    <Link href="/" className="flex items-center gap-[9px] rounded-lg">
-      <div className="w-[26px] h-[26px] rounded-[7px] bg-(--color-accent) flex items-center justify-center shrink-0">
-        <span className="text-white text-[13px] font-bold font-serif leading-none">
-          J
-        </span>
+    <Link
+      href="/"
+      aria-label="jackyef.com"
+      className="site-mark flex items-center gap-2.5 rounded-lg"
+    >
+      <div className="brand-key" aria-hidden="true">
+        J
       </div>
       {/* Hide domain text on narrow (icon-strip) sidebar */}
-      <span className="hidden lg:inline font-serif text-[15px] font-semibold text-(--color-ink) tracking-[-0.01em]">
-        jackyef.com
+      <span className="hidden lg:inline">
+        Jackyef<span>.com</span>
       </span>
     </Link>
   );
 }
 
-export function Sidebar() {
+export function Sidebar({ install }: { install?: () => void }) {
   const { setIsOpen } = useCommandPaletteContext();
   const { theme, setTheme } = useTheme();
   const { pairing, setPairing } = useFontPairing();
@@ -37,7 +40,7 @@ export function Sidebar() {
   return (
     <aside
       aria-label="Main navigation"
-      className="sidebar shrink-0 h-dvh sticky top-0 flex flex-col bg-(--color-bg-sidebar) border-r border-(--color-border) overflow-y-auto overflow-x-hidden md:w-[60px] lg:w-[220px]"
+      className="sidebar shrink-0 h-dvh sticky top-0 flex flex-col bg-(--color-surface-sidebar) border-r border-(--color-border) overflow-y-auto overflow-x-hidden md:w-[60px] lg:w-60"
     >
       {/* Top: Logo + CMD trigger */}
       <div className="px-4 pt-[18px] pb-3 border-b border-(--color-border) [border-bottom-width:var(--border-hairline)]">
@@ -46,36 +49,37 @@ export function Sidebar() {
         {/* CMD trigger — hidden on icon-strip sidebar */}
         <button
           onClick={() => setIsOpen(true)}
-          className="hidden lg:flex mt-[10px] w-full items-center gap-[6px] px-[10px] py-[6px] rounded-lg border border-(--color-border) bg-(--color-bg) text-(--color-ink-3) text-[13px] cursor-pointer font-[inherit] text-left transition-[border-color,color] duration-[150ms] hover:border-(--color-accent-l) hover:text-(--color-ink-2)"
+          className="quick-action hidden lg:flex mt-5 w-full items-center gap-[6px] px-[10px] py-[6px] rounded-lg border border-(--color-border) bg-(--color-surface-page) text-(--color-content-tertiary) text-[13px] cursor-pointer font-[inherit] text-left transition-[border-color,color] duration-[150ms] hover:border-(--color-accent-tint) hover:text-(--color-content-secondary)"
         >
           <SearchIcon size={13} aria-hidden="true" />
           <span className="flex-1">Quick actions…</span>
           {/* `min-w` holds the row steady across the ⌘K → Ctrl K correction
               that lands after mount on non-Mac platforms. */}
-          <kbd className="ml-auto min-w-[3.2em] text-center font-[inherit] text-[10px] border border-(--color-border) rounded-[4px] px-[5px] py-[1px] text-(--color-ink-3)">
-            {shortcut}
-          </kbd>
+          <kbd className="shortcut-key">{shortcut}</kbd>
         </button>
 
         {/* CMD icon button — visible only on icon-strip sidebar */}
-        <button
-          onClick={() => setIsOpen(true)}
-          title={`Quick actions (${shortcut})`}
-          aria-label="Quick actions"
-          className="flex lg:hidden mt-[10px] w-full items-center justify-center p-[6px] rounded-lg border border-(--color-border) bg-(--color-bg) text-(--color-ink-3) cursor-pointer font-[inherit] transition-[background,border-color] duration-[130ms] hover:bg-(--color-bg-hover) hover:border-(--color-accent-l)"
-        >
-          <SearchIcon size={14} aria-hidden="true" />
-        </button>
+        <div className="mt-3 flex justify-center lg:hidden">
+          <Button
+            variant="secondary"
+            size="icon"
+            onClick={() => setIsOpen(true)}
+            title={`Quick actions (${shortcut})`}
+            aria-label="Quick actions"
+          >
+            <SearchIcon aria-hidden />
+          </Button>
+        </div>
       </div>
 
       {/* Navigation */}
       <SidebarNav />
 
       {/* Bottom: Theme + Social */}
-      <div className="px-2 py-3 border-t border-(--color-border) [border-top-width:var(--border-hairline)] flex flex-col gap-2">
-        <PwaInstallButton variant="sidebar" />
+      <div className="px-2 py-5 lg:px-4 flex flex-col gap-2">
         {/* Compact (icon-strip md–lg) */}
         <div className="md:flex lg:hidden flex-col gap-2">
+          {install && <PwaInstallButton install={install} compact />}
           <ThemeSwitcher theme={theme} onThemeChange={setTheme} compact />
           <FontSwitcher
             pairing={pairing}
@@ -97,7 +101,8 @@ export function Sidebar() {
 
             Given a row of its own the picker also stops being an unlabelled
             "T" and names the pairing it is currently set to. */}
-        <div className="hidden lg:flex flex-col gap-2">
+        <div className="hidden lg:flex flex-col gap-3">
+          {install && <PwaInstallButton install={install} />}
           <ThemeSwitcher theme={theme} onThemeChange={setTheme} />
           <FontSwitcher
             pairing={pairing}

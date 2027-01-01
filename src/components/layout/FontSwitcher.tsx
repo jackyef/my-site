@@ -35,12 +35,12 @@ export function FontSwitcher({
         title={`Reading font: ${current.label}`}
         aria-label={`Reading font: ${current.label}. Change it.`}
         className={cn(
-          'flex items-center rounded-lg border border-(--color-border) bg-(--color-bg)',
-          'text-(--color-ink-3) cursor-pointer font-[inherit]',
+          'font-trigger flex items-center',
+          'text-(--color-content-tertiary) cursor-pointer font-[inherit]',
           'transition-[background,border-color,color] duration-[130ms]',
-          'hover:bg-(--color-bg-hover) hover:border-(--color-accent-l) hover:text-(--color-ink-2)',
+          'hover:bg-(--color-surface-hover) hover:border-(--color-accent-tint) hover:text-(--color-content-secondary)',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-focus-ring)',
-          'data-open:border-(--color-accent-l) data-open:text-(--color-ink-2)',
+          'data-open:border-(--color-accent-tint) data-open:text-(--color-content-secondary)',
           compact
             ? // The compact trigger is a 30px square under a cursor, which is
               // fine, and a 30px square under a thumb, which is not.
@@ -87,8 +87,8 @@ export function FontSwitcher({
         transition
         className={cn(
           'z-(--z-popover) w-[228px] max-h-[min(420px,60vh)] overflow-y-auto',
-          'rounded-[10px] border border-(--color-border) bg-(--color-bg-panel)',
-          'shadow-(--shadow-lg) p-1 [--anchor-gap:6px] [--anchor-padding:8px]',
+          'control-menu',
+          'shadow-(--shadow-overlay) p-1 [--anchor-gap:6px] [--anchor-padding:8px]',
           'origin-top transition duration-150 ease-out',
           'data-closed:opacity-0 data-closed:scale-95',
           'focus:outline-none',
@@ -99,10 +99,10 @@ export function FontSwitcher({
             key={option.id}
             value={option.id}
             className={cn(
-              'group flex items-center gap-2 px-[10px] py-[7px] rounded-[7px] cursor-pointer',
-              'text-(--color-ink-2) select-none',
-              'data-focus:bg-(--color-bg-hover)',
-              'data-selected:bg-(--color-bg-active) data-selected:text-(--color-accent-text)',
+              'group flex items-center gap-2 px-[10px] py-[7px] rounded-track cursor-pointer',
+              'text-(--color-content-secondary) select-none',
+              'data-focus:bg-(--color-surface-hover)',
+              'data-selected:bg-(--color-surface-selected) data-selected:text-(--color-accent-text)',
             )}
           >
             <span className="flex-1 min-w-0">
@@ -115,7 +115,7 @@ export function FontSwitcher({
               {/* ink-3, not ink-4: this line is the only thing telling you
                   what the pairing is for, so it has to be readable on its
                   own. */}
-              <span className="block text-[11px] leading-[1.4] mt-[1px] text-(--color-ink-3)">
+              <span className="block text-[11px] leading-[1.4] mt-[1px] text-(--color-content-tertiary)">
                 {option.description}
               </span>
             </span>
