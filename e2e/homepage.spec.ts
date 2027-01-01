@@ -34,4 +34,118 @@ test('the blueprint effect respects reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await expect(page.locator('.hero-grid')).toBeHidden();
+  await expect(page.locator('.portrait-piece')).toHaveCSS('opacity', '1');
+});
+
+test('the portrait materializes even without WebGL', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'WebGL2RenderingContext', {
+      value: undefined,
+    });
+  });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const portrait = page.locator('.portrait-piece');
+  const intro = page.locator('.hero-intro');
+  await expect(intro).not.toHaveAttribute('data-ripple');
+  await expect(portrait).toHaveCSS('opacity', '0');
+  await expect(intro).toHaveAttribute('data-ripple', 'true', {
+    timeout: 10000,
+  });
+  await expect(intro).toHaveAttribute('data-solid', 'true', { timeout: 10000 });
+  await expect(intro).toHaveAttribute('data-landed', 'true');
+  await expect(portrait).toHaveCSS('opacity', '1', {
+    timeout: 10000,
+  });
+});
+
+test('portrait controls replay and copy the selected settings', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/?debug=avatar');
+  const travel = page.getByRole('slider', { name: /Travel/ });
+  const momentum = page.getByRole('slider', { name: /Throw momentum/ });
+  await momentum.fill('180');
+  await travel.fill('1280');
+  await page.getByRole('button', { name: 'Replay all' }).click();
+  const intro = page.locator('.hero-intro');
+  await expect(intro).toHaveCSS('--travel', '1280ms', { timeout: 15000 });
+  await expect(intro).toHaveAttribute('data-solid', 'true', { timeout: 15000 });
+  await page.getByRole('button', { name: 'Replay ripple' }).click();
+  await expect(intro).not.toHaveAttribute('data-solid');
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.getByRole('button', { name: 'Copy JSON' }).click();
+  await expect(page.getByRole('button', { name: 'Copied!' })).toBeVisible();
+  const json = await page.evaluate(() => navigator.clipboard.readText());
+  expect(JSON.parse(json)).toMatchObject({
+    travelMs: 1280,
+    stiffness: 840,
+    damping: 17,
+    throwMomentum: 180,
+  });
+  await page.getByRole('button', { name: 'Reset' }).click();
+  await expect(travel).toHaveValue('1620');
+  await expect(momentum).toHaveValue('140');
+});
+
+test('the portrait keeps its shadow and reveals its bounds only at contact', async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(window, 'WebGL2RenderingContext', {
+      value: undefined,
+    }),
+  );
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const piece = page.locator('.portrait-piece');
+  const bounds = page.locator('.portrait-bounds');
+  const handle = page.getByRole('button', { name: /Move portrait/ });
+  await expect(handle).toBeVisible({ timeout: 15000 });
+  const shadow = piece.locator('.portrait-shadow');
+  await shadow.evaluate(async (node) => {
+    await Promise.all(node.getAnimations().map((a) => a.finished));
+  });
+  await expect(shadow).toBeVisible();
+  await expect(shadow).toHaveCSS('filter', /blur/);
+  expect(
+    await shadow.evaluate(
+      (node) => getComputedStyle(node, '::before').maskImage,
+    ),
+  ).toContain('resume-face.webp');
+  const rect = (await handle.boundingBox())!;
+  const x = rect.x + rect.width / 2;
+  const y = rect.y + rect.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - 6, y + 5);
+  await expect(bounds).toBeHidden();
+  await page.mouse.move(x - rect.width, y);
+  await expect(bounds).toBeVisible();
+  expect(
+    Math.abs((await handle.boundingBox())!.x - (await bounds.boundingBox())!.x),
+  ).toBeLessThan(2);
+  await page.mouse.move(x, y);
+  await expect(bounds).toBeHidden();
+  await page.mouse.up();
+  await handle.press('Escape');
+  await handle.press('ArrowRight');
+  await expect
+    .poll(() =>
+      piece.evaluate((node) =>
+        Math.abs(parseFloat(node.style.getPropertyValue('--roll'))),
+      ),
+    )
+    .toBeGreaterThan(0.03);
+  await expect(bounds).toBeVisible();
+  await expect(bounds).toBeHidden();
+  // The head must travel back off the wall after the collision.
+  await expect
+    .poll(async () => (await handle.boundingBox())!.x)
+    .toBeLessThan(rect.x);
+  await handle.press('Escape');
+  await expect
+    .poll(async () => (await handle.boundingBox())!.x)
+    .toBeCloseTo(rect.x, 0);
 });
