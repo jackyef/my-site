@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode, type RefObject } from 'react';
+
 import type { PortraitMotion } from './portraitMotion';
 
 const arrows: Record<string, [number, number]> = {
