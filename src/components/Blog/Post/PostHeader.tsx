@@ -15,13 +15,15 @@ export const PostHeader = ({ meta, link }: Props) => {
   const isBlogPost = link.startsWith('/posts/');
 
   return (
-    <header className="mb-8">
+    <header className="article-heading mb-8">
       {isBlogPost && (
         <Flipped flipId={`${meta.title}-meta`} spring="noWobble" stagger>
           <div className="flex items-center gap-2 mb-3 flex-wrap">
             <span className="eyebrow">{formatPostDate(meta.date, true)}</span>
-            <span className="text-(--color-ink-4) text-[11px]">&middot;</span>
-            <span className="text-[12px] text-(--color-ink-3) font-medium">
+            <span className="text-(--color-content-decorative) text-[11px]">
+              &middot;
+            </span>
+            <span className="text-[12px] text-(--color-content-tertiary) font-medium">
               {meta.readingTime}
             </span>
           </div>
@@ -42,7 +44,7 @@ export const PostHeader = ({ meta, link }: Props) => {
       </Flipped>
 
       {isBlogPost && meta.tags.length > 0 && (
-        <div className="flex gap-1.5 mt-3">
+        <div className="flex flex-wrap gap-1.5 mt-3">
           {/* The chip is the visual, the link inside it is the target — so the
               link takes the touch padding and the chip absorbs it with
               negative margin, keeping the pill the size it looks. */}

@@ -3,5 +3,5 @@ interface Props {
 }
 
 export const ControlsContainer = ({ children }: Props) => {
-  return <div className="flex space-x-4">{children}</div>;
+  return <div className="flex items-center gap-3">{children}</div>;
 };

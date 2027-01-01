@@ -3,12 +3,13 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
 import type { Post } from '@/blog/types';
+import { Button } from '@/components/common/Button';
 import { SectionLabel } from '@/components/common/SectionLabel';
 
 import { PostRow } from '../PostRow';
 
 const action =
-  'inline-flex items-center justify-center gap-2 rounded-lg min-h-11 px-3 cursor-pointer text-[13px] font-medium text-(--color-accent-text) hover:bg-(--color-bg-hover)';
+  'inline-flex items-center justify-center gap-2 rounded-lg min-h-11 px-3 cursor-pointer text-[13px] font-medium text-(--color-accent-text) hover:bg-(--color-surface-hover)';
 
 export function ArticleFooter({ post }: { post: Post }) {
   const [nativeShare, setNativeShare] = useState(false);
@@ -41,8 +42,13 @@ export function ArticleFooter({ post }: { post: Post }) {
 
   return (
     <footer className="mt-8 border-t border-(--color-border) pt-3 print:hidden">
-      <div className="flex items-center flex-wrap gap-1 -mx-3">
-        <button className={action + ' min-w-26'} onClick={copy}>
+      <div className="flex items-center flex-wrap gap-3">
+        <Button
+          variant="secondary"
+          size="sm"
+          aria-label={status === 'copied' ? 'Copied' : 'Copy link'}
+          onClick={copy}
+        >
           {status === 'copied' ? (
             <CheckIcon size={15} className="copy-confirmation" aria-hidden />
           ) : (
@@ -51,12 +57,17 @@ export function ArticleFooter({ post }: { post: Post }) {
           <span aria-live="polite">
             {status === 'copied' ? 'Copied' : 'Copy link'}
           </span>
-        </button>
+        </Button>
         {nativeShare && (
-          <button className={action} onClick={share}>
+          <Button
+            variant="secondary"
+            size="sm"
+            aria-label="Share"
+            onClick={share}
+          >
             <ShareIcon size={15} />
             Share
-          </button>
+          </Button>
         )}
         <Link className={action + ' ml-auto'} href="/blog">
           All writings <ArrowRightIcon size={15} />
@@ -66,7 +77,7 @@ export function ArticleFooter({ post }: { post: Post }) {
         <label className="block text-sm">
           Copy this link
           <input
-            className="mt-2 block w-full p-2 border border-(--color-border) rounded-lg text-base"
+            className="mt-2 block w-full p-3 bg-surface-hover shadow-inset rounded-xl text-base"
             readOnly
             value={url}
             onFocus={(event) => event.target.select()}

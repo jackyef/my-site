@@ -1,3 +1,7 @@
+import { PauseIcon, PlayIcon } from 'lucide-react';
+
+import { Button } from '@/components/common/Button';
+
 interface Props {
   isPlaying: boolean;
   onPause: () => void;
@@ -11,20 +15,15 @@ export const PlayPauseButton = ({
   onPlay,
   isDisabled = false,
 }: Props) => {
+  const Icon = isPlaying ? PauseIcon : PlayIcon;
   return (
-    <button
+    <Button
+      size="icon"
       aria-label={isPlaying ? 'Pause' : 'Play'}
-      className="px-2 text-(--color-ink)"
       disabled={isDisabled}
-      onClick={() => {
-        if (isPlaying) {
-          onPause();
-        } else {
-          onPlay();
-        }
-      }}
+      onClick={isPlaying ? onPause : onPlay}
     >
-      {isPlaying ? '⏸️' : '▶️'}
-    </button>
+      <Icon fill="currentColor" aria-hidden />
+    </Button>
   );
 };

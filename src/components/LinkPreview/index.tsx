@@ -11,7 +11,7 @@ export const LinkPreview = ({ href }: Props) => {
 
   return (
     <span
-      className="flex flex-col gap-2 w-[300px] max-w-full mx-auto rounded-2xl p-3 bg-(--color-bg-panel) shadow-md text-sm font-normal animate-[pop-in_0.3s_both]"
+      className="flex flex-col gap-2 w-[300px] max-w-full mx-auto rounded-2xl p-3 bg-(--color-surface-raised) shadow-md text-sm font-normal animate-[pop-in_0.3s_both]"
       style={{
         transformOrigin: 'var(--radix-tooltip-content-transform-origin)',
       }}
@@ -25,10 +25,12 @@ export const LinkPreview = ({ href }: Props) => {
           loading="lazy"
         />
       )}
-      <span className="text-[14px] font-bold text-(--color-ink)">
+      <span className="text-[14px] font-bold text-(--color-content-primary)">
         {data.title}
       </span>
-      <span className="text-(--color-ink-3)">{data.description}</span>
+      <span className="text-(--color-content-tertiary)">
+        {data.description}
+      </span>
     </span>
   );
 };

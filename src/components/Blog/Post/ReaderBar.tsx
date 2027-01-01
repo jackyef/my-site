@@ -25,9 +25,9 @@ import { TableOfContents } from './TableOfContents';
 import { useReadingProgress } from './useReadingProgress';
 
 const control =
-  'inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg px-2 cursor-pointer text-(--color-ink-2) hover:bg-(--color-bg-hover) data-open:bg-(--color-bg-active) disabled:opacity-40';
+  'reader-key inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg px-2 cursor-pointer text-(--color-content-secondary) hover:bg-(--color-surface-hover) data-open:bg-(--color-surface-selected) disabled:opacity-40';
 const panel =
-  'absolute top-full mt-1 rounded-xl border border-(--color-border) bg-(--color-bg-panel) shadow-(--shadow-lg) max-h-[65dvh] overflow-y-auto overscroll-contain';
+  'control-menu absolute top-full mt-2 shadow-(--shadow-overlay) max-h-[65dvh] overflow-y-auto overscroll-contain';
 
 function ReadingSettings() {
   const { pairing, setPairing } = useFontPairing();
@@ -119,7 +119,7 @@ export function ReaderBar({
 }) {
   const { progress, saved, resume } = useReadingProgress(post.link, prose);
   return (
-    <div className="sticky top-0 z-(--z-sticky) shrink-0 bg-(--color-bg) border-b border-(--color-border) print:hidden">
+    <div className="sticky top-0 z-(--z-sticky) shrink-0 bg-(--color-surface-page) border-b border-(--color-border) print:hidden">
       <div
         role="progressbar"
         aria-label="Reading progress"
@@ -163,7 +163,7 @@ export function ReaderBar({
             Resume {Math.round(saved * 100)}%
           </button>
         ) : (
-          <span className="tabular-nums text-(--color-ink-3) px-1">
+          <span className="tabular-nums text-(--color-content-tertiary) px-1">
             {progress}%
           </span>
         )}

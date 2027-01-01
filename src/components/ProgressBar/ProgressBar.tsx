@@ -25,7 +25,7 @@ export const ProgressBar = ({ value = 0, indeterminate = false }: Props) => {
 
   return (
     <div
-      className="overflow-hidden h-2 text-xs flex w-full rounded bg-(--color-bg-hover)"
+      className="overflow-hidden h-2 text-xs flex w-full rounded bg-(--color-surface-hover)"
       role="progressbar"
       style={{
         // We are not transforming this element,

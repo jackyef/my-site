@@ -68,7 +68,7 @@ export default function BlogPage({ writings }: Props) {
 
         {tags.length > 0 && (
           <div className="mb-4">
-            <TextLink standalone className="text-[13px]" href="/blog">
+            <TextLink standalone href="/blog">
               ← Clear filter
             </TextLink>
           </div>
@@ -76,12 +76,12 @@ export default function BlogPage({ writings }: Props) {
 
         <div
           role="search"
-          className="flex items-center gap-2 rounded-xl border border-(--color-border-hi) bg-(--color-bg-panel) pl-3 focus-within:outline-2 focus-within:outline-(--color-focus-ring) mb-3"
+          className="flex items-center gap-3 rounded-capsule shadow-inset bg-surface-sidebar pl-5 pr-1 py-1 focus-within:outline-2 focus-within:outline-(--color-focus-ring) mb-3"
         >
           <SearchIcon
             size={17}
             aria-hidden="true"
-            className="shrink-0 text-(--color-ink-3)"
+            className="shrink-0 text-(--color-content-tertiary)"
           />
           <input
             ref={input}
@@ -90,13 +90,13 @@ export default function BlogPage({ writings }: Props) {
             placeholder="Search titles, tags, publications"
             value={query}
             onChange={(event) => updateQuery(event.target.value)}
-            className="min-w-0 flex-1 h-11 bg-transparent text-base md:text-sm placeholder:text-(--color-ink-3) focus-visible:outline-none [&::-webkit-search-cancel-button]:hidden"
+            className="min-w-0 flex-1 h-11 bg-transparent text-base md:text-sm placeholder:text-(--color-content-tertiary) focus-visible:outline-none [&::-webkit-search-cancel-button]:hidden"
           />
           {query && (
             <button
               type="button"
               aria-label="Clear search"
-              className="grid size-11 place-items-center rounded-xl text-(--color-ink-3) hover:text-(--color-ink) cursor-pointer"
+              className="grid size-11 place-items-center rounded-xl text-(--color-content-tertiary) hover:text-(--color-content-primary) cursor-pointer"
               onClick={() => {
                 updateQuery('');
                 input.current?.focus();
@@ -109,7 +109,7 @@ export default function BlogPage({ writings }: Props) {
 
         <p
           role="status"
-          className="text-[13px] text-(--color-ink-3) tabular-nums py-2 border-b border-(--color-border)"
+          className="text-[13px] text-(--color-content-tertiary) tabular-nums py-2 border-b border-(--color-border)"
         >
           {filteredWritings.length
             ? filteredWritings.length === 1
