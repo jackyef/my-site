@@ -13,6 +13,27 @@ export const defaults = {
 
 export type PortraitMotion = typeof defaults;
 
+// The baked head stores depth in red and grazing edges in green. Project
+// the grid onto that surface at the paper's 32px pitch, with at least four
+// cells across even the smallest portrait. Only the alpha channel is animated.
+function drawGrid(src: Uint8ClampedArray, size: number, ratio: number) {
+  const step = Math.min(32 * ratio, size / 4.5);
+  const distance = (p: number) => Math.abs(p - Math.round(p / step) * step);
+  for (let i = 0; i < size * size; i++) {
+    const index = 4 * i;
+    if (!src[index + 3]) continue;
+    const depth = (src[index] / 255 - 0.62) * size;
+    const x = (i % size) - size / 2 + 0.28 * depth;
+    const y = Math.floor(i / size) - size / 2 + 0.24 * depth;
+    const line = Math.max(
+      0,
+      Math.min(1, 1.15 - Math.min(distance(x), distance(y)) / ratio),
+    );
+    src[index + 3] *=
+      0.06 + Math.max(0.85 * line, (0.92 * src[index + 1]) / 255);
+  }
+}
+
 // Sample the blueprint along rays from the impact. Only the band immediately
 // behind the crest is displaced, so the rest of the drawing stays registered.
 function gridPainter(
@@ -31,6 +52,7 @@ function gridPainter(
   ctx.drawImage(image, 0, 0, size, size);
   const src = ctx.getImageData(0, 0, size, size).data;
   ctx.clearRect(0, 0, size, size);
+  drawGrid(src, size, ratio);
   const frame = ctx.createImageData(size, size);
   const distances = new Float32Array(size * size);
   const originX = x * ratio;

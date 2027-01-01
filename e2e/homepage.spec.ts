@@ -84,3 +84,42 @@ test('portrait controls replay and copy the selected settings', async ({
   await page.getByRole('button', { name: 'Reset' }).click();
   await expect(travel).toHaveValue('1620');
 });
+
+test('the portrait keeps its shadow and reveals its bounds only at contact', async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(window, 'WebGL2RenderingContext', {
+      value: undefined,
+    }),
+  );
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const piece = page.locator('.portrait-piece');
+  const bounds = page.locator('.portrait-bounds');
+  const handle = page.getByRole('button', { name: /Move portrait/ });
+  await expect(handle).toBeVisible({ timeout: 15000 });
+  await piece.evaluate(async (node) => {
+    await Promise.all(node.getAnimations().map((a) => a.finished));
+  });
+  await expect(piece).toHaveCSS('filter', /drop-shadow/);
+  const rect = (await handle.boundingBox())!;
+  const x = rect.x + rect.width / 2;
+  const y = rect.y + rect.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - 6, y + 5);
+  await expect(bounds).toBeHidden();
+  await page.mouse.move(x - rect.width, y);
+  await expect(bounds).toBeVisible();
+  expect(
+    Math.abs((await handle.boundingBox())!.x - (await bounds.boundingBox())!.x),
+  ).toBeLessThan(2);
+  await page.mouse.move(x, y);
+  await expect(bounds).toBeHidden();
+  await page.mouse.move(x, y + rect.height);
+  await expect(bounds).toBeVisible();
+  await page.mouse.up();
+  await expect(bounds).toBeHidden();
+  await expect(piece).toHaveCSS('translate', 'none');
+});

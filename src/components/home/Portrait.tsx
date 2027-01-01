@@ -1,7 +1,6 @@
-import { SmartphoneIcon, SmartphoneNfcIcon } from 'lucide-react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Group, MathUtils } from 'three';
+import { Group } from 'three';
 
 import { AvatarHead } from '@/components/resume/CozyRoom/AvatarHead';
 import { SceneErrorBoundary } from '@/components/resume/SceneErrorBoundary';
@@ -40,15 +39,7 @@ const lighting = {
 };
 const rest = { yaw: -0.29, pitch: 0.04 };
 
-function Head({
-  theme,
-  ready,
-  tilt,
-}: {
-  theme: Theme;
-  ready: () => void;
-  tilt: boolean;
-}) {
+function Head({ theme, ready }: { theme: Theme; ready: () => void }) {
   const head = useRef<Group>(null);
   const target = useRef(rest);
   const reduced = useRef(false);
@@ -63,9 +54,7 @@ function Head({
 
   useEffect(() => {
     const canvas = gl.domElement;
-    let neutral: { x: number; y: number } | undefined;
     const reset = () => {
-      neutral = undefined;
       target.current = rest;
       invalidate();
     };
@@ -101,41 +90,17 @@ function Head({
       };
       invalidate();
     }
-    function orient({ beta, gamma }: DeviceOrientationEvent) {
-      if (beta === null || gamma === null || !canTrack()) return;
-      // Calibrate relative to the user's grip and rotate the axes for landscape.
-      const angle = MathUtils.degToRad(screen.orientation?.angle ?? 0);
-      const x = gamma * Math.cos(angle) + beta * Math.sin(angle);
-      const y = beta * Math.cos(angle) - gamma * Math.sin(angle);
-      neutral ??= { x, y };
-      const yaw = 0.46 * Math.tanh((x - neutral.x) / 24);
-      const pitch = rest.pitch + 0.26 * Math.tanh((y - neutral.y) / 22);
-      if (
-        Math.abs(target.current.yaw - yaw) +
-          Math.abs(target.current.pitch - pitch) <
-        0.006
-      )
-        return;
-      target.current = { yaw, pitch };
-      invalidate();
-    }
-    if (tilt) {
-      window.addEventListener('deviceorientation', orient);
-      screen.orientation?.addEventListener('change', reset);
-    }
     window.addEventListener('pointermove', follow, { passive: true });
     document.documentElement.addEventListener('pointerleave', reset);
     window.addEventListener('blur', reset);
     return () => {
       preference.removeEventListener('change', syncMotion);
       observer.disconnect();
-      window.removeEventListener('deviceorientation', orient);
-      screen.orientation?.removeEventListener('change', reset);
       window.removeEventListener('pointermove', follow);
       document.documentElement.removeEventListener('pointerleave', reset);
       window.removeEventListener('blur', reset);
     };
-  }, [gl, invalidate, tilt]);
+  }, [gl, invalidate]);
 
   const velocity = useRef({ yaw: 0, pitch: 0 });
   const painted = useRef(false);
@@ -203,28 +168,6 @@ export default function Portrait() {
   const { theme } = useTheme();
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [tilt, setTilt] = useState(false);
-  const [denied, setDenied] = useState(false);
-  async function toggleTilt() {
-    const sensor =
-      window.DeviceOrientationEvent as typeof DeviceOrientationEvent & {
-        requestPermission?: () => Promise<PermissionState>;
-      };
-    try {
-      if (
-        !tilt &&
-        sensor.requestPermission &&
-        (await sensor.requestPermission()) !== 'granted'
-      ) {
-        setDenied(true);
-        return;
-      }
-      setDenied(false);
-      setTilt(!tilt);
-    } catch {
-      setDenied(true);
-    }
-  }
   if (!theme || failed || !window.WebGL2RenderingContext) return null;
   return (
     <SceneErrorBoundary onError={() => setFailed(true)}>
@@ -243,25 +186,8 @@ export default function Portrait() {
             );
           }}
         >
-          <Head tilt={tilt} theme={theme} ready={() => setReady(true)} />
+          <Head theme={theme} ready={() => setReady(true)} />
         </Canvas>
-        {ready && window.DeviceOrientationEvent && (
-          <button
-            type="button"
-            className="portrait-tilt"
-            aria-label="Follow device tilt"
-            aria-pressed={tilt}
-            onClick={toggleTilt}
-          >
-            {denied ? (
-              <span role="status">Tilt blocked</span>
-            ) : tilt ? (
-              <SmartphoneNfcIcon size={16} />
-            ) : (
-              <SmartphoneIcon size={16} />
-            )}
-          </button>
-        )}
       </div>
     </SceneErrorBoundary>
   );

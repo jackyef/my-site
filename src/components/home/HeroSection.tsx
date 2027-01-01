@@ -5,6 +5,7 @@ import { useRouter } from 'next/router';
 
 import { Heading } from '@/components/common/Heading';
 
+import { DraggablePortrait } from './DraggablePortrait';
 import { HeroCTA } from './HeroCTA';
 import { defaults, playRipple, type PortraitMotion } from './portraitMotion';
 
@@ -24,7 +25,7 @@ export function HeroSection() {
   const source = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const image = new window.Image();
-    image.src = '/avatar/blueprint.png';
+    image.src = '/avatar/portrait-depth.png';
     blueprint.current = image;
     return () => stop.current?.();
   }, []);
@@ -70,15 +71,18 @@ export function HeroSection() {
       <span aria-hidden ref={grid} className="hero-grid blueprint-bg" />
       <div ref={intro} className="hero-intro">
         <div ref={portrait} className="hero-portrait">
-          <Image
-            src="/avatar/resume-face.webp"
-            alt=""
-            width={720}
-            height={720}
-            unoptimized
-            loading="eager"
-          />
-          <Portrait />
+          <DraggablePortrait>
+            <Image
+              draggable={false}
+              src="/avatar/resume-face.webp"
+              alt=""
+              width={720}
+              height={720}
+              unoptimized
+              loading="eager"
+            />
+            <Portrait />
+          </DraggablePortrait>
           <canvas
             aria-hidden
             className="portrait-grid"

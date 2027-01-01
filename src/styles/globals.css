@@ -368,38 +368,54 @@ h2 em {
   inset: 0;
 }
 
-.portrait-tilt {
-  display: none;
+.portrait-bounds {
+  position: absolute;
+  inset: -16% -8%;
+  visibility: hidden;
+  border: 1px dashed var(--color-accent);
+  border-radius: 4px;
 }
 
-@media (any-pointer: coarse) and (prefers-reduced-motion: no-preference) {
-  [data-solid] .portrait-tilt {
-    display: grid;
-    place-items: end;
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    cursor: pointer;
-    pointer-events: auto;
-    color: var(--color-ink-3);
-  }
-  .portrait-tilt[aria-pressed=true] {
-    color: var(--color-accent-text);
-  }
+.portrait-bounds[data-contact] {
+  visibility: visible;
 }
 
-.hero-portrait > img {
+.portrait-piece {
+  position: relative;
+  user-select: none;
+  /* Keep the contact shadow on the silhouette even after the drop ends. */
+  --paper-shadow: drop-shadow(0 4px 3px color-mix(in srgb, black 24%, transparent))
+    drop-shadow(0 12px 10px color-mix(in srgb, black 19%, transparent));
+  filter: var(--paper-shadow);
+}
+
+:is([data-theme='dim'], [data-theme='dark']) .portrait-piece {
+  --paper-shadow: drop-shadow(0 4px 3px color-mix(in srgb, black 85%, transparent))
+    drop-shadow(0 12px 10px color-mix(in srgb, black 75%, transparent));
+}
+
+.portrait-piece > img {
   outline: none;
 }
 
-.hero-portrait:has([data-ready=true]) img {
+.portrait-piece:has([data-ready=true]) img {
   visibility: hidden;
 }
 
-.hero-portrait > img,
-.portrait-live > div {
-  filter: drop-shadow(0 3px 2px color-mix(in srgb, black 16%, transparent))
-    drop-shadow(0 9px 9px color-mix(in srgb, black 13%, transparent));
+.portrait-grip {
+  position: absolute;
+  inset: 6% 8% 15%;
+  width: 84%;
+  height: 79%;
+  touch-action: none;
+  pointer-events: auto;
+  cursor: grab;
+  border-radius: 50%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.portrait-grip:active {
+  cursor: grabbing;
 }
 
 @property --impact-radius {
@@ -444,18 +460,19 @@ h2 em {
     z-index: -1;
     animation: portrait-impact 820ms cubic-bezier(.16,.6,.32,1) both;
   }
-  [data-solid]:not([data-landed]) .hero-portrait > img,
-  [data-solid]:not([data-landed]) .portrait-live > div {
+  [data-solid]:not([data-landed]) .portrait-piece {
     filter: drop-shadow(0 20px 16px color-mix(in srgb, black 22%, transparent));
   }
-  [data-landed] .hero-portrait > img,
-  [data-landed] .portrait-live > div {
+  [data-landed] .portrait-piece {
     animation: contact-shadow 380ms ease-out;
   }
   .hero-portrait {
     transform: scale(var(--portrait-scale, 1));
   }
-  .hero-portrait > * {
+  .hero-intro:not([data-landed]) .portrait-grip {
+    visibility: hidden;
+  }
+  .hero-portrait > :not(.portrait-bounds) {
     opacity: 0;
   }
   [data-ripple] .portrait-grid {
@@ -465,9 +482,12 @@ h2 em {
   [data-solid] .portrait-grid {
     animation: grid-release 65ms ease-out forwards;
   }
-  [data-solid] .hero-portrait > * {
+  [data-solid] .hero-portrait > :not(.portrait-bounds) {
     opacity: 1;
     transition: opacity 65ms ease-out;
+  }
+  [data-solid] .hero-portrait > .portrait-piece:not([data-dragging]) {
+    transition: opacity 65ms ease-out, translate 460ms cubic-bezier(.2, 1.45, .4, 1);
   }
 }
 
@@ -478,7 +498,8 @@ h2 em {
 
 @keyframes contact-shadow {
   from { filter: drop-shadow(0 2px 1px color-mix(in srgb, black 32%, transparent)); }
-  38% { filter: drop-shadow(0 7px 6px color-mix(in srgb, black 25%, transparent)); }
+  38% { filter: drop-shadow(0 15px 12px color-mix(in srgb, black 35%, transparent)); }
+  to { filter: var(--paper-shadow); }
 }
 
 @keyframes wave-fade {
