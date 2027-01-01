@@ -39,13 +39,21 @@ test('the blueprint effect respects reduced motion', async ({ page }) => {
 
 test('the portrait materializes even without WebGL', async ({ page }) => {
   await page.addInitScript(() => {
-    Object.defineProperty(window, 'WebGL2RenderingContext', { value: undefined });
+    Object.defineProperty(window, 'WebGL2RenderingContext', {
+      value: undefined,
+    });
   });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
   const portrait = page.locator('.hero-portrait');
-  await expect(portrait).toHaveAttribute('data-solid', 'false');
+  const intro = page.locator('.hero-intro');
+  await expect(intro).not.toHaveAttribute('data-ripple');
   await expect(portrait.locator('img')).toHaveCSS('opacity', '0');
+  await expect(intro).toHaveAttribute('data-ripple', 'true', {
+    timeout: 10000,
+  });
+  await expect(intro).toHaveCSS('animation-name', 'hero-wave');
+  await expect(portrait).toHaveCSS('animation-name', 'portrait-pop');
   await expect(portrait.locator('img')).toHaveCSS('opacity', '1', {
     timeout: 10000,
   });

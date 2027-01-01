@@ -61,9 +61,9 @@ function rrect(w: number, h: number, r: number) {
 //   5  done — interactive
 // ────────────────────────────────────────────
 
-type Props = { onSettled: () => void };
+type Props = { onImpact: (button: HTMLDivElement) => void };
 
-export function HeroCTA({ onSettled }: Props) {
+export function HeroCTA({ onImpact }: Props) {
   const [reduceMotion, setReduceMotion] = useState(false);
 
   useEffect(() => {
@@ -85,10 +85,10 @@ export function HeroCTA({ onSettled }: Props) {
     );
   }
 
-  return <AnimatedHeroCTA onSettled={onSettled} />;
+  return <AnimatedHeroCTA onImpact={onImpact} />;
 }
 
-function AnimatedHeroCTA({ onSettled }: Props) {
+function AnimatedHeroCTA({ onImpact }: Props) {
   const maskId = useId();
   const [scope, animate] = useAnimate<HTMLDivElement>();
   const [dims, setDims] = useState({ w: 0, h: 0 });
@@ -161,8 +161,9 @@ function AnimatedHeroCTA({ onSettled }: Props) {
       if (cancelled) return;
 
       // Phase 4: drop — spring settle + corners round on impact
-      setPhase(4);
       if (!scope.current || cancelled) return;
+      setPhase(4);
+      onImpact(scope.current);
       await animate(
         scope.current,
         { scale: 1 },
@@ -171,14 +172,13 @@ function AnimatedHeroCTA({ onSettled }: Props) {
       if (cancelled) return;
 
       setPhase(5);
-      onSettled();
     })();
 
     return () => {
       cancelled = true;
       timers.forEach(clearTimeout);
     };
-  }, [hasSize, animate, scope, onSettled]);
+  }, [hasSize, animate, scope, onImpact]);
 
   const raised = phase >= 3;
   const dropped = phase >= 4;

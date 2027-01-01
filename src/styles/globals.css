@@ -337,6 +337,7 @@ h2 em {
 }
 
 .hero-intro {
+  position: relative;
   display: flex;
   flex-direction: row-reverse;
   align-items: center;
@@ -371,35 +372,86 @@ h2 em {
   visibility: hidden;
 }
 
+@property --wave-radius {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .hero-intro[data-ripple] {
+    --travel: 780ms;
+    --pop: calc(var(--travel) + 220ms);
+    animation: hero-wave var(--travel) 60ms cubic-bezier(.25, .35, .5, 1) both;
+  }
+
+  .hero-intro[data-ripple]::before {
+    content: '';
+    position: absolute;
+    inset: -16px;
+    pointer-events: none;
+    background: var(--color-accent);
+    /* Fade the arc into the page before it reaches the hero edges. */
+    mask:
+      linear-gradient(to right, transparent, black 24px, black calc(100% - 24px), transparent),
+      linear-gradient(to bottom, transparent, black 24px, black calc(100% - 24px), transparent),
+      radial-gradient(circle at calc(var(--wave-x) + 16px) calc(var(--wave-y) + 16px),
+      transparent calc(var(--wave-radius) - 46px),
+      rgb(0 0 0 / 15%) calc(var(--wave-radius) - 4px),
+      black calc(var(--wave-radius) - 2px),
+      transparent var(--wave-radius));
+    mask-composite: intersect;
+    animation: wave-fade var(--travel) 60ms both;
+  }
+
   .hero-portrait::before {
     content: '';
     position: absolute;
     inset: 0;
     background: var(--color-accent);
     mask: url('/avatar/blueprint.png') center / contain no-repeat;
-    opacity: 0.65;
-    transition: opacity 120ms ease-out;
-  }
-  .hero-portrait[data-solid=true]::before {
-    opacity: 0;
+    clip-path: circle(var(--wave-radius, 0px) at var(--wave-x, 0px) var(--wave-y, 0px));
   }
   .hero-portrait > * {
     opacity: 0;
-    transition: opacity 140ms ease-out;
   }
-  .hero-portrait[data-solid=true] > * {
+  [data-ripple] .hero-portrait::before {
+    animation: grid-pulse 480ms calc(var(--travel) - 180ms) both;
+  }
+  [data-ripple] .hero-portrait {
+    animation: portrait-pop 720ms calc(var(--pop) - 240ms) both;
+  }
+  [data-ripple] .hero-portrait > * {
     opacity: 1;
+    transition: opacity 80ms var(--pop);
   }
-  .hero-portrait[data-solid=true] {
-    animation: portrait-pop 360ms ease-out;
-  }
+}
+
+@keyframes hero-wave {
+  from { --wave-radius: 0px; }
+  to { --wave-radius: var(--wave-end); }
+}
+
+@keyframes wave-fade {
+  0%, 100% { opacity: 0; }
+  10% { opacity: 0.52; }
+  75% { opacity: 0.28; }
+}
+
+@keyframes grid-pulse {
+  0% { opacity: 0.65; }
+  30% { opacity: 1; }
+  56% { opacity: 0.6; }
+  83% { opacity: 1; }
+  100% { opacity: 0; }
 }
 
 @keyframes portrait-pop {
   0% { transform: scale(1); }
-  18% { transform: scale(0.97); }
-  55% { transform: scale(1.035); }
+  33% { transform: scale(1.095); }
+  50% { transform: scale(0.94); }
+  68% { transform: scale(1.035); }
+  84% { transform: scale(0.988); }
   100% { transform: scale(1); }
 }
 

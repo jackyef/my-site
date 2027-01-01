@@ -1,6 +1,6 @@
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useRef } from 'react';
 
 import { Heading } from '@/components/common/Heading';
 
@@ -9,8 +9,30 @@ import { HeroCTA } from './HeroCTA';
 const Portrait = dynamic(() => import('./Portrait'), { ssr: false });
 
 export function HeroSection() {
-  const [solid, setSolid] = useState(false);
-  const reveal = useCallback(() => setSolid(true), []);
+  const intro = useRef<HTMLDivElement>(null);
+  const portrait = useRef<HTMLDivElement>(null);
+  const ripple = useCallback((button: HTMLDivElement) => {
+    const stage = intro.current;
+    const face = portrait.current;
+    if (!stage || !face) return;
+
+    // The wave and the blueprint clip share a radius, but have different origins.
+    const source = button.getBoundingClientRect();
+    const target = face.getBoundingClientRect();
+    const x = source.left + source.width / 2;
+    const y = source.top + source.height / 2;
+    for (const layer of [stage, face]) {
+      const rect = layer.getBoundingClientRect();
+      layer.style.setProperty('--wave-x', x - rect.left + 'px');
+      layer.style.setProperty('--wave-y', y - rect.top + 'px');
+    }
+    const distance = Math.hypot(
+      target.left + target.width / 2 - x,
+      target.top + target.height / 2 - y,
+    );
+    stage.style.setProperty('--wave-end', distance + target.width * 0.6 + 'px');
+    stage.dataset.ripple = 'true';
+  }, []);
   const grid = useRef<HTMLSpanElement>(null);
   return (
     <div
@@ -28,8 +50,8 @@ export function HeroSection() {
       }}
     >
       <span aria-hidden ref={grid} className="hero-grid blueprint-bg" />
-      <div className="hero-intro">
-        <div className="hero-portrait" aria-hidden data-solid={solid}>
+      <div ref={intro} className="hero-intro">
+        <div ref={portrait} className="hero-portrait" aria-hidden>
           <Image
             src="/avatar/resume-face.webp"
             alt=""
@@ -70,7 +92,7 @@ export function HeroSection() {
 
           {/* CTAs */}
           <div className="flex gap-2.5 flex-wrap">
-            <HeroCTA onSettled={reveal} />
+            <HeroCTA onImpact={ripple} />
           </div>
         </div>
       </div>
