@@ -133,6 +133,7 @@ export function playRipple(
   stage.style.setProperty('--wave-x', x - bounds.left + 'px');
   stage.style.setProperty('--wave-y', y - bounds.top + 'px');
   stage.style.setProperty('--travel', settings.travelMs + 'ms');
+  stage.style.setProperty('--grow-time', settings.growMs + 'ms');
   stage.dataset.ripple = 'true';
   let spring: ReturnType<typeof animate> | undefined;
   const scale = (value: number) => {
