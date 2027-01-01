@@ -1,7 +1,9 @@
+import type { LayoutStyle } from '../ComponentMeta';
+
 export const Mark = ({
   children,
   ...props
-}: React.ComponentPropsWithoutRef<'mark'>) => {
+}: React.ComponentPropsWithoutRef<'mark'> & { style?: LayoutStyle }) => {
   return (
     <mark {...props}>
       <span>{children}</span>
@@ -24,7 +26,7 @@ export const Mark = ({
         mark span {
           background: linear-gradient(
               120deg,
-              var(--color-accent-l) 50%,
+              var(--color-accent-tint) 50%,
               transparent 50%
             )
             110% 0 / 220% 100% no-repeat;

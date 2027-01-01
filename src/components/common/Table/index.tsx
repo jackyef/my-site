@@ -2,6 +2,8 @@ import { type ComponentPropsWithoutRef } from 'react';
 
 import { cn } from '@/utils/styles/classNames';
 
+import type { LayoutStyle } from '../ComponentMeta';
+
 /**
  * Every part takes the props of the element it renders, so callers can pass
  * className, colSpan, scope and the rest through.
@@ -15,9 +17,9 @@ export const Table = ({
   children,
   className,
   ...rest
-}: ComponentPropsWithoutRef<'table'>) => {
+}: ComponentPropsWithoutRef<'table'> & { style?: LayoutStyle }) => {
   return (
-    <div className="mt-10 bg-(--color-bg-panel) border border-(--color-border) rounded-lg not-prose overflow-x-auto">
+    <div className="mt-10 card not-prose overflow-x-auto">
       <table className={cn('min-w-full', className)} {...rest}>
         {children}
       </table>
@@ -38,7 +40,7 @@ Table.Th = ({
     <th
       scope="col"
       className={cn(
-        'py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-(--color-ink) sm:pl-6 first:rounded-tl-lg last:rounded-tr-lg',
+        'py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-(--color-content-primary) sm:pl-6 first:rounded-tl-lg last:rounded-tr-lg',
         className,
       )}
       {...rest}
@@ -56,7 +58,7 @@ Table.Td = ({
   return (
     <td
       className={cn(
-        'relative py-4 pl-4 pr-3 text-sm text-(--color-ink-2) sm:pl-6',
+        'relative py-4 pl-4 pr-3 text-sm text-(--color-content-secondary) sm:pl-6',
         className,
       )}
       {...rest}
@@ -74,7 +76,7 @@ Table.THead = ({
   return (
     <thead
       className={cn(
-        'bg-(--color-bg-hover) border-b border-(--color-border)',
+        'bg-(--color-surface-hover) border-b border-(--color-border)',
         className,
       )}
       {...rest}

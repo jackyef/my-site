@@ -4,11 +4,14 @@ import { cn } from '@/utils/styles/classNames';
 type TextVariant = 'lead' | 'body' | 'body-sm' | 'caption' | 'caption-sm';
 type TextColor = 'ink' | 'ink-2' | 'ink-3' | 'ink-4' | 'accent';
 
+import type { LayoutStyle } from '../ComponentMeta';
+
 interface TextProps extends React.HTMLAttributes<HTMLElement> {
   variant?: TextVariant;
   color?: TextColor;
   as?: React.ElementType;
   className?: string;
+  style?: LayoutStyle;
   children: React.ReactNode;
 }
 
@@ -30,10 +33,10 @@ const variantMap: Record<TextVariant, string> = {
 };
 
 const colorMap: Record<TextColor, string> = {
-  ink: 'text-(--color-ink)',
-  'ink-2': 'text-(--color-ink-2)',
-  'ink-3': 'text-(--color-ink-3)',
-  'ink-4': 'text-(--color-ink-4)',
+  ink: 'text-(--color-content-primary)',
+  'ink-2': 'text-(--color-content-secondary)',
+  'ink-3': 'text-(--color-content-tertiary)',
+  'ink-4': 'text-(--color-content-decorative)',
   accent: 'text-(--color-accent-text)',
 };
 

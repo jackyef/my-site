@@ -28,7 +28,7 @@ export function Card({
       as={as}
       rounded="xl"
       className={cn(
-        'card',
+        'card rounded-2xl',
         hover && 'card-hover',
         paddingMap[padding],
         className,
