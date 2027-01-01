@@ -68,11 +68,11 @@ function ThemeSamples() {
           onClick={() => {
             if (name !== theme) setTheme(name);
           }}
-          className="cursor-pointer rounded-xl text-left border border-(--color-border-hi) aria-pressed:ring-2 ring-(--color-accent-text) ring-offset-2 ring-offset-(--color-bg) transition-transform motion-safe:active:scale-[.98]"
+          className="cursor-pointer rounded-xl text-left border border-(--color-border-strong) aria-pressed:ring-2 ring-(--color-accent-text) ring-offset-2 ring-offset-(--color-surface-page) transition-transform motion-safe:active:scale-[.98]"
         >
           <span
             data-theme={name}
-            className="block rounded-[11px] overflow-hidden bg-(--color-bg) text-(--color-ink)"
+            className="block rounded-[11px] overflow-hidden bg-(--color-surface-page) text-(--color-content-primary)"
           >
             <span className="flex justify-between items-center px-2 sm:px-4 pt-3 text-sm capitalize">
               {name}

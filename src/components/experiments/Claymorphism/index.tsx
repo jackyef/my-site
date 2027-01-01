@@ -39,7 +39,7 @@ export const ClaymorphismTools = () => {
             <div key={key} className="min-w-0">
               <div className="flex justify-between gap-2">
                 <label htmlFor={key}>{label}</label>
-                <span className="tabular-nums text-(--color-ink-2)">
+                <span className="tabular-nums text-(--color-content-secondary)">
                   {settings[key]}
                   {unit}
                 </span>
@@ -60,7 +60,7 @@ export const ClaymorphismTools = () => {
           ))}
           <label className="flex items-center justify-between sm:block">
             Shadow color
-            <span className="relative flex items-center gap-2 h-11 font-mono text-(--color-ink-2) rounded-md focus-within:ring-2">
+            <span className="relative flex items-center gap-2 h-11 font-mono text-(--color-content-secondary) rounded-md focus-within:ring-2">
               <span
                 className="size-6 rounded-full shadow-inner"
                 style={{ backgroundColor: settings.color }}
@@ -80,20 +80,11 @@ export const ClaymorphismTools = () => {
         </div>
       </Surface>
       <div className="flex justify-center pr-6 sm:pr-0 sm:justify-between gap-2 mt-4 mb-2">
-        <Button
-          variant="ghost"
-          size="sm"
-          className="gap-2 min-h-11 cursor-pointer"
-          onClick={() => setSettings(defaults)}
-        >
+        <Button variant="ghost" size="sm" onClick={() => setSettings(defaults)}>
           <RotateCcwIcon size={15} aria-hidden />
           Reset
         </Button>
-        <Button
-          size="sm"
-          className="gap-2 min-h-11 cursor-pointer"
-          onClick={copyCss}
-        >
+        <Button size="sm" onClick={copyCss}>
           <CopyIcon size={15} aria-hidden />
           Copy CSS
         </Button>

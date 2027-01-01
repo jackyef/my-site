@@ -2,7 +2,7 @@ import { ArrowUpRightIcon, ArrowRightIcon } from 'lucide-react';
 import Link from 'next/link';
 
 import { PageHeader } from '@/components/common/PageHeader';
-import { Surface } from '@/components/common/Surface';
+import { Card } from '@/components/common/Card';
 import { Text } from '@/components/common/Text';
 import {
   EXPERIMENTS,
@@ -49,17 +49,17 @@ export default function LabPage() {
       <ul className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {EXPERIMENTS.map(({ slug, label, description, source }) => (
           <li key={slug} className="min-w-0">
-            <Surface
-              rounded="xl"
+            <Card
+              hover
               className="relative overflow-hidden h-full flex flex-col"
             >
-              <div data-lab={experimentHref(slug)}>
+              <div className="card-preview" data-lab={experimentHref(slug)}>
                 <ExperimentPreview slug={slug} />
               </div>
-              <div className="px-5 pt-3 pb-2 flex flex-1 flex-col">
+              <div className="px-5 pt-2 pb-3 flex flex-1 flex-col">
                 <Link
                   href={experimentHref(slug)}
-                  className="after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-(--color-focus-ring) focus-visible:after:rounded-xl flex justify-between items-center min-h-11 text-[18px] font-semibold text-(--color-ink) hover:text-(--color-accent-text) no-underline"
+                  className="after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-(--color-focus-ring) focus-visible:after:rounded-xl flex justify-between items-center min-h-11 font-action text-xl font-bold text-(--color-content-primary) hover:text-(--color-accent-text) no-underline"
                 >
                   {label}
                   <ArrowRightIcon size={17} aria-hidden />
@@ -71,12 +71,12 @@ export default function LabPage() {
                   href={`https://github.com/jackyef/my-site/tree/master/src/components/experiments/${source}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="relative inline-flex self-start min-h-11 items-center gap-1 text-[13px] text-(--color-accent-text) hover:underline"
+                  className="relative inline-flex self-start min-h-11 items-center gap-1 text-sm font-semibold text-accent-text hover:underline"
                 >
                   View source <ArrowUpRightIcon aria-hidden size={13} />
                 </a>
               </div>
-            </Surface>
+            </Card>
           </li>
         ))}
       </ul>
