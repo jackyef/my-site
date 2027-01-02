@@ -63,7 +63,8 @@ const THEME_OPTS: { value: Theme; icon: React.ReactNode; label: string }[] = [
 
 export function MobileNav({ onInstall }: { onInstall?: () => void }) {
   const [open, setOpen] = useState(false);
-  const { setIsOpen: setCommandPaletteOpen } = useCommandPaletteContext();
+  const { isOpen: paletteOpen, setIsOpen: setCommandPaletteOpen } =
+    useCommandPaletteContext();
   const { theme, setTheme } = useTheme();
   const { pairing, setPairing } = useFontPairing();
   const router = useRouter();
@@ -120,8 +121,10 @@ export function MobileNav({ onInstall }: { onInstall?: () => void }) {
       >
         <MenuIcon size={20} aria-hidden />
       </motion.button>
-      <AnimatePresence>
-        {open && (
+      {/* Retire the sheet's focus trap immediately when the palette takes over.
+          Ordinary dismissals still play the exit animation. */}
+      <AnimatePresence key={paletteOpen ? 'palette' : 'navigation'}>
+        {open && !paletteOpen && (
           <Dialog
             static
             open
