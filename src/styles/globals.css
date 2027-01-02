@@ -102,12 +102,12 @@ hr {
 
 .logo-prefix {
   display: inline-block;
-  transform: translateX(var(--prefix-x, 0px));
+  translate: var(--prefix-x, 0px);
 }
 
 .logo-close {
   margin-left: 0;
-  transform: translateX(var(--suffix-x, 0px));
+  translate: var(--suffix-x, 0px) 2px;
 }
 
 /* Reserve no layout space for the condition. The rail reveals it from
@@ -122,6 +122,7 @@ a.sidebar-logo {
   display: inline-block;
   text-align: center;
   vertical-align: middle;
+  translate: 0 1.5px;
   font: 500 11px/1.5 var(--font-source-sans), sans-serif;
   letter-spacing: normal;
   color: var(--color-ink-3);
@@ -170,7 +171,7 @@ a.sidebar-logo:focus-visible {
 
   .logo-prefix,
   .logo-close {
-    transition: transform var(--logo-slide);
+    transition: translate var(--logo-slide);
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -178,7 +179,7 @@ a.sidebar-logo:focus-visible {
     .logo-prefix .logo-paren,
     .logo-close {
       transition:
-        transform var(--logo-slide),
+        translate var(--logo-slide),
         rotate 180ms cubic-bezier(0.25, 1.8, 0.5, 1);
     }
 
