@@ -124,7 +124,7 @@ export function TypographySection() {
           aside={
             <span
               aria-hidden="true"
-              className="sidebar-logo flex text-(--color-accent-text)"
+              className="sidebar-logo flex pr-1 text-(--color-accent-text)"
             >
               <span>
                 jf<span>()</span>
@@ -136,8 +136,9 @@ export function TypographySection() {
             <Text variant="body-sm">
               The logo started with the first and last letters of jackyef. When
               I saw them together in the narrow sidebar, I did a double take. In
-              Fraunces Italic, <em>jf</em> looks a lot like <code>if</code>. I
-              added the parentheses as a little nod to the code behind the site.
+              Fraunces Italic, <em className="font-serif">jf</em> looks a lot
+              like <code>if</code>. I added the parentheses as a little nod to
+              the code behind the site.
             </Text>
             <Text variant="body-sm">
               Both letters dip below the baseline, so I lowered the parentheses
