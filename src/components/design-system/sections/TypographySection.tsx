@@ -127,7 +127,7 @@ export function TypographySection() {
               className="sidebar-logo flex pr-1 text-(--color-accent-text)"
             >
               <span>
-                jf<span>()</span>
+                jf<span className="logo-paren">()</span>
               </span>
             </span>
           }

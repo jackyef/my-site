@@ -92,68 +92,104 @@ hr {
   transform: translate(2px, 0.5px);
 }
 
-.sidebar-logo > span > span {
-  margin-left: 3px;
+.logo-paren {
   font: normal 500 100%/1 var(--font-source-sans), sans-serif;
   color: var(--color-ink-3);
-  /* Account for the descenders of both italic letters. */
   display: inline-block;
-  transform: translateY(2px);
+  margin-left: 3px;
+  translate: 0 2px;
 }
 
-/* The rail shows the result of the full sidebar's condition. */
+.logo-prefix {
+  display: inline-block;
+  transform: translateX(var(--prefix-x, 0px));
+}
+
+.logo-close {
+  margin-left: 0;
+  transform: translateX(var(--suffix-x, 0px));
+}
+
+/* Reserve no layout space for the condition. The rail reveals it from
+   the center, while the full sidebar opens from the left. */
+a.sidebar-logo {
+  --open-travel: -11px;
+  --close-travel: 11px;
+  --closed-clip: inset(0 50%);
+}
+
 .logo-condition {
-  /* Only the clip expands. Keep the text centered in its final width. */
-  display: inline-grid;
-  grid-template-columns: var(--condition-width);
-  justify-content: center;
+  display: inline-block;
   text-align: center;
-  overflow: hidden;
   vertical-align: middle;
-  width: 0;
   font: 500 11px/1.5 var(--font-source-sans), sans-serif;
   letter-spacing: normal;
-  --condition-width: 22px;
+  color: var(--color-ink-3);
+  width: calc(var(--close-travel) - var(--open-travel));
+  margin-inline: var(--open-travel) calc(-1 * var(--close-travel));
+  clip-path: var(--logo-clip, var(--closed-clip));
+  pointer-events: none;
 }
 
 @media (width >= 1024px) {
+  a.sidebar-logo {
+    --open-travel: 0px;
+    --close-travel: 160px;
+    --closed-clip: inset(0 100% 0 0);
+  }
+
   .logo-condition {
     font: 500 11.5px/1.5 var(--font-mono);
-    /* 22 monospace characters plus a little room inside the parentheses. */
-    --condition-width: 23ch;
-    justify-content: start;
-    transform: translateY(-1px);
   }
-}
-
-.sidebar-logo:focus-visible .logo-condition {
-  width: var(--condition-width);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .sidebar-logo:hover .logo-condition {
-    width: var(--condition-width);
-    --logo-delay: 160ms;
+  a.sidebar-logo:hover {
+    --logo-duration: 240ms;
+    --logo-clip: inset(0);
+    --prefix-x: var(--open-travel);
+    --suffix-x: var(--close-travel);
   }
+}
+
+a.sidebar-logo:focus-visible {
+  --logo-duration: 240ms;
+  --logo-clip: inset(0);
+  --prefix-x: var(--open-travel);
+  --suffix-x: var(--close-travel);
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  a.sidebar-logo {
+    --logo-slide: var(--logo-duration, 150ms) cubic-bezier(0.22, 0.8, 0.25, 1);
+  }
+
   .logo-condition {
-    transition: width 180ms ease-out var(--logo-delay, 0s);
+    transition: clip-path var(--logo-slide);
+  }
+
+  .logo-prefix,
+  .logo-close {
+    transition: transform var(--logo-slide);
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .sidebar-logo:hover > span > span {
-      transform-origin: 6px center;
-      animation: logo-nudge 160ms ease-out;
+    /* A small outward flick, independent of the text and reversible. */
+    .logo-prefix .logo-paren,
+    .logo-close {
+      transition:
+        transform var(--logo-slide),
+        rotate 180ms cubic-bezier(0.25, 1.8, 0.5, 1);
+    }
+
+    a.sidebar-logo:hover .logo-prefix .logo-paren {
+      rotate: -3deg;
+    }
+
+    a.sidebar-logo:hover .logo-close {
+      rotate: 3deg;
     }
   }
-}
-
-@keyframes logo-nudge {
-  35% { rotate: -8deg; }
-  70% { rotate: 4deg; }
-  100% { rotate: 0deg; }
 }
 
 .prose :is(thead, tbody tr) {
