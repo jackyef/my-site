@@ -50,6 +50,7 @@ const ORG_URLS: Record<string, string> = {
 
 const CHART_START = 2013;
 const YEAR_PX = 200;
+const AXIS_INSET = 20;
 
 // Oldest first so bars flow left → right
 const CHART_ITEMS = [...timelineEvents].reverse();
@@ -64,11 +65,11 @@ function dateToYear(d: Date): number {
 }
 
 function yearToPx(year: number): number {
-  return (year - CHART_START) * YEAR_PX;
+  return AXIS_INSET + (year - CHART_START) * YEAR_PX;
 }
 
 const TODAY_PX = yearToPx(dateToYear(TODAY));
-const CHART_WIDTH = TODAY_PX + 40;
+const CHART_WIDTH = TODAY_PX + AXIS_INSET;
 
 const YEAR_LABELS = Array.from(
   { length: Math.floor(dateToYear(TODAY)) - CHART_START + 1 },
@@ -90,10 +91,17 @@ const EXPAND_DELAY_MS = 100;
 const STICKY_OFFSET_PX = 44; // top-11 = 2.75rem
 const SCROLL_GAP_PX = 8;
 
+function scrollBehavior(): ScrollBehavior {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ? 'instant'
+    : 'smooth';
+}
+
 export function CareerView() {
   const [selected, setSelected] = useState<number>(CHART_ITEMS.length - 1);
   const [expanded, setExpanded] = useState<number>(CHART_ITEMS.length - 1);
   const stickyRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const barRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const listItemRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const mainContentRef = useRef<HTMLElement | null>(null);
@@ -107,6 +115,39 @@ export function CareerView() {
     };
   }, []);
 
+  // Keep the actual blueprint visible through the sticky chart, including
+  // its pointer highlight. Only hide the rows that slide underneath it.
+  useEffect(() => {
+    const pane = mainContentRef.current;
+    const chart = stickyRef.current;
+    const list = listRef.current;
+    if (!pane || !chart || !list) return;
+
+    const clipRows = () => {
+      const overlap =
+        chart.getBoundingClientRect().bottom - list.getBoundingClientRect().top;
+      list.style.clipPath = overlap > 0 ? `inset(${overlap}px 0 0)` : '';
+    };
+    const observer = new ResizeObserver(clipRows);
+    observer.observe(chart);
+    observer.observe(list);
+    pane.addEventListener('scroll', clipRows, { passive: true });
+    return () => {
+      pane.removeEventListener('scroll', clipRows);
+      observer.disconnect();
+    };
+  }, []);
+
+  function centerBar(i: number, behavior: ScrollBehavior) {
+    const chart = stickyRef.current;
+    const bar = barRefs.current[i];
+    if (!chart || !bar) return;
+    chart.scrollTo({
+      left: bar.offsetLeft + (bar.offsetWidth - chart.clientWidth) / 2,
+      behavior,
+    });
+  }
+
   const selectAndScrollList = useCallback((i: number) => {
     // Clear any pending timers from a previous click
     pendingTimers.current.forEach(clearTimeout);
@@ -117,17 +158,7 @@ export function CareerView() {
     setExpanded(-1);
 
     // Horizontally center the bar in the chart
-    const chart = stickyRef.current;
-    const bar = barRefs.current[i];
-    if (chart && bar) {
-      chart.scrollTo({
-        left: Math.max(
-          0,
-          bar.offsetLeft - chart.clientWidth / 2 + bar.offsetWidth / 2,
-        ),
-        behavior: 'smooth',
-      });
-    }
+    centerBar(i, scrollBehavior());
 
     // 2. Wait for collapse animation to finish, then scroll card into position
     const scrollTimer = window.setTimeout(() => {
@@ -144,7 +175,7 @@ export function CareerView() {
       const offset = elTop - stuckBottom - SCROLL_GAP_PX;
 
       if (Math.abs(offset) > 2) {
-        scrollContainer.scrollBy({ top: offset, behavior: 'smooth' });
+        scrollContainer.scrollBy({ top: offset, behavior: scrollBehavior() });
       }
 
       // 3. Expand the details after scroll has had time to start
@@ -157,16 +188,11 @@ export function CareerView() {
   }, []);
 
   const selectAndScrollChart = useCallback((i: number) => {
+    pendingTimers.current.forEach(clearTimeout);
+    pendingTimers.current = [];
     setSelected(i);
-    setExpanded(i);
-    const chart = stickyRef.current;
-    const bar = barRefs.current[i];
-    if (chart && bar) {
-      chart.scrollTo({
-        left: Math.max(0, bar.offsetLeft - chart.clientWidth / 2),
-        behavior: 'smooth',
-      });
-    }
+    setExpanded((current) => (current === i ? -1 : i));
+    centerBar(i, scrollBehavior());
   }, []);
 
   // Initial scroll: center the Gantt on the selected bar once visible
@@ -181,14 +207,7 @@ export function CareerView() {
         done = true;
         observer.disconnect();
 
-        chart.scrollTo({
-          left: Math.max(
-            0,
-            (barRefs.current[selected]?.offsetLeft ?? 0) -
-              chart.clientWidth / 2,
-          ),
-          behavior: 'smooth',
-        });
+        centerBar(selected, 'instant');
       },
       { rootMargin: '-30% 0px -30% 0px', threshold: 0 },
     );
@@ -216,12 +235,7 @@ export function CareerView() {
       {/* Compact single-row Gantt swimlane — sticky below section tabs */}
       <div
         ref={stickyRef}
-        className="sticky top-11 z-5 pt-2 pb-3 -mt-2"
-        style={{
-          overflowX: 'auto',
-          background: 'var(--color-bg)',
-          boxShadow: '0 4px 12px -4px rgba(0,0,0,0.08)',
-        }}
+        className="sticky top-11 z-5 pt-2 pb-3 -mt-2 overflow-x-auto border-b border-(--color-border) tabular-nums"
       >
         <div style={{ paddingBottom: 4 }}>
           {/* Year axis labels */}
@@ -240,7 +254,7 @@ export function CareerView() {
                     position: 'absolute',
                     left: yearToPx(y),
                     transform: 'translateX(-50%)',
-                    fontSize: 10,
+                    fontSize: 12,
                     // ink-3, not ink-4. These years are the only scale the
                     // chart has — you cannot read the bars without them, which
                     // rules out the decorative tier (~2.9:1).
@@ -319,7 +333,7 @@ export function CareerView() {
                   // what is drawn. Width stays honest to the dates, so the
                   // full-size target for every entry is the list below, which
                   // carries the same selection.
-                  className="career-bar"
+                  className="career-bar aria-pressed:opacity-100 opacity-70 hover:opacity-100 focus-visible:opacity-100"
                   style={{
                     position: 'absolute',
                     left: startPx,
@@ -328,13 +342,12 @@ export function CareerView() {
                     bottom: 2,
                     borderRadius: 4,
                     zIndex: isSelected ? 2 : 1,
-                    opacity: isSelected ? 1 : 0.35,
                     background: isSelected
                       ? barColor
-                      : `color-mix(in srgb, ${barColor} 40%, var(--color-bg-hover))`,
+                      : `color-mix(in srgb, ${barColor} 25%, var(--color-bg))`,
                     border: `1.5px solid ${barColor}`,
                     boxShadow: isSelected
-                      ? `0 0 0 2px var(--color-bg), 0 0 0 4px ${barColor}`
+                      ? `0 0 0 2px var(--color-bg), 0 0 0 3px ${barColor}`
                       : 'none',
                     cursor: 'pointer',
                     transition:
@@ -355,7 +368,11 @@ export function CareerView() {
           a timeline rather than as a stack of rows each wearing its own bar.
           It sits at the dots' centre line (px-3 padding + half of the 8px dot)
           and the opaque dots cover it where they land. */}
-      <div className="relative flex flex-col gap-1 overflow-hidden" role="list">
+      <div
+        className="relative isolate flex flex-col gap-1 mt-2 overflow-hidden"
+        ref={listRef}
+        role="list"
+      >
         {/* Above the row fills (z-1), below the dots (z-2). Behind them the
             selected row's background would paint over the rail and break it
             into two pieces exactly where the eye is already looking. */}
@@ -376,22 +393,17 @@ export function CareerView() {
 
           return (
             <div key={chartIndex} role="listitem">
-              <button
-                ref={(el) => {
-                  listItemRefs.current[chartIndex] = el;
-                }}
-                onClick={() => selectAndScrollChart(chartIndex)}
-                className="relative w-full text-left rounded-lg px-3 py-2.5 transition-colors cursor-pointer"
-                style={{
-                  // Selection is carried by the fill and by the halo on the
-                  // dot below. It used to also get a 3px coloured left border,
-                  // which fought the rounded corner and repeated a colour the
-                  // dot was already showing.
-                  background: isSelected
-                    ? 'var(--color-bg-hover)'
-                    : 'transparent',
-                }}
-              >
+              <div className="relative rounded-lg px-3 py-2.5 hover:bg-(--color-bg-hover) has-aria-pressed:bg-(--color-bg-active) transition-colors">
+                <button
+                  ref={(el) => {
+                    listItemRefs.current[chartIndex] = el;
+                  }}
+                  onClick={() => selectAndScrollChart(chartIndex)}
+                  className="absolute inset-0 z-10 w-full rounded-lg cursor-pointer focus-visible:-outline-offset-2"
+                  aria-label={`${item.title} at ${item.description}, ${periodLabel(item.from, item.to, isCurrent)}`}
+                  aria-pressed={isSelected}
+                  aria-expanded={hasDetails ? isExpanded : undefined}
+                />
                 <div className="flex items-center gap-2.5 min-w-0">
                   {/* The dot sits on the rail and is the only thing carrying
                       this entry's colour. Selected, it gains a halo in that
@@ -420,9 +432,8 @@ export function CareerView() {
                           href={orgUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-[12px] font-medium hover:underline"
+                          className="relative z-20 text-xs font-medium hover:underline"
                           style={{ color: labelColor }}
-                          onClick={(e) => e.stopPropagation()}
                         >
                           {item.description} ↗
                         </a>
@@ -460,7 +471,7 @@ export function CareerView() {
                     {periodLabel(item.from, item.to, isCurrent)}
                   </Text>
                 </div>
-              </button>
+              </div>
 
               {/* Expanded details. No border of its own: the rail already runs
                   behind this, so the stub was a second vertical line drawn on

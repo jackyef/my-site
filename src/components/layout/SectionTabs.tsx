@@ -41,7 +41,7 @@ export function SectionTabs({
   return (
     <div
       className={cn(
-        'bg-(--color-bg) shrink-0 sticky top-0 z-(--z-sticky) transition-[background-color] duration-[220ms] ease-out',
+        'bg-(--color-bg) before:absolute before:inset-x-0 before:bottom-0 before:h-px before:bg-(--color-border) shrink-0 sticky top-0 z-(--z-sticky) transition-[background-color] duration-[220ms] ease-out',
         className,
       )}
     >
@@ -76,7 +76,7 @@ export function SectionTabs({
                 // Swapping font-weight on top of them nudged every label to
                 // its right by a fraction of a pixel on each click — small,
                 // but measurable, and it reads as a shimmer along the row.
-                'flex items-center gap-[5px] px-3 pt-[13px] pb-[11px] -mb-px text-[13px] font-medium whitespace-nowrap relative cursor-pointer no-underline border-x-0 border-t-0 border-b-2 transition-[border-color,color] duration-150',
+                'flex items-center gap-[5px] px-3 pt-3 pb-2.75 text-[13px] font-medium whitespace-nowrap relative cursor-pointer no-underline border-x-0 border-t-0 border-b-2 transition-[border-color,color] duration-150',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--color-focus-ring) focus-visible:rounded-t-sm',
                 isActive
                   ? 'text-(--color-accent-text) border-b-(--color-accent)'

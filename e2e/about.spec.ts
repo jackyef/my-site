@@ -181,26 +181,17 @@ test.describe('Career timeline', () => {
   });
 
   test('clicking same list card toggles expansion', async ({ page }) => {
-    // Click a different card first to change selection
-    const secondListButton = page
-      .locator('[role="listitem"]')
-      .nth(1)
-      .locator('button');
-    await secondListButton.click();
+    const item = page.locator('[role="listitem"]').nth(1);
+    const button = item.locator('button');
+    const details = item.locator('.text-\\[14px\\].leading-\\[1\\.75\\]');
 
-    // Wait for expand
-    await page.waitForTimeout(200);
+    await button.click();
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+    await expect(details).toBeVisible();
 
-    // Card should be expanded
-    const secondListItem = page.locator('[role="listitem"]').nth(1);
-    await expect(
-      secondListItem.locator('.text-\\[14px\\].leading-\\[1\\.75\\]'),
-    ).toBeVisible();
-
-    // Click same card again — should still be selected (toggles via chart sync)
-    await secondListButton.click();
-    await expect(
-      secondListItem.locator('.text-\\[14px\\].leading-\\[1\\.75\\]'),
-    ).toBeVisible();
+    await button.click();
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+    await expect(button).toHaveAttribute('aria-pressed', 'true');
+    await expect(details).toBeHidden();
   });
 });

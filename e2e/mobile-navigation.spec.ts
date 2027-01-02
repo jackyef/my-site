@@ -52,7 +52,7 @@ test.describe('touch controls', () => {
       );
     });
     await expect(
-      page.locator('.sidebar [aria-label="Install PWA"]'),
+      page.locator('.sidebar [aria-label="Install app"]'),
     ).toBeAttached();
     await expect(install).toBeHidden();
     await trigger.tap();

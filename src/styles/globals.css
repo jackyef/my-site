@@ -683,6 +683,12 @@ h2 em {
   to { opacity: 0; }
 }
 
+/* Keep static widgets close to the paper, with controls raised above them. */
+.widget-grid .card {
+  background-color: color-mix(in oklab, var(--color-bg-panel) 35%, var(--color-bg));
+  box-shadow: 0 2px 6px -2px color-mix(in oklab, var(--color-ink) 5%, transparent);
+}
+
 .widget-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -695,6 +701,8 @@ h2 em {
 @media (min-width: 768px) {
   .widget-grid {
     grid-template-columns: repeat(3, 1fr);
+    /* Let Now absorb extra height from Connect so Chess ends flush. */
+    grid-template-rows: auto 1fr auto;
     padding: 0 52px 52px;
   }
 }
