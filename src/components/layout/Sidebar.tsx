@@ -36,7 +36,7 @@ function LogoMark() {
   );
 }
 
-export function Sidebar() {
+export function Sidebar({ onInstall }: { onInstall?: () => void }) {
   const { setIsOpen } = useCommandPaletteContext();
   const { theme, setTheme } = useTheme();
   const { pairing, setPairing } = useFontPairing();
@@ -86,7 +86,7 @@ export function Sidebar() {
 
       {/* Bottom: Theme + Social */}
       <div className="px-2 py-3 border-t border-(--color-border) [border-top-width:var(--border-hairline)] flex flex-col gap-2">
-        <PwaInstallButton variant="sidebar" />
+        <PwaInstallButton onInstall={onInstall} />
         {/* Compact (icon-strip md–lg) */}
         <div className="md:flex lg:hidden flex-col gap-2">
           <ThemeSwitcher theme={theme} onThemeChange={setTheme} compact />

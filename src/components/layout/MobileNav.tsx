@@ -12,6 +12,7 @@ import {
 } from 'motion/react';
 import {
   CircleDotIcon,
+  DownloadIcon,
   MenuIcon,
   MoonIcon,
   SearchIcon,
@@ -39,6 +40,9 @@ import {
   type NavItem,
 } from './navigation';
 
+const sheetAction =
+  'flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-left text-[14px] font-[inherit] text-(--color-ink-2) bg-transparent border-0 cursor-pointer transition-colors duration-[130ms] hover:bg-(--color-bg-hover) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-focus-ring)';
+
 const THEME_OPTS: { value: Theme; icon: React.ReactNode; label: string }[] = [
   {
     value: 'light',
@@ -57,7 +61,7 @@ const THEME_OPTS: { value: Theme; icon: React.ReactNode; label: string }[] = [
   },
 ];
 
-export function MobileNav() {
+export function MobileNav({ onInstall }: { onInstall?: () => void }) {
   const [open, setOpen] = useState(false);
   const { setIsOpen: setCommandPaletteOpen } = useCommandPaletteContext();
   const { theme, setTheme } = useTheme();
@@ -189,7 +193,7 @@ export function MobileNav() {
                   <button
                     type="button"
                     onClick={openCommandPalette}
-                    className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-left text-[14px] font-[inherit] text-(--color-ink-2) bg-transparent border-0 cursor-pointer transition-colors duration-[130ms] hover:bg-(--color-bg-hover) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-focus-ring)"
+                    className={sheetAction}
                   >
                     <SearchIcon size={16} aria-hidden="true" />
                     <span className="flex-1">Quick actions</span>
@@ -200,12 +204,23 @@ export function MobileNav() {
                       Search
                     </span>
                   </button>
+                  {onInstall && (
+                    <button
+                      type="button"
+                      onClick={onInstall}
+                      className={sheetAction}
+                    >
+                      <DownloadIcon size={16} aria-hidden="true" />
+                      Install app
+                    </button>
+                  )}
                 </div>
 
-                <div className="border-t border-(--panel-tray-edge) bg-(--panel-tray) px-5 py-3 flex items-center gap-2">
+                <div className="border-t border-(--panel-tray-edge) bg-(--panel-tray) px-5 py-3 flex items-stretch gap-2">
                   <div className="flex-1 min-w-0">
                     <SegmentedControl
                       className="theme-control"
+                      size="touch"
                       options={THEME_OPTS}
                       value={theme}
                       onChange={setTheme}
@@ -215,7 +230,7 @@ export function MobileNav() {
                     pairing={pairing}
                     onPairingChange={setPairing}
                     anchor="top end"
-                    className="shrink-0"
+                    className="w-12.5 shrink-0"
                     compact
                   />
                 </div>

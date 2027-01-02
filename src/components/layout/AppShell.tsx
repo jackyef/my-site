@@ -1,9 +1,10 @@
 import { MotionConfig } from 'motion/react';
 import React, { useEffect, useState } from 'react';
 
+import { usePwaInstall } from '@/hooks/usePwaInstall';
+
 import { MobileNav } from './MobileNav';
 import { ContentArea } from './ContentArea';
-import { PwaInstallButton } from './PwaInstallButton';
 import { Sidebar } from './Sidebar';
 
 interface AppShellProps {
@@ -11,6 +12,8 @@ interface AppShellProps {
 }
 
 export function AppShell({ children }: AppShellProps) {
+  const { isReady, trigger } = usePwaInstall();
+  const onInstall = isReady ? () => trigger() : undefined;
   const [mounted, setMounted] = useState(false);
 
   const [keyboard, setKeyboard] = useState(false);
@@ -46,7 +49,7 @@ export function AppShell({ children }: AppShellProps) {
       {/* Sidebar — hidden on mobile (<768px) */}
       <div className="hidden md:flex" style={{ flexShrink: 0 }}>
         <MotionConfig reducedMotion={keyboard ? 'always' : 'user'}>
-          <Sidebar />
+          <Sidebar onInstall={onInstall} />
         </MotionConfig>
       </div>
 
@@ -55,12 +58,7 @@ export function AppShell({ children }: AppShellProps) {
 
       {/* Mobile FAB nav — mobile only */}
       <div className="md:hidden">
-        {mounted && (
-          <>
-            <PwaInstallButton variant="mobile" />
-            <MobileNav />
-          </>
-        )}
+        {mounted && <MobileNav onInstall={onInstall} />}
       </div>
     </div>
   );
