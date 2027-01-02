@@ -97,7 +97,7 @@ hr {
   color: var(--color-ink-3);
   display: inline-block;
   margin-left: 3px;
-  translate: 0 2px;
+  translate: 0 1px;
 }
 
 .logo-prefix {
@@ -107,7 +107,7 @@ hr {
 
 .logo-close {
   margin-left: 0;
-  translate: var(--suffix-x, 0px) 2px;
+  translate: var(--suffix-x, 0px) 1px;
 }
 
 /* Reserve no layout space for the condition. The rail reveals it from
@@ -122,7 +122,7 @@ a.sidebar-logo {
   display: inline-block;
   text-align: center;
   vertical-align: middle;
-  translate: 0 1.5px;
+  translate: 0 0.5px;
   font: 500 11px/1.5 var(--font-source-sans), sans-serif;
   letter-spacing: normal;
   color: var(--color-ink-3);
