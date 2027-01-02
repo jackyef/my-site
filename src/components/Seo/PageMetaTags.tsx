@@ -2,15 +2,13 @@ import * as React from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 
-import { createOgImageUrl } from '@/utils/createOgImageUrl';
 import { publicUrl } from '@/utils/constants';
 
-const defaultTitle = 'Jacky Efendi | Software Engineer';
+const defaultTitle = 'Jacky Efendi | Product Engineer';
 const defaultDescription =
   'Product engineer building for the web — performance, design systems, developer tooling, and the interfaces people actually use.';
 
-const defaultOgImageTitle = `Jacky Efendi — Product Engineer`;
-const defaultOgImage = createOgImageUrl({ title: defaultOgImageTitle });
+const defaultOgImage = `${publicUrl}/og/home.png`;
 
 interface Props {
   image?: string;

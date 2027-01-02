@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "cross-env NODE_ENV=development next dev",
     "build": "pnpm run build:sitemap-rss && cross-env NODE_ENV=production next build --webpack",
+    "og:generate": "node scripts/generate-social-cards.mjs",
     "build:index": "node ./scripts/generate-post-search-index.js",
     "build:sitemap-rss": "node ./scripts/generate-sitemap-and-rss.mjs",
     "start": "next start",
