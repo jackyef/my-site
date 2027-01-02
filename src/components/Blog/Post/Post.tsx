@@ -4,12 +4,12 @@ import { PageMetaTags } from '@/components/Seo/PageMetaTags';
 import { MDXProvider } from '@/components/common/MDX';
 import { Post as PostType } from '@/blog/types';
 import { formatPostDate } from '@/lib/datetime';
+import cardPaths from '@/blog/social-cards.json';
 
 import { useActiveHeading } from '@/hooks/useActiveHeading';
 
 import { createOgImageUrl } from '@/utils/createOgImageUrl';
 import { publicUrl } from '@/utils/constants';
-import cardPaths from '@/blog/social-cards.json';
 import { cn } from '@/utils/styles/classNames';
 
 import { ArticleFooter } from './ArticleFooter';
