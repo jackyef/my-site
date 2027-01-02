@@ -101,6 +101,7 @@ export function CareerView() {
   const [selected, setSelected] = useState<number>(CHART_ITEMS.length - 1);
   const [expanded, setExpanded] = useState<number>(CHART_ITEMS.length - 1);
   const stickyRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const barRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const listItemRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const mainContentRef = useRef<HTMLElement | null>(null);
@@ -111,6 +112,29 @@ export function CareerView() {
     mainContentRef.current = document.getElementById('main-content');
     return () => {
       pendingTimers.current.forEach(clearTimeout);
+    };
+  }, []);
+
+  // Keep the actual blueprint visible through the sticky chart, including
+  // its pointer highlight. Only hide the rows that slide underneath it.
+  useEffect(() => {
+    const pane = mainContentRef.current;
+    const chart = stickyRef.current;
+    const list = listRef.current;
+    if (!pane || !chart || !list) return;
+
+    const clipRows = () => {
+      const overlap =
+        chart.getBoundingClientRect().bottom - list.getBoundingClientRect().top;
+      list.style.clipPath = overlap > 0 ? `inset(${overlap}px 0 0)` : '';
+    };
+    const observer = new ResizeObserver(clipRows);
+    observer.observe(chart);
+    observer.observe(list);
+    pane.addEventListener('scroll', clipRows, { passive: true });
+    return () => {
+      pane.removeEventListener('scroll', clipRows);
+      observer.disconnect();
     };
   }, []);
 
@@ -211,7 +235,7 @@ export function CareerView() {
       {/* Compact single-row Gantt swimlane — sticky below section tabs */}
       <div
         ref={stickyRef}
-        className="sticky top-11 z-5 pt-2 pb-3 -mt-2 overflow-x-auto bg-(--color-bg) border-b border-(--color-border) tabular-nums"
+        className="sticky top-11 z-5 pt-2 pb-3 -mt-2 overflow-x-auto border-b border-(--color-border) tabular-nums"
       >
         <div style={{ paddingBottom: 4 }}>
           {/* Year axis labels */}
@@ -346,6 +370,7 @@ export function CareerView() {
           and the opaque dots cover it where they land. */}
       <div
         className="relative flex flex-col gap-1 mt-2 overflow-hidden"
+        ref={listRef}
         role="list"
       >
         {/* Above the row fills (z-1), below the dots (z-2). Behind them the
