@@ -12,6 +12,7 @@ export interface PostMeta {
   date: string;
   ogImage: {
     title: string;
+    accent?: string;
     description?: string;
   };
   // authors: Author[];

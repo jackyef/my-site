@@ -4,10 +4,12 @@ import { PageMetaTags } from '@/components/Seo/PageMetaTags';
 import { MDXProvider } from '@/components/common/MDX';
 import { Post as PostType } from '@/blog/types';
 import { formatPostDate } from '@/lib/datetime';
+import cardPaths from '@/blog/social-cards.json';
 
 import { useActiveHeading } from '@/hooks/useActiveHeading';
 
 import { createOgImageUrl } from '@/utils/createOgImageUrl';
+import { publicUrl } from '@/utils/constants';
 import { cn } from '@/utils/styles/classNames';
 
 import { ArticleFooter } from './ArticleFooter';
@@ -84,7 +86,11 @@ export default function Post({ post }: Props) {
             <PageMetaTags
               title={meta.title}
               description={meta.description}
-              image={createOgImageUrl(meta.ogImage)}
+              image={
+                cardPaths.includes(post.link)
+                  ? `${publicUrl}/og${post.link}.png`
+                  : createOgImageUrl(meta.ogImage)
+              }
               readingTime={meta.readingTime}
               publishDate={formatPostDate(meta.date)}
             />

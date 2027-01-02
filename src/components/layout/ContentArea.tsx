@@ -154,8 +154,23 @@ export function ContentArea({ children, keyboard }: ContentAreaProps) {
     };
   }, [children, pathname, displayed, asPath, keyboard]);
 
+  const grid = useRef<HTMLSpanElement>(null);
   return (
-    <div className="blueprint-bg relative isolate min-w-0 flex-1">
+    <div
+      className="blueprint-bg relative isolate min-w-0 flex-1"
+      onPointerMove={(event) => {
+        const layer = grid.current;
+        if (event.pointerType !== 'mouse' || !layer || !layer.offsetWidth)
+          return;
+        const rect = layer.getBoundingClientRect();
+        layer.style.setProperty(
+          '--pointer-x',
+          event.clientX - rect.left + 'px',
+        );
+        layer.style.setProperty('--pointer-y', event.clientY - rect.top + 'px');
+      }}
+    >
+      <span aria-hidden ref={grid} className="grid-highlight blueprint-bg" />
       <main
         id="main-content"
         ref={ref}

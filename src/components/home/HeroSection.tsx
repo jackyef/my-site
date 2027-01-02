@@ -51,23 +51,8 @@ export function HeroSection() {
       setTake((t) => t + 1);
     }
   }
-  const grid = useRef<HTMLSpanElement>(null);
   return (
-    <div
-      className="hero-pad"
-      onPointerMove={(event) => {
-        const layer = grid.current;
-        if (event.pointerType !== 'mouse' || !layer || !layer.offsetWidth)
-          return;
-        const rect = layer.getBoundingClientRect();
-        layer.style.setProperty(
-          '--pointer-x',
-          event.clientX - rect.left + 'px',
-        );
-        layer.style.setProperty('--pointer-y', event.clientY - rect.top + 'px');
-      }}
-    >
-      <span aria-hidden ref={grid} className="hero-grid blueprint-bg" />
+    <div className="hero-pad">
       <div ref={intro} className="hero-intro">
         <div ref={portrait} className="hero-portrait">
           <DraggablePortrait config={config}>
