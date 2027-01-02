@@ -80,6 +80,119 @@ hr {
   border-right-width: var(--border-hairline);
 }
 
+/* Keep the wordmark independent of the reader's font pairing. */
+.sidebar-logo {
+  font: italic 500 20px/1 var(--font-fraunces), serif;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+
+/* Compensate for the italic j extending left of its advance box. */
+.sidebar-logo > span {
+  transform: translate(2px, 0.5px);
+}
+
+.logo-paren {
+  font: normal 500 100%/1 var(--font-source-sans), sans-serif;
+  color: var(--color-ink-3);
+  display: inline-block;
+  margin-left: 3px;
+  translate: 0 1px;
+}
+
+.logo-prefix {
+  display: inline-block;
+  translate: var(--prefix-x, 0px);
+}
+
+.logo-close {
+  margin-left: 0;
+  translate: var(--suffix-x, 0px) 1px;
+}
+
+/* Reserve no layout space for the condition. The rail reveals it from
+   the center, while the full sidebar opens from the left. */
+a.sidebar-logo {
+  --open-travel: -11px;
+  --close-travel: 11px;
+  --closed-clip: inset(0 50%);
+}
+
+.logo-condition {
+  display: inline-block;
+  text-align: center;
+  vertical-align: middle;
+  translate: 0 0.5px;
+  font: 500 11px/1.5 var(--font-source-sans), sans-serif;
+  letter-spacing: normal;
+  color: var(--color-ink-3);
+  width: calc(var(--close-travel) - var(--open-travel));
+  margin-inline: var(--open-travel) calc(-1 * var(--close-travel));
+  clip-path: var(--logo-clip, var(--closed-clip));
+  pointer-events: none;
+}
+
+@media (width >= 1024px) {
+  a.sidebar-logo {
+    --open-travel: 0px;
+    --close-travel: 160px;
+    --closed-clip: inset(0 100% 0 0);
+  }
+
+  .logo-condition {
+    font: 500 11.5px/1.5 var(--font-mono);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a.sidebar-logo:hover {
+    --logo-duration: 240ms;
+    --logo-clip: inset(0);
+    --prefix-x: var(--open-travel);
+    --suffix-x: var(--close-travel);
+  }
+}
+
+a.sidebar-logo:focus-visible {
+  --logo-duration: 240ms;
+  --logo-clip: inset(0);
+  --prefix-x: var(--open-travel);
+  --suffix-x: var(--close-travel);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  a.sidebar-logo {
+    --logo-slide: var(--logo-duration, 150ms) cubic-bezier(0.22, 0.8, 0.25, 1);
+  }
+
+  .logo-condition {
+    transition: clip-path var(--logo-slide);
+  }
+
+  .logo-prefix,
+  .logo-close {
+    transition: translate var(--logo-slide);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    /* A small outward flick, independent of the text and reversible. */
+    .logo-prefix .logo-paren,
+    .logo-close {
+      transition:
+        translate var(--logo-slide),
+        rotate 180ms cubic-bezier(0.25, 1.8, 0.5, 1);
+    }
+
+    a.sidebar-logo:hover .logo-prefix .logo-paren {
+      rotate: -3deg;
+    }
+
+    a.sidebar-logo:hover .logo-close {
+      rotate: 3deg;
+    }
+  }
+}
+
 .prose :is(thead, tbody tr) {
   border-bottom-width: var(--border-hairline);
 }
@@ -141,13 +254,14 @@ img {
    change, at different speeds and with different easing. Suppressed for the
    duration of the swap so exactly one of them plays. */
 html[data-theme-swapping],
-html[data-theme-swapping] *:not(.segment-pill),
+html[data-theme-swapping] *:not(.theme-control, .theme-control button, .segment-pill),
 html[data-theme-swapping] *::before,
 html[data-theme-swapping] *::after {
   transition: none !important;
 }
 
-/* Show the live theme control throughout the page crossfade. */
+/* The picker stays live outside the page snapshot, so its surfaces and
+   labels need their own colour transitions during the crossfade. */
 html[data-theme-swapping] .theme-control {
   view-transition-name: theme-control;
 }
@@ -161,6 +275,7 @@ html[data-theme-swapping] .theme-control {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .theme-control button,
   .segment-pill {
     transition-property: none;
   }
@@ -168,7 +283,25 @@ html[data-theme-swapping] .theme-control {
 
 @media (prefers-reduced-motion: no-preference) {
   .segment-pill {
-    transition: transform 240ms cubic-bezier(0.32, 0.08, 0.24, 1);
+    --pill-slide: transform 240ms cubic-bezier(0.32, 0.08, 0.24, 1);
+    transition: var(--pill-slide);
+  }
+
+  .theme-control {
+    transition:
+      background-color 0.22s ease,
+      box-shadow 0.22s ease;
+  }
+
+  .theme-control .segment-pill {
+    transition:
+      var(--pill-slide),
+      background-color 0.22s ease,
+      box-shadow 0.22s ease;
+  }
+
+  .theme-control button {
+    transition: color 0.22s ease;
   }
 }
 

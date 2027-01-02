@@ -118,6 +118,31 @@ export function TypographySection() {
         </div>
       </Block>
 
+      <div id="logo" className="scroll-mt-20">
+        <Block
+          title="The sidebar logo"
+          aside={
+            <span
+              aria-hidden="true"
+              className="sidebar-logo flex pr-1 text-(--color-accent-text)"
+            >
+              <span>
+                jf<span className="logo-paren">()</span>
+              </span>
+            </span>
+          }
+        >
+          <div className="grid gap-3 max-w-[68ch]">
+            <Text variant="body-sm">
+              The logo pairs the first and last letters of jackyef. In Fraunces
+              Italic, <em className="font-serif">jf</em> looks a lot like{' '}
+              <code>if</code>. The parentheses turn it into a playful take on an{' '}
+              <code>if</code> statement.
+            </Text>
+          </div>
+        </Block>
+      </div>
+
       <Block
         title="Display scale"
         description="Resize the window to see the current size, line height and weight of each heading."
