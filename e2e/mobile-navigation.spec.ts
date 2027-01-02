@@ -59,14 +59,14 @@ test.describe('touch controls', () => {
     const font = sheet.getByRole('button', { name: /Reading font/ });
     const theme = sheet.locator('.theme-control');
     await expect(font).toBeVisible();
-    expect(await theme.evaluate((el) => el.clientHeight)).toBe(
-      await font.evaluate((el) => el.offsetHeight),
-    );
+    expect(
+      await theme.evaluate((el) => el.getBoundingClientRect().height),
+    ).toBe(await font.evaluate((el) => el.getBoundingClientRect().height));
     expect(
       await theme
         .locator('button')
         .first()
-        .evaluate((el) => el.offsetHeight),
+        .evaluate((el) => el.getBoundingClientRect().height),
     ).toBeGreaterThanOrEqual(44);
     await sheet.getByRole('button', { name: 'Install app' }).tap();
     await expect(page.locator('body')).toHaveAttribute('data-prompted', 'true');
