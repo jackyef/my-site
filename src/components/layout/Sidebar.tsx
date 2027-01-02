@@ -20,7 +20,20 @@ function LogoMark() {
       className="sidebar-logo flex h-11 items-center justify-center rounded-lg lg:pl-2 text-(--color-accent-text) lg:justify-start"
     >
       <span aria-hidden="true">
-        jf<span>()</span>
+        jf
+        <span>
+          (
+          <span className="logo-condition">
+            <span className="hidden lg:inline">
+              site ==={' '}
+              <span className="text-(--code-blue)">
+                &quot;jackyef.com&quot;
+              </span>
+            </span>
+            <span className="lg:hidden text-(--code-blue)">true</span>
+          </span>
+          )
+        </span>
       </span>
     </Link>
   );

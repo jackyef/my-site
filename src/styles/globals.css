@@ -92,13 +92,62 @@ hr {
   transform: translate(2px, 0.5px);
 }
 
-.sidebar-logo span span {
+.sidebar-logo > span > span {
   margin-left: 3px;
   font: normal 500 100%/1 var(--font-source-sans), sans-serif;
   color: var(--color-ink-3);
   /* Account for the descenders of both italic letters. */
   display: inline-block;
   transform: translateY(2px);
+}
+
+/* The rail shows the result of the full sidebar's condition. */
+.logo-condition {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: middle;
+  width: 0;
+  font: 500 11px/1.5 var(--font-source-sans), sans-serif;
+  letter-spacing: normal;
+  --condition-width: 22px;
+}
+
+@media (width >= 1024px) {
+  .logo-condition {
+    font: 500 12px/1.5 var(--font-mono);
+    --condition-width: 21ch;
+  }
+}
+
+.sidebar-logo:focus-visible .logo-condition {
+  width: var(--condition-width);
+  --logo-delay: 100ms;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sidebar-logo:hover .logo-condition {
+    width: var(--condition-width);
+    --logo-delay: 100ms;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .logo-condition {
+    transition: width 180ms ease-out var(--logo-delay, 0s);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .sidebar-logo:hover > span > span {
+      transform-origin: 6px center;
+      animation: logo-nudge 260ms ease-out;
+    }
+  }
+}
+
+@keyframes logo-nudge {
+  35% { rotate: -8deg; }
+  70% { rotate: 4deg; }
+  100% { rotate: 0deg; }
 }
 
 .prose :is(thead, tbody tr) {

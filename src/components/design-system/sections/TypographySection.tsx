@@ -134,10 +134,10 @@ export function TypographySection() {
         >
           <div className="grid gap-3 max-w-[68ch]">
             <Text variant="body-sm">
-              The logo is made up of the first and last letters of jackyef. In
-              Fraunces Italic, <em className="font-serif">jf</em> looks a lot
-              like <code>if</code>. The parentheses are added to resemble a
-              playful if statement.
+              The logo pairs the first and last letters of jackyef. In Fraunces
+              Italic, <em className="font-serif">jf</em> looks a lot like{' '}
+              <code>if</code>. The parentheses turn it into a playful take on an{' '}
+              <code>if</code> statement.
             </Text>
           </div>
         </Block>
