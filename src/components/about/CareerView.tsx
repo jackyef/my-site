@@ -369,7 +369,7 @@ export function CareerView() {
           It sits at the dots' centre line (px-3 padding + half of the 8px dot)
           and the opaque dots cover it where they land. */}
       <div
-        className="relative flex flex-col gap-1 mt-2 overflow-hidden"
+        className="relative isolate flex flex-col gap-1 mt-2 overflow-hidden"
         ref={listRef}
         role="list"
       >
@@ -393,7 +393,7 @@ export function CareerView() {
 
           return (
             <div key={chartIndex} role="listitem">
-              <div className="relative isolate rounded-lg px-3 py-2.5 hover:bg-(--color-bg-hover) has-aria-pressed:bg-(--color-bg-active) transition-colors">
+              <div className="relative rounded-lg px-3 py-2.5 hover:bg-(--color-bg-hover) has-aria-pressed:bg-(--color-bg-active) transition-colors">
                 <button
                   ref={(el) => {
                     listItemRefs.current[chartIndex] = el;

@@ -25,7 +25,7 @@ function NavButton({ item, isActive }: { item: NavItem; isActive: boolean }) {
         'flex items-center gap-2 w-full px-2 min-h-11 lg:min-h-10 pointer-coarse:min-h-11 font-medium rounded-lg text-[13px] no-underline shrink-0 relative isolate transition-[background-color,color] duration-150',
         'md:justify-center lg:justify-start',
         isActive
-          ? 'text-(--color-accent-text)'
+          ? 'text-(--color-accent-text) forced-colors:outline-2 forced-colors:-outline-offset-2'
           : 'text-(--color-ink-3) bg-transparent hover:bg-(--color-bg-hover) hover:!text-(--color-ink-2)',
       )}
     >
