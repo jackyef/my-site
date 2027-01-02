@@ -22,7 +22,7 @@ function NavButton({ item, isActive }: { item: NavItem; isActive: boolean }) {
       aria-label={item.label}
       aria-current={isActive ? 'page' : undefined}
       className={cn(
-        'flex items-center gap-[9px] w-full px-[10px] py-3 lg:py-[7px] rounded-lg text-[13px] no-underline shrink-0 relative isolate transition-[background-color,color] duration-[130ms]',
+        'flex items-center gap-2 w-full px-2.25 py-3 lg:py-[7px] rounded-lg text-[13px] no-underline shrink-0 relative isolate transition-[background-color,color] duration-[130ms]',
         'md:justify-center lg:justify-start',
         isActive
           ? 'font-semibold text-(--color-accent-text)'
@@ -67,7 +67,7 @@ export function SidebarNav() {
   const isActive = (item: NavItem) => isNavItemActive(item, router.pathname);
 
   return (
-    <nav className="flex-1 overflow-y-auto p-[10px_8px]">
+    <nav className="flex-1 overflow-y-auto px-2 py-3">
       <SectionLabel className="hidden lg:block px-2 pt-[10px] pb-[5px]">
         Pages
       </SectionLabel>
