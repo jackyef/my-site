@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Logo adjustments · jackyef.com</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f6f5f0;
+      color: #282924;
+      font: 14px system-ui;
+      overflow: hidden;
+    }
+    iframe {
+      border: 0;
+      display: block;
+      width: max(1024px, 100vw);
+      height: 100dvh;
+    }
+    iframe.compact {
+      width: 900px;
+    }
+    main {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      width: 324px;
+      max-height: calc(100dvh - 40px);
+      overflow: auto;
+      padding: 20px;
+      background: #fff;
+      border: 1px solid #0002;
+      border-radius: 16px;
+      box-shadow: 0 6px 32px #0001;
+    }
+    header,
+    footer,
+    label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    h1 {
+      font: 600 23px Georgia;
+      margin: 0;
+    }
+    button,
+    select {
+      font: inherit;
+      background: #f2f2ed;
+      color: inherit;
+      border: 0;
+      border-radius: 8px;
+      padding: 0 12px;
+      min-height: 40px;
+      cursor: pointer;
+    }
+    button:hover,
+    select:hover {
+      filter: brightness(0.95);
+    }
+    #copy {
+      background: #245f5d;
+      color: white;
+    }
+    label {
+      gap: 10px;
+      min-height: 44px;
+      font-size: 13px;
+    }
+    label span {
+      width: 86px;
+    }
+    output {
+      width: 50px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    input {
+      min-width: 0;
+      flex: 1;
+      height: 34px;
+      margin: 0;
+      accent-color: #245f5d;
+      cursor: pointer;
+    }
+    section {
+      border-top: 1px solid #0002;
+      padding-top: 10px;
+      margin-top: 14px;
+    }
+    footer {
+      margin-top: 14px;
+    }
+    @media (max-width: 600px) {
+      main {
+        top: auto;
+        bottom: 6px;
+        right: 6px;
+        width: min(324px, calc(100vw - 12px));
+        max-height: calc(100dvh - 118px);
+        padding: 14px;
+      }
+      label {
+        min-height: 38px;
+      }
+    }
+  </style>
+  <iframe title="Live homepage" src="/"></iframe>
+  <main>
+    <header>
+      <h1>Logo adjustments</h1>
+      <select aria-label="Sidebar width">
+        <option>Full</option>
+        <option>Compact</option>
+      </select>
+    </header>
+    <section id="mark"></section>
+    <section id="punctuation"></section>
+    <footer>
+      <button id="reset">Reset</button><button id="copy">Copy link</button>
+    </footer>
+  </main>
+  <script>
+    const frame = document.querySelector('iframe');
+    const mode = document.querySelector('select');
+    const url = new URL(location.href);
+    const params = url.searchParams;
+    const fields = [
+      ['weight', 'Weight', 100, 900, 10, 700, ''],
+      ['size', 'Size', 14, 36, 0.5, 24, 'px'],
+      ['x', 'Horizontal', -10, 16, 0.5, 2, 'px'],
+      ['y', 'Vertical', -10, 10, 0.5, -1, 'px'],
+      ['parens', 'Parentheses', 65, 125, 1, 95, '%'],
+      ['gap', 'Gap', 0, 8, 0.25, 3, 'px'],
+      ['stroke', '( ) weight', 200, 900, 10, 600, ''],
+    ];
+    const values = {};
+    mode.selectedIndex = params.get('view') === 'compact' ? 1 : 0;
+    let sheet;
+    function apply() {
+      frame.classList.toggle('compact', mode.selectedIndex === 1);
+      params.set('view', mode.selectedIndex ? 'compact' : 'full');
+      if (sheet)
+        sheet.textContent = `
+ .sidebar .sidebar-logo{font-weight:${values.weight};font-size:${values.size}px}
+ .sidebar .sidebar-logo > span{transform:translate(${values.x}px,${values.y}px)}
+ .sidebar .sidebar-logo span span{font-size:${values.parens}%;font-weight:${values.stroke};margin-left:${values.gap}px}`;
+    }
+    function save() {
+      history.replaceState(null, '', url);
+      document.querySelector('#copy').textContent = 'Copy link';
+    }
+    function sync() {
+      for (const [key, , , , , initial, unit] of fields) {
+        const input = document.getElementById(key);
+        values[key] = input.valueAsNumber;
+        input.nextElementSibling.value = input.value + unit;
+        if (values[key] === initial) params.delete(key);
+        else params.set(key, input.value);
+      }
+      apply();
+    }
+    fields.forEach(([key, name, min, max, step, initial], index) => {
+      const row = document.createElement('label');
+      row.innerHTML = `<span>${name}</span><input id="${key}" type="range" min="${min}" max="${max}" step="${step}" value="${initial}"><output for="${key}"></output>`;
+      document.querySelector(index < 4 ? '#mark' : '#punctuation').append(row);
+      const input = row.querySelector('input');
+      if (params.has(key)) input.value = params.get(key);
+      input.oninput = sync;
+      input.onchange = save;
+    });
+    mode.onchange = () => {
+      apply();
+      save();
+    };
+    function attach() {
+      if (!frame.contentDocument?.head) return;
+      sheet = frame.contentDocument.createElement('style');
+      frame.contentDocument.head.append(sheet);
+      apply();
+    }
+    frame.onload = attach;
+    sync();
+    attach();
+    document.querySelector('#reset').onclick = () => {
+      for (const input of document.querySelectorAll('input'))
+        input.value = input.defaultValue;
+      sync();
+      save();
+    };
+    document.querySelector('#copy').onclick = async (e) => {
+      const button = e.currentTarget;
+      save();
+      try {
+        await navigator.clipboard.writeText(location.href);
+        button.textContent = 'Copied';
+      } catch {
+        window.prompt('Copy this link', location.href);
+      }
+    };
+  </script>
+</html>
