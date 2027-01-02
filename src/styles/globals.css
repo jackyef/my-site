@@ -82,19 +82,23 @@ hr {
 
 /* Keep the wordmark independent of the reader's font pairing. */
 .sidebar-logo {
-  font: italic 700 24px/1 var(--font-fraunces), serif;
+  font: italic 500 20px/1 var(--font-fraunces), serif;
   letter-spacing: -0.025em;
   white-space: nowrap;
 }
 
 /* Compensate for the italic j extending left of its advance box. */
 .sidebar-logo > span {
-  transform: translate(2px, -1px);
+  transform: translate(2px, 0.5px);
 }
 
 .sidebar-logo span span {
   margin-left: 3px;
-  font: normal 600 95%/1 var(--font-source-sans), sans-serif;
+  font: normal 500 100%/1 var(--font-source-sans), sans-serif;
+  color: var(--code-yellow);
+  /* Account for the descenders of both italic letters. */
+  display: inline-block;
+  transform: translateY(0.04em);
 }
 
 .prose :is(thead, tbody tr) {

@@ -131,13 +131,13 @@
     const url = new URL(location.href);
     const params = url.searchParams;
     const fields = [
-      ['weight', 'Weight', 100, 900, 10, 700, ''],
-      ['size', 'Size', 14, 36, 0.5, 24, 'px'],
+      ['weight', 'Weight', 100, 900, 10, 500, ''],
+      ['size', 'Size', 14, 36, 0.5, 20, 'px'],
       ['x', 'Horizontal', -10, 16, 0.5, 2, 'px'],
-      ['y', 'Vertical', -10, 10, 0.5, -1, 'px'],
-      ['parens', 'Parentheses', 65, 125, 1, 95, '%'],
+      ['y', 'Vertical', -10, 10, 0.5, 0.5, 'px'],
+      ['parens', 'Parentheses', 65, 125, 1, 100, '%'],
       ['gap', 'Gap', 0, 8, 0.25, 3, 'px'],
-      ['stroke', '( ) weight', 200, 900, 10, 600, ''],
+      ['stroke', '( ) weight', 200, 900, 10, 500, ''],
     ];
     const values = {};
     mode.selectedIndex = params.get('view') === 'compact' ? 1 : 0;
