@@ -22,6 +22,7 @@ import {
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 
 import { SectionLabel } from '@/components/common/SectionLabel';
 import { SegmentedControl } from '@/components/common/SegmentedControl';
@@ -62,9 +63,9 @@ const THEME_OPTS: { value: Theme; icon: React.ReactNode; label: string }[] = [
 ];
 
 export function MobileNav({ onInstall }: { onInstall?: () => void }) {
-  const [open, setOpen] = useState(false);
-  const { isOpen: paletteOpen, setIsOpen: setCommandPaletteOpen } =
-    useCommandPaletteContext();
+  const [sheet, setSheet] = useState<'open' | 'closed' | 'palette'>('closed');
+  const open = sheet === 'open';
+  const { setIsOpen: setCommandPaletteOpen } = useCommandPaletteContext();
   const { theme, setTheme } = useTheme();
   const { pairing, setPairing } = useFontPairing();
   const router = useRouter();
@@ -72,14 +73,16 @@ export function MobileNav({ onInstall }: { onInstall?: () => void }) {
   const reduced = useReducedMotion();
 
   const openCommandPalette = () => {
-    setOpen(false);
-    setCommandPaletteOpen(true);
+    // Headless UI restores focus to the menu trigger in a microtask on
+    // unmount. Let it finish before the palette focuses its search input.
+    flushSync(() => setSheet('palette'));
+    queueMicrotask(() => setCommandPaletteOpen(true));
   };
 
   useEffect(() => {
     const desktop = matchMedia('(min-width: 768px)');
     const dismiss = () => {
-      if (desktop.matches) setOpen(false);
+      if (desktop.matches) setSheet('closed');
     };
     desktop.addEventListener('change', dismiss);
     return () => desktop.removeEventListener('change', dismiss);
@@ -93,7 +96,7 @@ export function MobileNav({ onInstall }: { onInstall?: () => void }) {
       <Link
         key={item.href}
         href={item.href}
-        onClick={() => setOpen(false)}
+        onClick={() => setSheet('closed')}
         aria-current={active ? 'page' : undefined}
         className={cn(
           'flex items-center gap-3 px-3 min-h-12 rounded-xl text-[14px] no-underline',
@@ -111,7 +114,7 @@ export function MobileNav({ onInstall }: { onInstall?: () => void }) {
   return (
     <>
       <motion.button
-        onClick={() => setOpen(true)}
+        onClick={() => setSheet('open')}
         aria-label="Open navigation menu"
         aria-haspopup="dialog"
         aria-expanded={open}
@@ -123,12 +126,12 @@ export function MobileNav({ onInstall }: { onInstall?: () => void }) {
       </motion.button>
       {/* Retire the sheet's focus trap immediately when the palette takes over.
           Ordinary dismissals still play the exit animation. */}
-      <AnimatePresence key={paletteOpen ? 'palette' : 'navigation'}>
-        {open && !paletteOpen && (
+      <AnimatePresence key={sheet === 'palette' ? 'palette' : 'navigation'}>
+        {open && (
           <Dialog
             static
             open
-            onClose={() => setOpen(false)}
+            onClose={() => setSheet('closed')}
             className="fixed inset-0 z-(--z-modal)"
           >
             <DialogBackdrop
@@ -158,7 +161,8 @@ export function MobileNav({ onInstall }: { onInstall?: () => void }) {
               dragElastic={{ top: 0, bottom: 0.85 }}
               dragMomentum={false}
               onDragEnd={(_, info) => {
-                if (info.offset.y > 96 || info.velocity.y > 600) setOpen(false);
+                if (info.offset.y > 96 || info.velocity.y > 600)
+                  setSheet('closed');
               }}
               className="fixed inset-x-0 mx-auto bottom-0 w-full max-w-lg max-h-[calc(100dvh-1rem-env(safe-area-inset-top))] flex flex-col rounded-t-3xl overflow-hidden bg-(--color-bg-panel) [background-image:var(--panel-fill)] shadow-(--shadow-lg)"
             >
@@ -179,7 +183,7 @@ export function MobileNav({ onInstall }: { onInstall?: () => void }) {
                 <button
                   className="grid size-11 place-items-center rounded-full"
                   aria-label="Close navigation menu"
-                  onClick={() => setOpen(false)}
+                  onClick={() => setSheet('closed')}
                 >
                   <XIcon size={18} />
                 </button>
