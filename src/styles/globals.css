@@ -95,10 +95,10 @@ hr {
 .sidebar-logo span span {
   margin-left: 3px;
   font: normal 500 100%/1 var(--font-source-sans), sans-serif;
-  color: var(--code-yellow);
+  color: var(--color-ink-3);
   /* Account for the descenders of both italic letters. */
   display: inline-block;
-  transform: translateY(0.04em);
+  transform: translateY(2px);
 }
 
 .prose :is(thead, tbody tr) {
@@ -162,13 +162,14 @@ img {
    change, at different speeds and with different easing. Suppressed for the
    duration of the swap so exactly one of them plays. */
 html[data-theme-swapping],
-html[data-theme-swapping] *:not(.segment-pill),
+html[data-theme-swapping] *:not(.theme-control, .theme-control button, .segment-pill),
 html[data-theme-swapping] *::before,
 html[data-theme-swapping] *::after {
   transition: none !important;
 }
 
-/* Show the live theme control throughout the page crossfade. */
+/* The picker stays live outside the page snapshot, so its surfaces and
+   labels need their own colour transitions during the crossfade. */
 html[data-theme-swapping] .theme-control {
   view-transition-name: theme-control;
 }
@@ -182,6 +183,7 @@ html[data-theme-swapping] .theme-control {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .theme-control button,
   .segment-pill {
     transition-property: none;
   }
@@ -189,7 +191,25 @@ html[data-theme-swapping] .theme-control {
 
 @media (prefers-reduced-motion: no-preference) {
   .segment-pill {
-    transition: transform 240ms cubic-bezier(0.32, 0.08, 0.24, 1);
+    --pill-slide: transform 240ms cubic-bezier(0.32, 0.08, 0.24, 1);
+    transition: var(--pill-slide);
+  }
+
+  .theme-control {
+    transition:
+      background-color 0.22s ease,
+      box-shadow 0.22s ease;
+  }
+
+  .theme-control .segment-pill {
+    transition:
+      var(--pill-slide),
+      background-color 0.22s ease,
+      box-shadow 0.22s ease;
+  }
+
+  .theme-control button {
+    transition: color 0.22s ease;
   }
 }
 

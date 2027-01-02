@@ -58,15 +58,27 @@ test('the theme pill slides to the selected button and respects reduced motion',
   await page.goto('/');
   const picker = page.locator('.sidebar .theme-control');
   const pill = picker.locator('.segment-pill');
-  await pill.evaluate((el) =>
-    el.addEventListener(
-      'transitionrun',
-      () => el.setAttribute('data-moving', 'true'),
-      { once: true },
-    ),
-  );
+  await picker.evaluate((el) => {
+    el.addEventListener('transitionrun', (event) => {
+      if (
+        !(event instanceof TransitionEvent) ||
+        !(event.target instanceof HTMLElement)
+      )
+        return;
+      const target = event.target;
+      target.setAttribute('data-transition-' + event.propertyName, 'true');
+    });
+  });
   await picker.getByTitle('Dark').click();
-  await expect(pill).toHaveAttribute('data-moving', 'true');
+  await expect(picker).toHaveAttribute(
+    'data-transition-background-color',
+    'true',
+  );
+  await expect(pill).toHaveAttribute('data-transition-transform', 'true');
+  await expect(pill).toHaveAttribute(
+    'data-transition-background-color',
+    'true',
+  );
   const aligned = () =>
     picker.evaluate((el) => {
       const thumb = el.querySelector('.segment-pill')!.getBoundingClientRect();
@@ -81,6 +93,7 @@ test('the theme pill slides to the selected button and respects reduced motion',
   await expect.poll(aligned).toBe(true);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await picker.getByTitle('Light').click();
+  expect(await picker.evaluate((el) => el.getAnimations().length)).toBe(0);
   expect(await pill.evaluate((el) => el.getAnimations().length)).toBe(0);
   await expect.poll(aligned).toBe(true);
 });
