@@ -103,6 +103,7 @@ hr {
 
 /* The rail shows the result of the full sidebar's condition. */
 .logo-condition {
+  text-align: center;
   display: inline-block;
   overflow: hidden;
   vertical-align: middle;
@@ -114,8 +115,10 @@ hr {
 
 @media (width >= 1024px) {
   .logo-condition {
-    font: 500 12px/1.5 var(--font-mono);
-    --condition-width: 21ch;
+    font: 500 11.5px/1.5 var(--font-mono);
+    /* 22 monospace characters plus a little room inside the parentheses. */
+    --condition-width: 23ch;
+    transform: translateY(-1px);
   }
 }
 
