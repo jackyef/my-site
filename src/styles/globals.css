@@ -103,8 +103,11 @@ hr {
 
 /* The rail shows the result of the full sidebar's condition. */
 .logo-condition {
+  /* Only the clip expands. Keep the text centered in its final width. */
+  display: inline-grid;
+  grid-template-columns: var(--condition-width);
+  justify-content: center;
   text-align: center;
-  display: inline-block;
   overflow: hidden;
   vertical-align: middle;
   width: 0;
@@ -118,19 +121,19 @@ hr {
     font: 500 11.5px/1.5 var(--font-mono);
     /* 22 monospace characters plus a little room inside the parentheses. */
     --condition-width: 23ch;
+    justify-content: start;
     transform: translateY(-1px);
   }
 }
 
 .sidebar-logo:focus-visible .logo-condition {
   width: var(--condition-width);
-  --logo-delay: 100ms;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .sidebar-logo:hover .logo-condition {
     width: var(--condition-width);
-    --logo-delay: 100ms;
+    --logo-delay: 160ms;
   }
 }
 
@@ -142,7 +145,7 @@ hr {
   @media (hover: hover) and (pointer: fine) {
     .sidebar-logo:hover > span > span {
       transform-origin: 6px center;
-      animation: logo-nudge 260ms ease-out;
+      animation: logo-nudge 160ms ease-out;
     }
   }
 }
