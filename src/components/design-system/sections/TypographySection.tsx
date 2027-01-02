@@ -118,6 +118,37 @@ export function TypographySection() {
         </div>
       </Block>
 
+      <div id="logo" className="scroll-mt-20">
+        <Block
+          title="The sidebar logo"
+          aside={
+            <span
+              aria-hidden="true"
+              className="sidebar-logo flex text-(--color-accent-text)"
+            >
+              <span>
+                jf<span>()</span>
+              </span>
+            </span>
+          }
+        >
+          <div className="grid gap-3 max-w-[68ch]">
+            <Text variant="body-sm">
+              The logo started with the first and last letters of jackyef. When
+              I saw them together in the narrow sidebar, I did a double take. In
+              Fraunces Italic, <em>jf</em> looks a lot like <code>if</code>. I
+              added the parentheses as a little nod to the code behind the site.
+            </Text>
+            <Text variant="body-sm">
+              Both letters dip below the baseline, so I lowered the parentheses
+              by 2px to center them against the full height of the letters. At
+              16px they were barely visible, so the favicon keeps just the two
+              letters.
+            </Text>
+          </div>
+        </Block>
+      </div>
+
       <Block
         title="Display scale"
         description="Resize the window to see the current size, line height and weight of each heading."
