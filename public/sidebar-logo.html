@@ -109,6 +109,27 @@
         min-height: 38px;
       }
     }
+    #colors {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+    #colors button {
+      padding: 4px 0;
+      font-size: 12px;
+      background: transparent;
+    }
+    #colors button[aria-pressed='true'] {
+      box-shadow: inset 0 0 0 1.5px #245f5d;
+    }
+    #colors b {
+      display: block;
+      background: var(--surface);
+      font: 500 19px system-ui;
+      margin: 0 4px 2px;
+      border-radius: 5px;
+      color: var(--tone);
+    }
   </style>
   <iframe title="Live homepage" src="/"></iframe>
   <main>
@@ -121,6 +142,7 @@
     </header>
     <section id="mark"></section>
     <section id="punctuation"></section>
+    <div id="colors" role="group" aria-label="Parentheses color"></div>
     <footer>
       <button id="reset">Reset</button><button id="copy">Copy link</button>
     </footer>
@@ -137,19 +159,61 @@
       ['y', 'Vertical', -10, 10, 0.5, 0.5, 'px'],
       ['parens', 'Parentheses', 65, 125, 1, 100, '%'],
       ['gap', 'Gap', 0, 8, 0.25, 3, 'px'],
+      ['dy', '( ) vertical', -4, 4, 0.1, 0.8, 'px'],
       ['stroke', '( ) weight', 200, 900, 10, 500, ''],
     ];
     const values = {};
     mode.selectedIndex = params.get('view') === 'compact' ? 1 : 0;
+    const palette = {
+      Slate: '--color-ink-3',
+      Blue: '--code-blue',
+      Violet: '--code-purple',
+      Amber: '--code-yellow',
+    };
+    const colors = document.querySelector('#colors');
+    let selected =
+      Object.keys(palette).find(
+        (name) => name.toLowerCase() === params.get('color'),
+      ) || 'Amber';
+    for (const name of Object.keys(palette)) {
+      const button = document.createElement('button');
+      button.innerHTML = `<b aria-hidden="true">()</b>${name}`;
+      button.onclick = () => {
+        selected = name;
+        apply();
+        save();
+      };
+      colors.append(button);
+    }
     let sheet;
+    function paint() {
+      const root = frame.contentDocument?.documentElement;
+      if (!root) return;
+      const style = frame.contentWindow.getComputedStyle(root);
+      colors.style.setProperty(
+        '--surface',
+        style.getPropertyValue('--color-bg-sidebar'),
+      );
+      Object.values(palette).forEach((token, i) =>
+        colors.children[i].style.setProperty(
+          '--tone',
+          style.getPropertyValue(token),
+        ),
+      );
+    }
+    const observer = new MutationObserver(paint);
     function apply() {
       frame.classList.toggle('compact', mode.selectedIndex === 1);
       params.set('view', mode.selectedIndex ? 'compact' : 'full');
+      params.set('color', selected.toLowerCase());
+      Object.keys(palette).forEach((name, i) =>
+        colors.children[i].setAttribute('aria-pressed', name === selected),
+      );
       if (sheet)
         sheet.textContent = `
  .sidebar .sidebar-logo{font-weight:${values.weight};font-size:${values.size}px}
  .sidebar .sidebar-logo > span{transform:translate(${values.x}px,${values.y}px)}
- .sidebar .sidebar-logo span span{font-size:${values.parens}%;font-weight:${values.stroke};margin-left:${values.gap}px}`;
+ .sidebar .sidebar-logo span span{font-size:${values.parens}%;font-weight:${values.stroke};margin-left:${values.gap}px;transform:translateY(${values.dy}px);color:var(${palette[selected]})}`;
     }
     function save() {
       history.replaceState(null, '', url);
@@ -182,12 +246,19 @@
       if (!frame.contentDocument?.head) return;
       sheet = frame.contentDocument.createElement('style');
       frame.contentDocument.head.append(sheet);
+      observer.disconnect();
+      observer.observe(frame.contentDocument.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-theme'],
+      });
+      paint();
       apply();
     }
     frame.onload = attach;
     sync();
     attach();
     document.querySelector('#reset').onclick = () => {
+      selected = 'Amber';
       for (const input of document.querySelectorAll('input'))
         input.value = input.defaultValue;
       sync();
