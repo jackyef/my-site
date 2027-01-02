@@ -11,6 +11,21 @@ a{color:#246565;text-decoration:none}img{display:block;width:100%;margin-top:8px
 @media(max-width:700px){section{grid-template-columns:1fr}}
 </style>
 <h1>Jacky Efendi · Social previews</h1>
+<style>select{font:inherit;padding:8px;color:#205654;background:#fffaf1;border:1px solid #9ab7ae;border-radius:6px;margin-bottom:8px;max-width:100%} section>div{min-width:0}</style><h2 id="refinements">Mix and match</h2><section>
+<div><label>Homepage <select><option value="og-M">M · Original</option><option value="og-M1" selected>M1 · Larger role</option><option value="og-M2">M2 · Right portrait</option><option value="og-M3">M3 · Single line</option><option value="og-M4">M4 · Vertical</option></select></label><a href="og-M1.png"><img src="og-M1.png" alt="Homepage preview"></a></div>
+<div><label>Article <select><option value="post-L">L · Original</option><option value="post-L1" selected>L1 · Footer</option><option value="post-L2">L2 · Side column</option><option value="post-L3">L3 · Top strip</option><option value="post-L4">L4 · Portrait panel</option></select></label><a href="post-L1.png"><img src="post-L1.png" alt="Article preview"></a></div>
+</section>
+<script>
+for (const select of document.querySelectorAll('select')) {
+  const link = select.closest('div').querySelector('a')
+  function update() {
+    link.href = link.querySelector('img').src = select.value + '.png'
+  }
+  select.addEventListener('change', update)
+  update()
+}
+</script>
+<h2>All original directions</h2>
 <p>Choose a card to see it at 1200 × 630. · <a href="#K">Jump to K–O</a></p>
 <h2>A · Classic</h2><section>
 <a href="og-A.png">Homepage<img alt="Classic Homepage" src="og-A.png"></a>
