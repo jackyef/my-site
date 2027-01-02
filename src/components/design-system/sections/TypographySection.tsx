@@ -134,17 +134,10 @@ export function TypographySection() {
         >
           <div className="grid gap-3 max-w-[68ch]">
             <Text variant="body-sm">
-              The logo started with the first and last letters of jackyef. When
-              I saw them together in the narrow sidebar, I did a double take. In
+              The logo is made up of the first and last letters of jackyef. In
               Fraunces Italic, <em className="font-serif">jf</em> looks a lot
-              like <code>if</code>. I added the parentheses as a little nod to
-              the code behind the site.
-            </Text>
-            <Text variant="body-sm">
-              Both letters dip below the baseline, so I lowered the parentheses
-              by 2px to center them against the full height of the letters. At
-              16px they were barely visible, so the favicon keeps just the two
-              letters.
+              like <code>if</code>. The parentheses are added to resemble a
+              playful if statement.
             </Text>
           </div>
         </Block>
