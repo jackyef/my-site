@@ -14,15 +14,13 @@ import { ThemeSwitcher } from './ThemeSwitcher';
 
 function LogoMark() {
   return (
-    <Link href="/" className="flex items-center gap-[9px] rounded-lg">
-      <div className="w-[26px] h-[26px] rounded-[7px] bg-(--color-accent) flex items-center justify-center shrink-0">
-        <span className="text-white text-[13px] font-bold font-serif leading-none">
-          J
-        </span>
-      </div>
-      {/* Hide domain text on narrow (icon-strip) sidebar */}
-      <span className="hidden lg:inline font-serif text-[15px] font-semibold text-(--color-ink) tracking-[-0.01em]">
-        jackyef.com
+    <Link
+      href="/"
+      aria-label="Jacky Efendi home"
+      className="sidebar-logo -mx-2 flex items-center justify-center rounded-lg px-2 text-(--color-accent-text) lg:justify-start"
+    >
+      <span aria-hidden="true">
+        jf<span>()</span>
       </span>
     </Link>
   );

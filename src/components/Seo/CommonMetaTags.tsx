@@ -56,25 +56,14 @@ export const CommonMetaTags = () => {
         rel="icon"
         type="image/png"
         sizes="192x192"
-        href="/android-icon-192x192.png"
+        href="/favicon-jf.png"
       />
       <link
         rel="icon"
         type="image/png"
-        sizes="32x32"
-        href="/favicon-32x32-2.png"
-      />
-      <link
-        rel="icon"
-        type="image/png"
-        sizes="96x96"
-        href="/favicon-96x96-2.png"
-      />
-      <link
-        rel="icon"
-        type="image/png"
-        sizes="16x16"
-        href="/favicon-16x16-2.png"
+        sizes="192x192"
+        media="(prefers-color-scheme: dark)"
+        href="/favicon-jf-dark.png"
       />
 
       {/* Used for webmention login via indielogin.com */}

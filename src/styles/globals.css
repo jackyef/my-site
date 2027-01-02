@@ -80,6 +80,20 @@ hr {
   border-right-width: var(--border-hairline);
 }
 
+/* Keep the wordmark independent of the reader's font pairing. */
+.sidebar-logo {
+  height: 44px;
+  margin-block: -9px;
+  font: italic 700 24px/1 var(--font-fraunces), serif;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+
+.sidebar-logo span span {
+  margin-left: 3px;
+  font: normal 600 95%/1 var(--font-source-sans), sans-serif;
+}
+
 .prose :is(thead, tbody tr) {
   border-bottom-width: var(--border-hairline);
 }
