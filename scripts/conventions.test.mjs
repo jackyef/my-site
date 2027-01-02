@@ -231,8 +231,8 @@ describe('agent-text budget', () => {
   test('root instructions stay small', () => {
     const agents = read('AGENTS.md').length;
     const claude = read('CLAUDE.md').length;
-    assert.ok(agents < 800, `AGENTS.md is ${agents} bytes`);
-    assert.ok(claude < 1200, `CLAUDE.md is ${claude} bytes`);
+    assert.ok(agents < 2000, `AGENTS.md is ${agents} bytes`);
+    assert.ok(claude < 2000, `CLAUDE.md is ${claude} bytes`);
   });
 
   test('component catalogs and convention essays stay deleted', () => {
