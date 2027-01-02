@@ -67,41 +67,57 @@
       --a: #9adcc9;
       color: #fff9ed;
     }
-    #portrait {
+    @font-face {
+      font-family: S;
+      src: url(source-sans-3-latin-wght-normal.woff2);
+    }
+    #logo {
       left: 205px;
       top: 315px;
       width: 288px;
       height: 288px;
       transform: translate(-50%, -50%);
     }
-    #portrait:before,
-    #portrait:after {
+    #logo:before,
+    #logo:after {
       content: '';
       position: absolute;
       inset: 0 -15%;
       top: 50%;
       height: 1px;
-      background: #579b90;
+      background: linear-gradient(to right, #579b90 18%, transparent 18% 82%, #579b90 82%);
     }
-    #portrait:after {
+    #logo:after {
       transform: rotate(90deg);
     }
-    #portrait span {
+    #logo span {
       border: 2px solid #579b90;
       border-radius: 50%;
       width: 100%;
       height: 100%;
     }
-    #portrait span + span {
+    #logo span + span {
       inset: -8.5%;
       width: 117%;
       height: 117%;
       border-color: #579b9055;
     }
-    #portrait img {
-      width: 100%;
-      top: 4%;
-      z-index: 1;
+    #logo strong {
+      inset: 0;
+      display: grid;
+      place-content: center;
+      grid-auto-flow: column;
+      font: italic 500 116px/1 F;
+      letter-spacing: -0.025em;
+      color: var(--a);
+      transform: translate(12px, 3px);
+    }
+    #logo em {
+      position: static;
+      font: normal 500 100%/1 S;
+      color: #9aaeb2;
+      margin-left: 0.15em;
+      translate: 0 0.05em;
     }
     #window {
       left: 600px;
@@ -143,12 +159,12 @@
       width: 390px;
     }
     #tab img {
-      left: 17px;
-      top: 2px;
-      width: 62px;
+      left: 27px;
+      top: 13px;
+      width: 40px;
     }
     #tab small {
-      left: 93px;
+      left: 84px;
       top: 18px;
     }
     #meta {
@@ -191,9 +207,9 @@
     }
   </style>
   <section id="home">
-    <div id="portrait">
-      <span></span><span></span
-      ><img src="/avatar/resume-face.webp" alt="" />
+    <div id="logo">
+      <span></span><span></span>
+      <strong>jf<em>()</em></strong>
     </div>
     <div id="name">Jacky <i>Efendi</i></div>
     <small id="role">Product Engineer</small
@@ -205,7 +221,7 @@
   <section id="post" hidden>
     <div id="window">
       <div id="tab">
-        <img src="/avatar/resume-face.webp" alt="" /><small
+        <img src="/favicon-jf.png" alt="" /><small
           >jackyef.com/posts</small
         >
       </div>

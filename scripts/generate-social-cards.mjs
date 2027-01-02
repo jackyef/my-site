@@ -13,7 +13,7 @@ try {
   });
   await page.route('http://cards.local/**', (route) => {
     const path = new URL(route.request().url()).pathname;
-    const root = path.startsWith('/avatar/')
+    const root = path === '/favicon-jf.png'
       ? 'public'
       : 'scripts/social-cards';
     return route.fulfill({ path: root + path });
