@@ -34,7 +34,7 @@ function Widget({ label, children, span = 1, mobileFullWidth }: WidgetProps) {
   );
 
   return (
-    <Card hover className={cn('px-[16px] py-[14px] cursor-default', gridClass)}>
+    <Card padding="sm" className={gridClass}>
       <SectionLabel className="mb-2">{label}</SectionLabel>
       {children}
     </Card>
@@ -93,7 +93,7 @@ function NowWidget() {
 
 function ChessWidgetSkeleton() {
   return (
-    <Card hover className="px-[16px] py-[14px] cursor-default">
+    <Card padding="sm">
       <SectionLabel className="mb-2">Chess.com</SectionLabel>
       <div className="min-h-[180px] flex items-center justify-center">
         {/* ink-3: this is the only thing in the card while it loads, so it is
@@ -110,10 +110,7 @@ export type BlogStats = {
 
 function AboutWidget({ blogStats }: { blogStats: BlogStats }) {
   return (
-    <Card
-      hover
-      className="px-[16px] py-[14px] cursor-default widget-mobile-full md:row-span-2 self-start"
-    >
+    <Card padding="sm" className="widget-mobile-full md:row-span-2">
       <SectionLabel className="mb-3">Writing</SectionLabel>
       <div className="font-serif text-[56px] font-bold text-(--color-ink) leading-none">
         {blogStats.postCount}
@@ -225,7 +222,7 @@ function WLDBar({ w, d, l }: { w: number; d: number; l: number }) {
             />
             <div className="bg-(--color-ink-4) mx-[1px]" style={{ flex: d }} />
             <div
-              className="bg-[oklch(0.6407_0.1681_23.0773)] rounded-r-full"
+              className="bg-(--color-danger) rounded-r-full"
               style={{ flex: l }}
             />
           </>
@@ -291,7 +288,7 @@ function ChessWidget() {
 
   return (
     <Widget label="Chess.com">
-      <div className="relative min-h-[180px]">
+      <div className="relative min-h-[180px] tabular-nums">
         {/* Decorative chess board pattern */}
         <div
           className="absolute top-[-4px] right-0 opacity-[0.05] pointer-events-none"
@@ -375,7 +372,7 @@ export function WidgetGrid({ blogStats }: { blogStats: BlogStats }) {
         <div className="flex items-center gap-1 mt-1.5">
           <StatusDot className="-translate-0.5" pulse />
           <span className="text-[14px] text-(--color-ink-2)">
-            <TypewriterText text="Navigating the AI-era of software engineering..." />
+            <TypewriterText text="Navigating the AI-era of software engineering…" />
           </span>
         </div>
       </Widget>

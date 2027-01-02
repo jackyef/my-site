@@ -22,11 +22,11 @@ function NavButton({ item, isActive }: { item: NavItem; isActive: boolean }) {
       aria-label={item.label}
       aria-current={isActive ? 'page' : undefined}
       className={cn(
-        'flex items-center gap-2 w-full px-2.25 py-3 lg:py-[7px] rounded-lg text-[13px] no-underline shrink-0 relative isolate transition-[background-color,color] duration-[130ms]',
+        'flex items-center gap-2 w-full px-2 min-h-11 lg:min-h-10 pointer-coarse:min-h-11 font-medium rounded-lg text-[13px] no-underline shrink-0 relative isolate transition-[background-color,color] duration-150',
         'md:justify-center lg:justify-start',
         isActive
-          ? 'font-semibold text-(--color-accent-text)'
-          : 'font-medium text-(--color-ink-3) bg-transparent hover:bg-(--color-bg-hover) hover:!text-(--color-ink-2)',
+          ? 'text-(--color-accent-text)'
+          : 'text-(--color-ink-3) bg-transparent hover:bg-(--color-bg-hover) hover:!text-(--color-ink-2)',
       )}
     >
       {isActive && (
@@ -35,9 +35,7 @@ function NavButton({ item, isActive }: { item: NavItem; isActive: boolean }) {
           layoutId="sidebar-active"
           transition={{ type: 'spring', stiffness: 640, damping: 50 }}
           className="absolute inset-0 -z-10 rounded-lg bg-(--color-bg-active) pointer-events-none"
-        >
-          <span className="hidden lg:block absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-4 bg-(--color-accent-2) rounded-r-[3px]" />
-        </motion.span>
+        />
       )}
       {/* `items-center` lands the icon on the centre of the label's line box,
           but the eye reads the label's cap band, which sits 0.2–1.0px higher
@@ -68,14 +66,14 @@ export function SidebarNav() {
 
   return (
     <nav className="flex-1 overflow-y-auto px-2 py-3">
-      <SectionLabel className="hidden lg:block px-2 pt-[10px] pb-[5px]">
+      <SectionLabel className="hidden lg:block px-2 pt-2.5 pb-1.5">
         Pages
       </SectionLabel>
       {PAGE_LINKS.map((item) => (
         <NavButton key={item.href} item={item} isActive={isActive(item)} />
       ))}
 
-      <SectionLabel className="hidden lg:block px-2 pt-[10px] pb-[5px]">
+      <SectionLabel className="hidden lg:block px-2 pt-2.5 pb-1.5 mt-2">
         Misc
       </SectionLabel>
       {TOOL_LINKS.map((item) => (

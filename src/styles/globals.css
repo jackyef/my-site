@@ -695,6 +695,8 @@ h2 em {
 @media (min-width: 768px) {
   .widget-grid {
     grid-template-columns: repeat(3, 1fr);
+    /* Let Now absorb extra height from Connect so Chess ends flush. */
+    grid-template-rows: auto 1fr auto;
     padding: 0 52px 52px;
   }
 }
