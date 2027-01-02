@@ -37,6 +37,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install
 
+      - name: Check for missing Open Graph images
+        run: pnpm og:check
+
       - name: Conventions
         run: pnpm test:conventions
 
