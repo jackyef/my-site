@@ -128,8 +128,6 @@
   "[\"src/components/layout/SectionTabs.tsx\",\"shadcn/no-arbitrary-values\",\"duration-[220ms]\"]": 1,
   "[\"src/components/layout/SectionTabs.tsx\",\"shadcn/no-arbitrary-values\",\"gap-[2px]\"]": 1,
   "[\"src/components/layout/SectionTabs.tsx\",\"shadcn/no-arbitrary-values\",\"gap-[5px]\"]": 1,
-  "[\"src/components/layout/SectionTabs.tsx\",\"shadcn/no-arbitrary-values\",\"pt-[13px]\"]": 1,
-  "[\"src/components/layout/SectionTabs.tsx\",\"shadcn/no-arbitrary-values\",\"pb-[11px]\"]": 1,
   "[\"src/components/layout/SectionTabs.tsx\",\"shadcn/no-arbitrary-values\",\"text-[13px]\"]": 1,
   "[\"src/components/layout/SectionTabs.tsx\",\"shadcn/no-arbitrary-values\",\"transition-[border-color,color]\"]": 1,
   "[\"src/components/layout/Sidebar.tsx\",\"shadcn/no-arbitrary-values\",\"text-[13px]\"]": 1,
